@@ -6,7 +6,7 @@ import { stopMusic } from '../game/music';
 import { sfx } from '../game/sfx';
 import { HEIGHT, type Hero, PHONE, WIDTH, progress, saveProgress, ui } from '../game/state';
 import { raiseCurtain } from '../ui/curtain';
-import { showQuickView } from '../ui/overlays';
+import { openCaseStudies } from '../ui/overlays';
 import { getSite, resolveSrc } from '../content/store';
 import { asset } from '../assets';
 
@@ -107,7 +107,7 @@ export class TitleScene extends Phaser.Scene {
     k.on('keydown-ENTER', start);
     k.on('keydown-SPACE', start);
     k.on('keydown-L', start);
-    k.on('keydown-Q', () => !ui.blocking && showQuickView(undefined, 'title_key'));
+    k.on('keydown-Q', () => !ui.blocking && openCaseStudies(undefined, 'title_key'));
     if (PHONE) this.addResume();
     setChoice(this.choice);
     stopMusic(); // the title is silent

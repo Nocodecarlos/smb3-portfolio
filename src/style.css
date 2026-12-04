@@ -1,5 +1,3 @@
-@import './quickview.css';
-
 :root {
   --bg: #1c1c1c;
   --ink: #f4f1ea;
@@ -333,6 +331,8 @@ body.dev #legend { display: none; }
 .marquee-btn:hover { filter: brightness(1.08); }
 .marquee-btn:active { transform: translateY(0.3cqw); box-shadow: 0 0.2cqw 0 rgba(0, 0, 0, 0.28); }
 .marquee-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+/* pressed before the game finished loading: it starts as soon as it can */
+.marquee-btn.play.waiting { opacity: 0.75; cursor: progress; }
 /* the Game Boy's screen is small: a tighter sign, and the buttons keep their words inside */
 body.phone .marquee { width: 88%; top: 50%; padding: 12px 12px 12px; border-radius: 12px; outline-width: 2px; outline-offset: -6px; box-shadow: 0 5px 0 #c9a46a, 0 10px 20px rgba(30, 8, 0, 0.55); }
 body.phone .marquee-kicker { font-size: 9px; }
@@ -537,7 +537,6 @@ body:not(.phone) .story-caption { display: block; margin: calc(var(--px) * 3) 0 
 .letter-story .letter-links { flex-direction: row; flex-wrap: wrap; column-gap: calc(var(--px) * 8); row-gap: calc(var(--px) * 3); margin-top: calc(var(--px) * 3); font: 600 calc(var(--px) * 5.2) / 1.3 Fredoka, sans-serif; }
 .letter-copy { font: inherit; color: #2f6fd0; text-align: left; text-decoration: underline; background: none; border: 0; padding: 0; cursor: pointer; }
 
-body.qv-open #stage, body.qv-open #dev-panel { visibility: hidden; }
 
 /* ---------- Dev panel (black and white on purpose) ---------- */
 

@@ -17,7 +17,7 @@ import { initDevMode } from './ui/devmode';
 import { setupPhone } from './ui/phone';
 import { setupOrbit } from './ui/orbit';
 import { isTyping } from './ui/typing';
-import { openQuickViewFromLink, showQuickView } from './ui/overlays';
+import { openCaseStudies } from './ui/overlays';
 
 async function start() {
   // phones play in a Game Boy Color: lay it out before the game measures its screen
@@ -119,12 +119,11 @@ async function start() {
   document.getElementById('vol-up')!.addEventListener('click', () => volume(1));
 
   const skip = document.getElementById('qv-btn')!;
-  // in a level, the case studies open straight at that level's own (as the phone's START does)
-  // a real link to the plain /work pages for anything that reads the page without running it; here it opens in place
+  // a real link to /work for anything that reads the page without running it; in a level, it opens that level's own case study
   skip.addEventListener('click', (e) => {
     e.preventDefault();
     const course = game.scene.isActive('Course') ? (game.scene.getScene('Course') as unknown as { slug: string }) : undefined;
-    showQuickView(course?.slug, 'skip_button');
+    openCaseStudies(course?.slug, 'skip_button');
   });
   setupOrbit(skip);
   const resume = getSite().contact.resume;
@@ -151,7 +150,6 @@ async function start() {
   });
 
   initDevMode(game);
-  openQuickViewFromLink();
 }
 
 void start();

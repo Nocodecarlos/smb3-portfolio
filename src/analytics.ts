@@ -11,7 +11,7 @@ const KEY = 'phc_pjhHD6U8uAFZiHYJHd7gRdSrrNnAYmGwdKVJ4Y75z924';
 const OPT_OUT = 'smb3.notrack';
 
 type Props = Record<string, string | number | boolean | undefined>;
-type Client = { capture(e: string, p?: Props): void; register(p: Props): void };
+type Client = { capture(e: string, p?: Props, o?: { transport?: 'XHR' | 'fetch' | 'sendBeacon' }): void; register(p: Props): void };
 
 let client: Client | undefined;
 let off = false;
@@ -23,8 +23,9 @@ function run(fn: (c: Client) => void) {
   else queue.push(fn);
 }
 
-export function track(event: string, props?: Props) {
-  run((c) => c.capture(event, props));
+/** `beacon`: the page is about to be left, so send it in a way that survives the navigation. */
+export function track(event: string, props?: Props, opts?: { beacon?: boolean }) {
+  run((c) => c.capture(event, props, opts?.beacon ? { transport: 'sendBeacon' } : undefined));
 }
 
 /** Attached to every later event: where the visitor is, so a session's last events say where they left. */

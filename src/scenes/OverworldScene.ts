@@ -9,7 +9,7 @@ import { playMusic } from '../game/music';
 import { sfx } from '../game/sfx';
 import { BAR, HEIGHT, WIDTH, progress, saveProgress, ui } from '../game/state';
 import { px } from '../game/text';
-import { showDialog, showIntro, showQuickView } from '../ui/overlays';
+import { showDialog, showIntro, openCaseStudies } from '../ui/overlays';
 import { devBus } from '../ui/devBus';
 import { asset } from '../assets';
 
@@ -128,7 +128,7 @@ export class OverworldScene extends Phaser.Scene {
     }
     const enter = () => !ui.blocking && !this.moving && void this.enter();
     for (const key of ['ENTER', 'SPACE', 'L', 'Z']) k.on(`keydown-${key}`, enter);
-    k.on('keydown-Q', () => !ui.blocking && showQuickView(this.current.world, 'map_key'));
+    k.on('keydown-Q', () => !ui.blocking && openCaseStudies(this.current.world, 'map_key'));
 
     // click a stop to walk there along the roads and go in
     for (const n of nodes) {

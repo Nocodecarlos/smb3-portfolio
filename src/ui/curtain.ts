@@ -4,10 +4,23 @@
 
 let raised = false;
 
+// Play (or a key) pressed while the game is still loading: remembered, and the curtain rises as soon as it's ready
+let wantsPlay = false;
+const early = (e: Event) => {
+  if (raised) return;
+  if (e instanceof KeyboardEvent ? e.key === 'Tab' || e.key === 'Shift' || (e.target as HTMLElement).closest?.('.marquee a') : !(e.target as HTMLElement).closest?.('.marquee-btn.play')) return;
+  wantsPlay = true;
+  document.querySelector('.marquee-btn.play')?.classList.add('waiting');
+};
+window.addEventListener('keydown', early, true);
+window.addEventListener('pointerdown', early, true);
+
 /** Lift the curtain (only the first time; later title visits skip it). */
 export function raiseCurtain(delay = 500) {
   if (raised) return;
   raised = true;
+  window.removeEventListener('keydown', early, true);
+  window.removeEventListener('pointerdown', early, true);
   const curtain = document.getElementById('curtain');
   if (!curtain) return;
   const lift = () => {
@@ -32,4 +45,8 @@ export function raiseCurtain(delay = 500) {
   };
   window.addEventListener('keydown', hurry, true);
   window.addEventListener('pointerdown', hurry, true);
+  if (wantsPlay) {
+    curtain.classList.add('fast');
+    lift();
+  }
 }

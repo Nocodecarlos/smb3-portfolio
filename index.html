@@ -9,6 +9,17 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Luckiest+Guy&family=Press+Start+2P&family=Inter:wght@400;600;800&family=Young+Serif&family=Poppins:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/src/style.css" />
+    <script>
+      // old shared links (site/#work, site/#work/pause) go to the plain case studies, before the game loads
+      (function () {
+        function go() {
+          var m = /^#work(?:\/([a-z0-9-]+))?$/.exec(location.hash);
+          if (m) location.replace('work/' + (m[1] ? m[1] + '/' : ''));
+        }
+        go();
+        window.addEventListener('hashchange', go);
+      })();
+    </script>
   </head>
   <body>
     <main id="stage">
@@ -66,8 +77,7 @@
     </main>
 
     <aside id="dev-panel" hidden></aside>
-    <div id="quickview" hidden></div>
-
+    
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

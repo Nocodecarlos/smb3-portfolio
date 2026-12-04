@@ -1,11 +1,11 @@
 /*
- * The case studies' look, shared by the game's Quick view (#quickview, src/ui/overlays.ts)
- * and the plain /work pages (.qv-page, scripts/agent-pages.ts).
+ * The case studies' look: the plain /work pages (.qv-page), written by scripts/agent-pages.ts.
+ * Every "read the case studies" in the game goes there.
  */
 
 /* ---------- Quick view (plain case studies) ---------- */
 
-#quickview, .qv-page {
+.qv-page {
   /* Pause's own look: soft cream with sandy grain, Young Serif headings, the app's blue-to-amber gradient */
   --qv-bg: #f6efe2;
   --qv-wash: linear-gradient(180deg, #fcf7ec 0, rgba(246, 239, 226, 0) 480px);
@@ -26,10 +26,8 @@
   color: var(--qv-ink);
   font-family: var(--qv-body);
 }
-/* in the game it covers the screen; on the /work pages it is the page */
-#quickview { position: fixed; inset: 0; z-index: 50; overflow-y: auto; }
 @media (prefers-color-scheme: dark) {
-  #quickview, .qv-page {
+  .qv-page {
     --qv-bg: #12151c;
     --qv-wash: linear-gradient(180deg, #1a1f2b 0, rgba(18, 21, 28, 0) 480px);
     --qv-surface: #1a1f29;
@@ -149,7 +147,7 @@
 .qv-article .img-placeholder { border-radius: 12px; }
 
 /* ---------- Quick view: project grid, pages, enlarged pictures ---------- */
-#quickview.home .qv-top-in, .qv-page.home .qv-top-in, .qv-home { max-width: 1040px; }
+.qv-page.home .qv-top-in, .qv-home { max-width: 1040px; }
 .qv-top h1 a { color: inherit; text-decoration: none; }
 .qv-top nav a[aria-current] { font-weight: 600; color: var(--qv-ink); }
 .qv-nav-resume { margin-left: auto; font-weight: 600; }

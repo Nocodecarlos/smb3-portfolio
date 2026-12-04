@@ -1,6 +1,6 @@
 import type Phaser from 'phaser';
 import { ui } from '../game/state';
-import { showQuickView } from './overlays';
+import { openCaseStudies } from './overlays';
 
 // On a phone the game sits in a Game Boy Color (src/art/page/gameboy-color.webp,
 // laid out in style.css) and its buttons are touch buttons that press the
@@ -175,7 +175,7 @@ export function setupPhone(game: Phaser.Game) {
     if (!ui.blocking) {
       // in a level, the case studies open at that level's own
       const course = game.scene.isActive('Course') ? (game.scene.getScene('Course') as unknown as { slug: string }) : undefined;
-      showQuickView(course?.slug, 'phone_start');
+      openCaseStudies(course?.slug, 'phone_start');
     }
   });
 
