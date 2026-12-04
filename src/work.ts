@@ -34,9 +34,10 @@ function openZoom(img: HTMLImageElement) {
 
 document.addEventListener('click', (e) => {
   const t = e.target as HTMLElement;
-  // a click outside the open sections menu, or on one of its links, shuts it
-  const menu = document.querySelector<HTMLDetailsElement>('details.qv-toc[open]');
-  if (menu && (!menu.contains(t) || t.closest('.qv-toc a'))) menu.open = false;
+  // a click outside an open menu (Jump to, the sections), or on one of its links, shuts it
+  for (const menu of document.querySelectorAll<HTMLDetailsElement>('details.qv-toc[open]')) {
+    if (!menu.contains(t) || t.closest('.qv-toc a')) menu.open = false;
+  }
   const pic = t.closest<HTMLImageElement>('.qv-inner figure img');
   if (pic) openZoom(pic);
 });
@@ -47,6 +48,53 @@ document.addEventListener('keydown', (e) => {
     openZoom(e.target as HTMLImageElement);
   } else if (e.key === 'Escape') {
     if (zoom) closeZoom();
-    else document.querySelector<HTMLDetailsElement>('details.qv-toc[open]')?.removeAttribute('open');
+    else document.querySelectorAll('details.qv-toc[open]').forEach((m) => m.removeAttribute('open'));
   }
 });
+
+// ---- the name in the greeting: hover it (or tap it) and his photo bubbles up out of it
+const name = document.querySelector<HTMLElement>('.qv-name[data-photo]');
+if (name) {
+  const photo = name.dataset.photo!;
+  new Image().src = photo; // ready before the first bubble
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let live = 0;
+  let stream = 0;
+  const rand = (a: number, b: number) => a + Math.random() * (b - a);
+  const bubble = () => {
+    if (live >= 16) return;
+    live++;
+    const b = document.createElement('span');
+    b.className = 'qv-bubble';
+    b.setAttribute('aria-hidden', 'true');
+    const size = Math.round(rand(26, 76));
+    const dur = rand(1.7, 2.8);
+    b.style.cssText = `--s:${size}px; --x:${rand(0, 100)}%; --dx:${rand(-90, 90)}px; --rise:${rand(110, 230)}px; --wob:${rand(6, 16)}px; --t:${dur}s; --r:${rand(-14, 14)}deg`;
+    b.innerHTML = `<img src="${photo}" alt="">`;
+    name.appendChild(b);
+    window.setTimeout(() => {
+      b.remove();
+      live--;
+    }, dur * 1000 + 50);
+  };
+  const burst = (n: number) => {
+    for (let i = 0; i < n; i++) window.setTimeout(bubble, i * 90);
+  };
+  const start = () => {
+    if (stream) return;
+    track('name_bubbles');
+    if (still.matches) return burst(1);
+    burst(3);
+    stream = window.setInterval(bubble, 220);
+  };
+  const stop = () => {
+    window.clearInterval(stream);
+    stream = 0;
+  };
+  // a mouse keeps them coming while it rests on the name; a tap or the keyboard sends up one burst
+  name.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && start());
+  name.addEventListener('pointerleave', stop);
+  name.addEventListener('pointerdown', (e) => e.pointerType !== 'mouse' && burst(still.matches ? 1 : 7));
+  name.addEventListener('keydown', (e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), burst(still.matches ? 1 : 7)));
+  name.addEventListener('focus', () => name.matches(':focus-visible') && burst(still.matches ? 1 : 5));
+}

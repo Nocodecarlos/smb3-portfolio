@@ -105,6 +105,8 @@ function mdHtml(md: string, rel: (src: string) => string, h2 = 'h2'): { html: st
 
 /** The first paragraph of the resume: the one-paragraph pitch. */
 const pitchOf = (resume: string) => resume.trim().split(/\n{2,}/)[0];
+/** The first n sentences of a paragraph (the page's opening line; the full pitch stays in the meta description and the AI files). */
+const firstSentences = (text: string, n: number) => (text.match(/[^.!?]+[.!?]+(\s|$)/g) ?? [text]).slice(0, n).join('').trim();
 const plain = (md: string) => md.replace(/\*\*(.+?)\*\*/g, '$1');
 
 // ---------- structured data ----------
@@ -154,7 +156,9 @@ interface Assets {
   css: string[];
 }
 
-const FONTS = 'https://fonts.googleapis.com/css2?family=Young+Serif&family=Poppins:ital,wght@0,400;0,500;0,600;1,400&display=swap';
+// Pause 2.0's type: Source Serif 4 for headings and numbers, Bricolage Grotesque for text, DM Mono for labels
+const FONTS =
+  'https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600&family=DM+Mono:wght@400;500&display=swap';
 
 /** A world's picture for its card: its own thumb, or the article's first picture. */
 const thumbOf = (w: World) => w.thumb || (w.article && /!\[.*\]\((.+)\)/.exec(w.article)?.[1]) || undefined;
@@ -162,18 +166,23 @@ const thumbOf = (w: World) => w.thumb || (w.article && /!\[.*\]\((.+)\)/.exec(w.
 function topBar(c: Content, up: string, current?: string): string {
   const { site, worlds } = c;
   const k = site.contact;
-  return `<div class="qv-band" aria-hidden="true"></div>
-<header class="qv-top">
+  return `<header class="qv-top">
   <div class="qv-top-in">
-    <div class="qv-head-row">
+    <div class="qv-who">
       <h1><a href="${up}work/">${esc(site.name)}</a></h1>
+      <p class="qv-roles">${esc(site.title || site.roles.join(' · '))} · ${LOCATION}</p>
+    </div>
+    <div class="qv-actions">
+      <details class="qv-toc qv-jump">
+        <summary>Jump to</summary>
+        <nav aria-label="Projects">
+          <a href="${up}work/"${current ? '' : ' aria-current="page"'}>All projects</a>
+          ${worlds.map((w) => `<a href="${up}work/${esc(w.slug)}/"${w.slug === current ? ' aria-current="page"' : ''}>${esc(w.title)}</a>`).join('\n          ')}
+        </nav>
+      </details>
+      ${k.resume ? `<a class="qv-key" href="${up}${esc(k.resume)}" download="Carlos-Velasquez-Resume.pdf">Resume</a>` : ''}
       <a class="qv-close" href="${up}">▶ Play the game</a>
     </div>
-    <p class="qv-roles">${esc(site.title || site.roles.join(' · '))} · ${LOCATION}</p>
-    <nav aria-label="Projects and contact">
-      ${worlds.map((w) => `<a href="${up}work/${esc(w.slug)}/"${w.slug === current ? ' aria-current="page"' : ''}>${esc(w.title)}</a>`).join('\n      ')}
-      ${k.resume ? `<a class="qv-nav-resume" href="${up}${esc(k.resume)}" download="Carlos-Velasquez-Resume.pdf">Resume</a>` : ''}
-    </nav>
   </div>
 </header>`;
 }
@@ -184,7 +193,7 @@ function contactHtml(c: Content, up: string): string {
   <h2>Say hi</h2>
   <p>Thanks for reading. The best way to reach me is LinkedIn.</p>
   <p class="qv-contact-links">
-    ${k.linkedin ? `<a href="${esc(k.linkedin)}">LinkedIn ↗</a>` : ''}
+    ${k.linkedin ? `<a class="qv-cta" href="${esc(k.linkedin)}">LinkedIn ↗</a>` : ''}
     ${k.resume ? `<a href="${up}${esc(k.resume)}" download="Carlos-Velasquez-Resume.pdf">Resume (PDF)</a>` : ''}
     <a href="${up}">Play the interactive version</a>
   </p>
@@ -230,12 +239,15 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
   const rest = resume.trim().slice(pitch.length);
   const body = `
 <main class="qv-inner qv-home">
-  <p class="qv-intro">${esc(site.about.title)} ${inline(pitch)}</p>
+  <!-- hover (or tap) the name: his photo bubbles up out of it (src/work.ts) -->
+  <h2 class="qv-hello">Hey there! I'm <span class="qv-name" tabindex="0" data-photo="${esc(rel('content/about/carlos-bubble.jpg'))}">Carlos</span></h2>
+  <p class="qv-intro">${inline(firstSentences(pitch, 2))}</p>
+  <p class="qv-label">Case studies</p>
   <div class="qv-grid">
     ${worlds
       .map((w) => {
         const thumb = thumbOf(w);
-        return `<div>
+        return `<div class="qv-tile">
       <a class="qv-card" href="${esc(w.slug)}/">
         <div class="qv-thumb">${thumb ? `<img loading="lazy" src="${esc(rel(thumb))}" alt="${esc(w.title)}">` : ''}</div>
         <p class="qv-kicker">${kicker(w)}</p>
