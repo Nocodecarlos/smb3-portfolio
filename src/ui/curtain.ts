@@ -3,6 +3,8 @@
 // to reveal the title, and its other button goes to the /work case studies.
 
 let raised = false;
+/** How long the sign takes to fade away before the curtain rises (the .marquee.gone transition in style.css). */
+const SIGN_FADE_MS = 400;
 
 // Play (or a key) pressed while the game is still loading: remembered, and the curtain rises as soon as it's ready
 let wantsPlay = false;
@@ -32,7 +34,11 @@ export function raiseCurtain(delay = 500) {
   const lift = () => {
     window.removeEventListener('keydown', hurry, true);
     window.removeEventListener('pointerdown', hurry, true);
-    curtain.classList.add('up');
+    // the sign goes first (it fades away), and then the curtain rises on its own
+    if (sign) {
+      sign.classList.add('gone');
+      window.setTimeout(() => curtain.classList.add('up'), SIGN_FADE_MS);
+    } else curtain.classList.add('up');
     // only the curtain's own rise (or fade, with reduced motion): the sign's buttons have quick transitions of their
     // own, and theirs bubble up here too, which removed the curtain the moment Play was pressed
     const done = (e: TransitionEvent) => {
@@ -43,7 +49,7 @@ export function raiseCurtain(delay = 500) {
     curtain.addEventListener('transitionend', done);
   };
   // with the sign on it, the curtain waits for Play (or a key) instead of rising on its own
-  const sign = curtain.querySelector('.marquee');
+  const sign = curtain.querySelector<HTMLElement>('.marquee');
   const timer = sign ? 0 : window.setTimeout(lift, delay);
   // the key or click that hurries the curtain shouldn't also pick a hero behind it
   const hurry = (e: Event) => {
