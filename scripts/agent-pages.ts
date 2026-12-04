@@ -248,9 +248,11 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
       })
       .join('\n    ')}
   </div>
-  <section class="qv-cv">
+  <!-- the resume, folded: the cards above are the page for people; the full text is here for anyone who opens it, and for AI tools, which read it either way -->
+  <details class="qv-cv">
+    <summary>Full resume: experience, skills and education</summary>
     ${mdHtml(rest, rel, 'h3').html}
-  </section>
+  </details>
   ${contactHtml(c, up)}
 </main>`;
   return page(

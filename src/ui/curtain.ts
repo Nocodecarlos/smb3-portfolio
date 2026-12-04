@@ -15,6 +15,12 @@ const early = (e: Event) => {
 window.addEventListener('keydown', early, true);
 window.addEventListener('pointerdown', early, true);
 
+// The game listens for mouse and touch presses on the whole window, not just its canvas, so a press on the
+// curtain would also land on whatever is behind it: on the title, the hero under the Play button, which starts
+// the game and skips choosing one. Presses on the curtain stay on the curtain.
+const curtainEl = document.getElementById('curtain');
+for (const type of ['mousedown', 'mouseup', 'touchstart', 'touchend']) curtainEl?.addEventListener(type, (e) => e.stopPropagation());
+
 /** Lift the curtain (only the first time; later title visits skip it). */
 export function raiseCurtain(delay = 500) {
   if (raised) return;
@@ -40,13 +46,11 @@ export function raiseCurtain(delay = 500) {
     if (e.type === 'pointerdown' && sign?.contains(e.target as Node) && !(e.target as HTMLElement).closest('.marquee-btn.play')) return;
     e.stopPropagation();
     window.clearTimeout(timer);
-    curtain.classList.add('fast');
+    // with the sign, Play lets the curtain rise at its own pace, on to choosing a hero; without it, a press hurries it
+    if (!sign) curtain.classList.add('fast');
     lift();
   };
   window.addEventListener('keydown', hurry, true);
   window.addEventListener('pointerdown', hurry, true);
-  if (wantsPlay) {
-    curtain.classList.add('fast');
-    lift();
-  }
+  if (wantsPlay) lift();
 }
