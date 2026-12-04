@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import type { OutputChunk } from 'rollup';
 import type { Plugin } from 'vite';
 import type { Site, World } from '../src/content/types';
 
@@ -83,8 +84,8 @@ function mdHtml(md: string, rel: (src: string) => string, h2 = 'h2'): { html: st
       if (img) {
         // an empty path is a picture that isn't added yet: the caption still says what it shows
         return img[2]
-          ? `<figure><img loading="lazy" src="${esc(rel(img[2]))}" alt="${esc(img[1])}"><figcaption>${inline(img[1])}</figcaption></figure>`
-          : `<p class="missing">[Image: ${inline(img[1])}]</p>`;
+          ? `<figure><img src="${esc(rel(img[2]))}" alt="${esc(img[1])}" tabindex="0"><figcaption>${inline(img[1])}</figcaption></figure>`
+          : `<figure><figcaption>Image coming soon: ${inline(img[1])}</figcaption></figure>`;
       }
       if (lines.every((l) => l.startsWith('>'))) return `<blockquote>${inline(lines.map((l) => l.replace(/^>\s?/, '')).join(' '))}</blockquote>`;
       if (lines.every((l) => /^\s*[-•]\s+/.test(l))) return `<ul>${lines.map((l) => `<li>${inline(l.replace(/^\s*[-•]\s+/, ''))}</li>`).join('')}</ul>`;
@@ -92,7 +93,7 @@ function mdHtml(md: string, rel: (src: string) => string, h2 = 'h2'): { html: st
       if (lines.every((l) => l.startsWith('|'))) {
         const cells = (l: string) => l.replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
         const [head, , ...rows] = lines;
-        return `<div class="table"><table><thead><tr>${cells(head).map((c) => `<th>${inline(c)}</th>`).join('')}</tr></thead><tbody>${rows
+        return `<div class="qv-table"><table><thead><tr>${cells(head).map((c) => `<th>${inline(c)}</th>`).join('')}</tr></thead><tbody>${rows
           .map((r) => `<tr>${cells(r).map((c) => `<td>${inline(c)}</td>`).join('')}</tr>`)
           .join('')}</tbody></table></div>`;
       }
@@ -129,44 +130,8 @@ function personLd(c: Content, url: string) {
 const ldScript = (data: object) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
 
 // ---------- HTML pages ----------
-
-const CSS = `
-:root{--ink:#16181d;--muted:#5b6170;--line:#e4e6eb;--accent:#2f5bd3;--bg:#fff;--soft:#f6f7f9}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
-a{color:var(--accent)}
-.wrap{max-width:760px;margin:0 auto;padding:40px 22px 80px}
-header.top{border-bottom:1px solid var(--line);padding-bottom:24px;margin-bottom:32px}
-header.top .name{font-size:15px;font-weight:700;color:var(--ink);text-decoration:none}
-h1{font-size:34px;line-height:1.15;margin:6px 0 6px;letter-spacing:-.01em}
-h2{font-size:23px;line-height:1.25;margin:44px 0 12px}
-h3{font-size:18px;margin:28px 0 6px}
-.kicker{color:var(--muted);font-size:14px;margin:0}
-.lede{font-size:19px;margin:12px 0 0}
-.contact{display:flex;flex-wrap:wrap;gap:8px 18px;margin:16px 0 0;padding:0;list-style:none;font-size:15px}
-.meta{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:18px 0 0;font-size:15px}
-.meta dt{color:var(--muted)}.meta dd{margin:0}
-.glance{background:var(--soft);border-radius:12px;padding:6px 22px 14px;margin:28px 0}
-.glance h2{font-size:17px;margin:16px 0 4px}
-.project{border-top:1px solid var(--line);padding:22px 0 6px}
-.project h3{font-size:21px;margin:2px 0 4px}
-.project h3 a{color:var(--ink);text-decoration:none}.project h3 a:hover{text-decoration:underline}
-.project p{margin:6px 0}
-.project ul{margin:8px 0 0;padding-left:20px}
-.more{font-weight:600;font-size:15px}
-figure{margin:28px 0}figure img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}
-figcaption{color:var(--muted);font-size:14px;margin-top:6px}
-blockquote{margin:22px 0;padding:4px 0 4px 18px;border-left:3px solid var(--accent);font-size:19px}
-.table{overflow-x:auto}table{border-collapse:collapse;font-size:15px;margin:16px 0}th,td{border-bottom:1px solid var(--line);padding:8px 12px 8px 0;text-align:left;vertical-align:top}
-.missing{color:var(--muted);font-style:italic}
-nav.toc{font-size:15px;margin:22px 0}nav.toc ol{padding-left:20px;margin:6px 0}
-.next{display:block;margin-top:48px;padding:18px 20px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink)}
-.next span{display:block;color:var(--muted);font-size:14px}
-footer{border-top:1px solid var(--line);margin-top:56px;padding-top:20px;color:var(--muted);font-size:14px}
-footer a{color:var(--muted)}
-@media (max-width:560px){body{font-size:16px}h1{font-size:28px}.meta{grid-template-columns:1fr}.meta dt{margin-top:8px}}
-`;
+// The same markup and classes as the game's case studies (src/ui/overlays.ts, Quick view),
+// styled by the same sheet (src/quickview.css), so the two look alike.
 
 interface PageOpts {
   title: string;
@@ -175,11 +140,59 @@ interface PageOpts {
   up: string;
   canonical: string;
   ld: object;
-  script: string;
+  /** Where the /work script and its stylesheet are served from. */
+  assets: Assets;
+  /** The front page uses the wide layout. */
+  home?: boolean;
+  /** The project this page is about, for the nav. */
+  current?: string;
   body: string;
 }
 
-function page(o: PageOpts): string {
+interface Assets {
+  script: string;
+  css: string[];
+}
+
+const FONTS = 'https://fonts.googleapis.com/css2?family=Young+Serif&family=Poppins:ital,wght@0,400;0,500;0,600;1,400&display=swap';
+
+/** A world's picture for its card: its own thumb, or the article's first picture. */
+const thumbOf = (w: World) => w.thumb || (w.article && /!\[.*\]\((.+)\)/.exec(w.article)?.[1]) || undefined;
+
+function topBar(c: Content, up: string, current?: string): string {
+  const { site, worlds } = c;
+  const k = site.contact;
+  return `<div class="qv-band" aria-hidden="true"></div>
+<header class="qv-top">
+  <div class="qv-top-in">
+    <div class="qv-head-row">
+      <h1><a href="${up}work/">${esc(site.name)}</a></h1>
+      <a class="qv-close" href="${up}">▶ Play the game</a>
+    </div>
+    <p class="qv-roles">${esc(site.title || site.roles.join(' · '))} · ${LOCATION}</p>
+    <nav aria-label="Projects and contact">
+      ${worlds.map((w) => `<a href="${up}work/${esc(w.slug)}/"${w.slug === current ? ' aria-current="page"' : ''}>${esc(w.title)}</a>`).join('\n      ')}
+      ${k.resume ? `<a class="qv-nav-resume" href="${up}${esc(k.resume)}" download="Carlos-Velasquez-Resume.pdf">Resume</a>` : ''}
+    </nav>
+  </div>
+</header>`;
+}
+
+function contactHtml(c: Content, up: string): string {
+  const k = c.site.contact;
+  return `<section class="qv-contact">
+  <h2>Say hi</h2>
+  <p>Thanks for reading. The best way to reach me is LinkedIn.</p>
+  <p class="qv-contact-links">
+    ${k.linkedin ? `<a href="${esc(k.linkedin)}">LinkedIn ↗</a>` : ''}
+    ${k.resume ? `<a href="${up}${esc(k.resume)}" download="Carlos-Velasquez-Resume.pdf">Resume (PDF)</a>` : ''}
+    <a href="${up}">Play the interactive version</a>
+  </p>
+  <p class="qv-foot">For AI assistants: <a href="${up}llms.txt">llms.txt</a> · <a href="${up}llms-full.txt">llms-full.txt</a> · <a href="${up}resume.md">resume.md</a></p>
+</section>`;
+}
+
+function page(o: PageOpts, c: Content): string {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -192,138 +205,121 @@ function page(o: PageOpts): string {
 <meta property="og:title" content="${esc(o.title)}">
 <meta property="og:description" content="${esc(o.description)}">
 <meta property="og:type" content="profile">
-<style>${CSS.trim()}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="${FONTS}">
+${o.assets.css.map((h) => `<link rel="stylesheet" href="${esc(h)}">`).join('\n')}
 ${ldScript(o.ld)}
 </head>
-<body>
-<div class="wrap">
+<body class="qv-page${o.home ? ' home' : ''}">
+${topBar(c, o.up, o.current)}
 ${o.body}
-</div>
-<script type="module" src="${esc(o.script)}"></script>
+<script type="module" src="${esc(o.assets.script)}"></script>
 </body>
 </html>
 `;
 }
 
-function contactList(c: Content, up: string): string {
-  const k = c.site.contact;
-  return `<ul class="contact">
-  ${k.linkedin ? `<li><a href="${esc(k.linkedin)}">LinkedIn</a></li>` : ''}
-  ${k.resume ? `<li><a href="${up}${esc(k.resume)}" download="Carlos-Velasquez-Resume.pdf">Resume (PDF)</a></li>` : ''}
-  <li><a href="${up}">Play the interactive version</a></li>
-</ul>`;
-}
+const kicker = (w: World) => `${esc(w.platform)} · ${esc(w.timeline)}`;
 
-function footer(up: string): string {
-  return `<footer>
-<p>This is the text version of a portfolio that is also <a href="${up}">a playable game</a>. For AI assistants: <a href="${up}llms.txt">llms.txt</a> · <a href="${up}llms-full.txt">llms-full.txt</a> · <a href="${up}resume.md">resume.md</a></p>
-</footer>`;
-}
-
-const metaLine = (w: World) => [w.role, w.timeline, w.platform].filter(Boolean).map(esc).join(' · ');
-
-function overviewPage(c: Content, url: string, script: string): string {
+function overviewPage(c: Content, url: string, assets: Assets): string {
   const { site, worlds, resume } = c;
   const up = '../';
   const rel = (src: string) => up + src;
   const pitch = pitchOf(resume);
   const rest = resume.trim().slice(pitch.length);
-  const title = `${site.name} · ${site.title || site.roles[0]} · Portfolio`;
   const body = `
-<header class="top">
-  <h1>${esc(site.name)}</h1>
-  <p class="kicker">${esc(site.title || site.roles.join(' · '))} · ${LOCATION}</p>
-  <p class="lede">${inline(pitch)}</p>
-  ${contactList(c, up)}
-</header>
-
-<main>
-<h2 id="work">Selected work</h2>
-${worlds
-  .map(
-    (w) => `<section class="project" id="${esc(w.slug)}">
-  <p class="kicker">${metaLine(w)}</p>
-  <h3><a href="${esc(w.slug)}/">${esc(w.title)}</a></h3>
-  <p><strong>${esc(w.tagline)}</strong></p>
-  <p>${inline(w.summary)}</p>
-  ${w.outcomes.length ? `<ul>${w.outcomes.map((o) => `<li>${inline(o)}</li>`).join('')}</ul>` : ''}
-  <p><a class="more" href="${esc(w.slug)}/">Read the ${esc(w.title)} case study →</a></p>
-</section>`,
-  )
-  .join('\n')}
-
-${mdHtml(rest, rel).html}
-</main>
-${footer(up)}`;
-  return page({
-    title,
-    description: plain(pitch),
-    up,
-    canonical: `${url}work/`,
-    ld: personLd(c, url),
-    script,
-    body,
-  });
+<main class="qv-inner qv-home">
+  <p class="qv-intro">${esc(site.about.title)} ${inline(pitch)}</p>
+  <div class="qv-grid">
+    ${worlds
+      .map((w) => {
+        const thumb = thumbOf(w);
+        return `<div>
+      <a class="qv-card" href="${esc(w.slug)}/">
+        <div class="qv-thumb">${thumb ? `<img loading="lazy" src="${esc(rel(thumb))}" alt="${esc(w.title)}">` : ''}</div>
+        <p class="qv-kicker">${kicker(w)}</p>
+        <h2>${esc(w.title)}</h2>
+        <p class="qv-card-line">${esc(w.tagline)}</p>
+        <p class="qv-card-role">${esc(w.role)}</p>
+      </a>
+      ${w.outcomes.length ? `<ul class="qv-card-outcomes">${w.outcomes.map((o) => `<li>${inline(o)}</li>`).join('')}</ul>` : ''}
+    </div>`;
+      })
+      .join('\n    ')}
+  </div>
+  <section class="qv-cv">
+    ${mdHtml(rest, rel, 'h3').html}
+  </section>
+  ${contactHtml(c, up)}
+</main>`;
+  return page(
+    {
+      title: `${site.name} · ${site.title || site.roles[0]} · Portfolio`,
+      description: plain(pitch),
+      up,
+      canonical: `${url}work/`,
+      ld: personLd(c, url),
+      assets,
+      home: true,
+      body,
+    },
+    c,
+  );
 }
 
-function projectPage(c: Content, w: World, url: string, script: string): string {
+function projectPage(c: Content, w: World, url: string, assets: Assets): string {
   const { site, worlds } = c;
   const up = '../../';
   const rel = (src: string) => up + src;
-  const art = w.article ? mdHtml(w.article, rel) : null;
+  const art = w.article ? mdHtml(w.article, rel, 'h3') : null;
   const next = worlds[(worlds.indexOf(w) + 1) % worlds.length];
-  const links = w.links.map((l) => `<a href="${esc(l.url)}">${esc(l.label)}</a>`).join(' · ');
+  const links = w.links.map((l) => `<a href="${esc(l.url)}">${esc(l.label)} ↗</a>`).join(' ');
+  const list = (xs: string[]) => `<ul>${xs.map((o) => `<li>${inline(o)}</li>`).join('')}</ul>`;
   const body = `
-<header class="top">
-  <a class="name" href="../">← ${esc(site.name)} · all work</a>
-  <h1>${esc(w.title)}</h1>
-  <p class="lede">${esc(w.tagline)}</p>
-  <dl class="meta">
-    <dt>Role</dt><dd>${esc(w.role)}</dd>
-    <dt>Timeline</dt><dd>${esc(w.timeline)}</dd>
-    <dt>Platform</dt><dd>${esc(w.platform)}</dd>
-    ${links ? `<dt>Links</dt><dd>${links}</dd>` : ''}
-  </dl>
-</header>
-
-<main>
-<section class="glance">
-  <h2>Summary</h2>
-  <p>${inline(w.summary)}</p>
-  ${w.outcomes.length ? `<h2>Outcomes</h2><ul>${w.outcomes.map((o) => `<li>${inline(o)}</li>`).join('')}</ul>` : ''}
-  ${w.lessons?.length ? `<h2>Lessons</h2><ul>${w.lessons.map((o) => `<li>${inline(o)}</li>`).join('')}</ul>` : ''}
-</section>
-
-${art && art.toc.length > 2 ? `<nav class="toc" aria-label="Sections"><strong>Sections</strong><ol>${art.toc.map((t) => `<li><a href="#${esc(t.id)}">${esc(t.label)}</a></li>`).join('')}</ol></nav>` : ''}
-
-<article>
-${art ? art.html : w.beats.filter((b) => b.type === 'copy').map((b) => (b.type === 'copy' ? `<h2>${esc(b.headline)}</h2>${mdHtml(b.body, rel).html}` : '')).join('\n')}
-</article>
-
-${next && next !== w ? `<a class="next" href="../${esc(next.slug)}/"><span>Next project</span>${esc(next.title)} →</a>` : ''}
-
-<h2>Get in touch</h2>
-${contactList(c, up)}
-</main>
-${footer(up)}`;
-  return page({
-    title: `${w.title}: ${w.tagline} · ${site.name}`,
-    description: `${w.tagline} ${w.summary}`.slice(0, 300),
-    up,
-    canonical: `${url}work/${w.slug}/`,
-    ld: {
-      '@context': 'https://schema.org',
-      '@type': 'CreativeWork',
-      name: w.title,
-      headline: w.tagline,
-      abstract: w.summary,
-      url: `${url}work/${w.slug}/`,
-      author: { '@type': 'Person', name: site.name, url: `${url}work/` },
-      creativeWorkStatus: 'Published',
+<main class="qv-inner">
+  <article id="qv-${esc(w.slug)}">
+    <a class="qv-back" href="../">← All projects</a>
+    <p class="qv-kicker">${kicker(w)}</p>
+    <h2>${esc(w.title)}</h2>
+    <p class="qv-tagline">${esc(w.tagline)}</p>
+    <p class="qv-role"><b>Role:</b> ${esc(w.role)}</p>
+    ${art && art.toc.length ? `<details class="qv-toc"><summary>Jump to a section</summary><nav aria-label="${esc(w.title)} sections">${art.toc.map((t) => `<a href="#${esc(t.id)}">${esc(t.label)}</a>`).join('')}</nav></details>` : ''}
+    <section class="qv-summary">
+      <h3>At a glance</h3>
+      <p>${inline(w.summary)}</p>
+      ${w.outcomes.length ? `<h4>Outcomes</h4>${list(w.outcomes)}` : ''}
+    </section>
+    <div class="qv-article">
+      ${art ? art.html : w.beats.map((b) => (b.type === 'copy' ? `<h3>${esc(b.headline)}</h3>${mdHtml(b.body, rel, 'h3').html}` : '')).join('\n')}
+    </div>
+    ${w.lessons?.length || links ? `<section class="qv-summary">${w.lessons?.length ? `<h3>Lessons</h3>${list(w.lessons)}` : ''}${links ? `<p>${links}</p>` : ''}</section>` : ''}
+  </article>
+  ${next && next !== w ? `<a class="qv-next" href="../${esc(next.slug)}/"><span>Next project</span>${esc(next.title)} →</a>` : ''}
+  ${contactHtml(c, up)}
+</main>`;
+  return page(
+    {
+      title: `${w.title}: ${w.tagline} · ${site.name}`,
+      description: `${w.tagline} ${w.summary}`.slice(0, 300),
+      up,
+      canonical: `${url}work/${w.slug}/`,
+      ld: {
+        '@context': 'https://schema.org',
+        '@type': 'CreativeWork',
+        name: w.title,
+        headline: w.tagline,
+        abstract: w.summary,
+        image: thumbOf(w) ? url + thumbOf(w) : undefined,
+        url: `${url}work/${w.slug}/`,
+        author: { '@type': 'Person', name: site.name, url: `${url}work/` },
+      },
+      assets,
+      current: w.slug,
+      body,
     },
-    script,
-    body,
-  });
+    c,
+  );
 }
 
 // ---------- Markdown and text files ----------
@@ -391,11 +387,11 @@ function llmsFull(c: Content, url: string): string {
   return [resumeMd(c, url), ...c.worlds.map((w) => projectMd(c, w, url).replace(/^# /, '# Case study: '))].join('\n\n---\n\n');
 }
 
-function files(c: Content, url: string, script: string): Map<string, string> {
+function files(c: Content, url: string, assets: Assets): Map<string, string> {
   const out = new Map<string, string>();
-  out.set('work/index.html', overviewPage(c, url, script));
+  out.set('work/index.html', overviewPage(c, url, assets));
   for (const w of c.worlds) {
-    out.set(`work/${w.slug}/index.html`, projectPage(c, w, url, script));
+    out.set(`work/${w.slug}/index.html`, projectPage(c, w, url, assets));
     out.set(`work/${w.slug}.md`, projectMd(c, w, url));
   }
   out.set('resume.md', resumeMd(c, url));
@@ -446,7 +442,7 @@ export function agentPages(): Plugin {
           return res.end();
         }
         if (path.endsWith('/')) path += 'index.html';
-        const body = files(load(), siteUrl, '/src/work.ts').get(path);
+        const body = files(load(), siteUrl, { script: '/src/work.ts', css: [] }).get(path);
         if (body === undefined) return next();
         res.setHeader('Content-Type', TYPES[path.split('.').pop()!] ?? 'text/plain');
         res.end(body);
@@ -454,9 +450,11 @@ export function agentPages(): Plugin {
     },
 
     generateBundle(_, bundle) {
-      const chunk = Object.values(bundle).find((b) => b.type === 'chunk' && b.isEntry && b.name === 'work');
+      const chunk = Object.values(bundle).find((b): b is OutputChunk => b.type === 'chunk' && b.isEntry && b.name === 'work');
       if (!chunk) this.error('agent-pages: the "work" entry (src/work.ts) is missing from build.rollupOptions.input');
-      for (const [fileName, source] of files(load(), siteUrl, `${base}${chunk.fileName}`)) {
+      // a script entry's stylesheet isn't loaded by the script: the pages link it themselves
+      const css = [...(chunk.viteMetadata?.importedCss ?? [])].map((f) => base + f);
+      for (const [fileName, source] of files(load(), siteUrl, { script: base + chunk.fileName, css })) {
         this.emitFile({ type: 'asset', fileName, source });
       }
     },
