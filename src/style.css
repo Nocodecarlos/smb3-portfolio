@@ -112,6 +112,8 @@ body.dev #game { filter: grayscale(1) contrast(1.15); }
   padding: 4px 6px 3px;
 }
 body.dev #dev-badge { display: block; }
+/* the label lives here, not in the HTML, so nothing reading the raw page sees a debug label */
+#dev-badge::before { content: "DEV MODE"; }
 
 /* power lamp beside the C-V-ision badge; it turns white on the other side */
 .tv-power {
@@ -301,6 +303,43 @@ body.dev #legend { display: none; }
   inset: auto 0 3.2%;
   border-top: 0.35cqw dashed rgba(255, 196, 150, 0.45);
 }
+/* a stitched felt sign hung on the curtain: who this is, and Play or Read */
+.marquee {
+  position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%);
+  width: min(62cqw, 620px); padding: 3.4cqw 4cqw 3cqw; text-align: center;
+  background: #f4e6c8; color: #5a3518; border-radius: 2.2cqw;
+  outline: 0.3cqw dashed #c9a46a; outline-offset: -1.2cqw;
+  box-shadow: 0 1.2cqw 0 #c9a46a, 0 2.4cqw 4cqw rgba(30, 8, 0, 0.55);
+  font-family: Fredoka, Inter, sans-serif;
+}
+/* two strings it hangs from */
+.marquee::before, .marquee::after {
+  content: ""; position: absolute; bottom: 100%; width: 0.35cqw; height: 50cqw; background: #3a1a08;
+}
+.marquee::before { left: 18%; }
+.marquee::after { right: 18%; }
+.marquee-kicker { margin: 0; font: 600 max(10px, 1.35cqw)/1.3 Fredoka, sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: #a9461d; }
+.marquee h1 { margin: 0.6cqw 0 1cqw; font: 400 max(26px, 5.4cqw)/1 "Luckiest Guy", Fredoka, sans-serif; color: #3d2410; letter-spacing: 0.02em; }
+.marquee-line { margin: 0 auto 2.4cqw; max-width: 46ch; font: 500 max(12px, 1.7cqw)/1.45 Fredoka, sans-serif; }
+.marquee-ways { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6cqw; }
+/* equal weight: same size and shape, two colors */
+.marquee-btn {
+  padding: 1.3cqw 1.6cqw 1.1cqw; border: 0; border-radius: 999px; cursor: pointer;
+  font: 600 max(12px, 1.75cqw)/1.2 Fredoka, sans-serif; color: #fff; text-decoration: none; white-space: nowrap;
+  box-shadow: 0 0.5cqw 0 rgba(0, 0, 0, 0.28);
+}
+.marquee-btn.play { background: #d82800; }
+.marquee-btn.read { background: #2a58c0; }
+.marquee-btn:hover { filter: brightness(1.08); }
+.marquee-btn:active { transform: translateY(0.3cqw); box-shadow: 0 0.2cqw 0 rgba(0, 0, 0, 0.28); }
+.marquee-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+/* the Game Boy's screen is small: a tighter sign, and the buttons keep their words inside */
+body.phone .marquee { width: 88%; top: 50%; padding: 12px 12px 12px; border-radius: 12px; outline-width: 2px; outline-offset: -6px; box-shadow: 0 5px 0 #c9a46a, 0 10px 20px rgba(30, 8, 0, 0.55); }
+body.phone .marquee-kicker { font-size: 9px; }
+body.phone .marquee h1 { font-size: 24px; margin: 3px 0 5px; }
+body.phone .marquee-line { font-size: 11px; margin-bottom: 9px; }
+body.phone .marquee-ways { gap: 6px; }
+body.phone .marquee-btn { font-size: 11px; padding: 7px 4px 6px; white-space: normal; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.28); }
 #curtain.up { transform: translateY(-106%); }
 #curtain.fast { transition-duration: 0.5s; }
 @media (prefers-reduced-motion: reduce) {

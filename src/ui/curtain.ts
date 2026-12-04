@@ -1,5 +1,6 @@
-// The SMB3 opening: a felt curtain covers the screen while the game loads,
-// then rises to reveal the title. Any key or click hurries it along.
+// The SMB3 opening: a felt curtain covers the screen while the game loads.
+// A sign on it says who this is; its Play button (or any key) raises the curtain
+// to reveal the title, and its other button goes to the /work case studies.
 
 let raised = false;
 
@@ -15,9 +16,15 @@ export function raiseCurtain(delay = 500) {
     curtain.classList.add('up');
     curtain.addEventListener('transitionend', () => curtain.remove(), { once: true });
   };
-  const timer = window.setTimeout(lift, delay);
+  // with the sign on it, the curtain waits for Play (or a key) instead of rising on its own
+  const sign = curtain.querySelector('.marquee');
+  const timer = sign ? 0 : window.setTimeout(lift, delay);
   // the key or click that hurries the curtain shouldn't also pick a hero behind it
   const hurry = (e: Event) => {
+    // the case-studies link leaves for /work, and Tab moves between the sign's two buttons
+    if ((e.target as HTMLElement).closest?.('.marquee a') || (e instanceof KeyboardEvent && (e.key === 'Tab' || e.key === 'Shift'))) return;
+    // on the sign, only its Play button lifts the curtain
+    if (e.type === 'pointerdown' && sign?.contains(e.target as Node) && !(e.target as HTMLElement).closest('.marquee-btn.play')) return;
     e.stopPropagation();
     window.clearTimeout(timer);
     curtain.classList.add('fast');
