@@ -120,7 +120,9 @@ async function start() {
 
   const skip = document.getElementById('qv-btn')!;
   // in a level, the case studies open straight at that level's own (as the phone's START does)
-  skip.addEventListener('click', () => {
+  // a real link to the plain /work pages for anything that reads the page without running it; here it opens in place
+  skip.addEventListener('click', (e) => {
+    e.preventDefault();
     const course = game.scene.isActive('Course') ? (game.scene.getScene('Course') as unknown as { slug: string }) : undefined;
     showQuickView(course?.slug, 'skip_button');
   });

@@ -38,6 +38,8 @@ jobs:
         env:
           # "/smb3-portfolio/" on github.io; "/" once a custom domain (CNAME) is set
           BASE_PATH: ${{ steps.pages.outputs.base_path }}/
+          # the full address, for links that must be absolute (llms.txt, sitemap.xml)
+          SITE_URL: ${{ steps.pages.outputs.base_url }}/
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
