@@ -3,3 +3,7 @@ dist
 .DS_Store
 .claude/
 .previews/
+
+# Supabase CLI working files
+supabase/.temp/
+supabase/.branches/

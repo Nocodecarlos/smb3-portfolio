@@ -1,0 +1,7 @@
+# Supabase project for the /work "ask what this candidate can do for you" box.
+# Linked project: fcnpmjktltoagxxdquti
+project_id = "smb3-portfolio"
+
+[functions.ask]
+# the page has no login; the function's own rate limits guard it
+verify_jwt = false

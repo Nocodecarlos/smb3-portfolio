@@ -1,5 +1,6 @@
 import './quickview.css';
 import { initAnalytics, setContext, track } from './analytics';
+import { setupAsk } from './ask';
 
 // The plain /work pages (written at build time by scripts/agent-pages.ts) load
 // only this: the case studies' look, a picture zoom like the game's, and the same
@@ -98,3 +99,6 @@ if (name) {
   name.addEventListener('keydown', (e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), burst(still.matches ? 1 : 7)));
   name.addEventListener('focus', () => name.matches(':focus-visible') && burst(still.matches ? 1 : 5));
 }
+
+// ---- "what this candidate can do for you": the ask overlay
+setupAsk();

@@ -242,6 +242,12 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
   <!-- hover (or tap) the name: his photo bubbles up out of it (src/work.ts) -->
   <h2 class="qv-hello">Hey there! I'm <span class="qv-name" tabindex="0" data-photo="${esc(rel('content/about/carlos-bubble.jpg'))}">Carlos</span></h2>
   <p class="qv-intro">${inline(firstSentences(pitch, 2))}</p>
+  <!-- opens the ask overlay (src/ask.ts); answers come from supabase/functions/ask -->
+  <button class="qv-ask-card" type="button" data-ask data-photo="${esc(rel('content/about/carlos-bubble.jpg'))}">
+    <span class="qv-ask-quote">“Ask not what you can do for this candidate, but what this candidate can do for you.”</span>
+    <span class="qv-ask-by">— Carlos Velasquez</span>
+    <span class="qv-ask-go">Ask how I'd help your team <span aria-hidden="true">→</span></span>
+  </button>
   <p class="qv-label">Case studies</p>
   <div class="qv-grid">
     ${worlds
