@@ -7,10 +7,13 @@
 // grains are, and draws that onto the card.
 
 const PALETTE = ['#ff4fa3', '#9b5cff', '#3d7bff', '#2fd47a', '#ffd23f', '#ff8a2a', '#ff3b3b']; // pink, purple, blue, green, yellow, orange, red
-const PASTEL = 0.42; // how far each color is mixed toward white
+// On the dark page soft pastels show up well; on the light page they vanish into the cream, so there
+// the colors stay closer to full strength and the grid is drawn stronger.
+const PASTEL = { dark: 0.42, light: 0 }; // how far each color is mixed toward white
+const DEEPEN = { dark: 0, light: 0.22 }; // and how far toward black, so yellow still shows on cream
 const TTL = 410; // ms the wake lingers behind the lens
 const RADIUS = 110; // px, the lens
-const GRID_ALPHA = 0.55;
+const GRID_ALPHA = { dark: 0.55, light: 1 };
 const WAKE_STEP = 14; // px between the wake's soft discs
 const COLOR_PER_PX = 1 / 650; // one palette step every 650px of travel: a slow drift
 const GRID = 14; // px between grid lines
@@ -25,7 +28,12 @@ interface Point {
 }
 
 const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-const STOPS = PALETTE.map(rgb).map((c) => c.map((v) => v + (255 - v) * PASTEL));
+const stops = (white: number, black: number) => PALETTE.map(rgb).map((c) => c.map((v) => (v + (255 - v) * white) * (1 - black)));
+const STOPS_DARK = stops(PASTEL.dark, DEEPEN.dark);
+const STOPS_LIGHT = stops(PASTEL.light, DEEPEN.light);
+const darkScheme = matchMedia('(prefers-color-scheme: dark)');
+let STOPS = darkScheme.matches ? STOPS_DARK : STOPS_LIGHT;
+darkScheme.addEventListener('change', () => (STOPS = darkScheme.matches ? STOPS_DARK : STOPS_LIGHT));
 function colorAt(c: number, alpha = 1): string {
   const n = STOPS.length;
   const i = Math.floor(c) % n;
@@ -83,7 +91,8 @@ export function cursorTrail(host: HTMLElement, skip: string | null = '.qv-ask-go
   let dpr = 1;
   let w = 0;
   let h = 0;
-  let pattern: CanvasPattern | null = null;
+  let patternDark: CanvasPattern | null = null;
+  let patternLight: CanvasPattern | null = null;
   const size = () => {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     w = host.clientWidth;
@@ -93,21 +102,26 @@ export function cursorTrail(host: HTMLElement, skip: string | null = '.qv-ask-go
       c.height = Math.round(h * dpr);
     }
     // the texture the lens uncovers: hairline grid lines under a fine, even noise
+    // one device pixel wide; on the dark page half see-through (very faint), on the light page at full strength
     const cell = Math.round(GRID * dpr);
-    const tile = document.createElement('canvas');
-    tile.width = tile.height = cell * TILE;
-    const g = tile.getContext('2d')!;
-    g.fillStyle = 'rgba(255,255,255,0.55)'; // one device pixel wide and half see-through: very faint
-    for (let i = 1; i <= TILE; i++) {
-      g.fillRect(i * cell - 1, 0, 1, tile.height);
-      g.fillRect(0, i * cell - 1, tile.width, 1);
-    }
-    const grains = Math.round((tile.width * tile.height) / 3.5);
-    for (let i = 0; i < grains; i++) {
-      g.fillStyle = `rgba(255,255,255,${(0.04 + Math.random() * 0.22).toFixed(2)})`;
-      g.fillRect(Math.floor(Math.random() * tile.width), Math.floor(Math.random() * tile.height), 1, 1);
-    }
-    pattern = gg.createPattern(tile, 'repeat');
+    const texture = (lines: number, grain: number) => {
+      const tile = document.createElement('canvas');
+      tile.width = tile.height = cell * TILE;
+      const g = tile.getContext('2d')!;
+      g.fillStyle = `rgba(255,255,255,${lines})`;
+      for (let i = 1; i <= TILE; i++) {
+        g.fillRect(i * cell - 1, 0, 1, tile.height);
+        g.fillRect(0, i * cell - 1, tile.width, 1);
+      }
+      const grains = Math.round((tile.width * tile.height) / 3.5);
+      for (let i = 0; i < grains; i++) {
+        g.fillStyle = `rgba(255,255,255,${((0.04 + Math.random() * 0.22) * grain).toFixed(2)})`;
+        g.fillRect(Math.floor(Math.random() * tile.width), Math.floor(Math.random() * tile.height), 1, 1);
+      }
+      return gg.createPattern(tile, 'repeat');
+    };
+    patternDark = texture(0.55, 1);
+    patternLight = texture(1, 1.8);
   };
   size();
   new ResizeObserver(size).observe(host);
@@ -142,13 +156,13 @@ export function cursorTrail(host: HTMLElement, skip: string | null = '.qv-ask-go
     // ...kept only where the grid lines and grains are
     gg.setTransform(1, 0, 0, 1, 0, 0);
     gg.globalCompositeOperation = 'destination-in';
-    gg.fillStyle = pattern!;
+    gg.fillStyle = (darkScheme.matches ? patternDark : patternLight)!;
     gg.fillRect(0, 0, grid.width, grid.height);
     gg.globalCompositeOperation = 'source-over';
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.globalAlpha = GRID_ALPHA;
+    ctx.globalAlpha = darkScheme.matches ? GRID_ALPHA.dark : GRID_ALPHA.light;
     ctx.drawImage(grid, 0, 0);
     ctx.globalAlpha = 1;
 
@@ -176,6 +190,8 @@ export function cursorTrail(host: HTMLElement, skip: string | null = '.qv-ask-go
       return;
     }
     inside = true;
+    // the size watcher can miss a host that was built off the page (the overlay), so check here too
+    if (host.clientWidth !== w || host.clientHeight !== h) size();
     const r = host.getBoundingClientRect();
     const events = e.getCoalescedEvents?.() ?? [e];
     for (const ev of events.length ? events : [e]) {

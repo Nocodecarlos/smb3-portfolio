@@ -30,6 +30,7 @@
   --qv-card-shadow: 0 10px 24px -4px rgba(58, 36, 24, 0.07), 0 1px 2px rgba(58, 36, 24, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
   /* key: a raised button */
   --qv-key: linear-gradient(180deg, #fff, #f1ece3);
+  --qv-key-ink: var(--qv-ink); /* words on a key: the page's ink on the light keys */
   --qv-key-edge: rgba(58, 36, 24, 0.14);
   --qv-key-shadow: 0 3px 8px -1px rgba(58, 36, 24, 0.08), 0 1px 1px rgba(58, 36, 24, 0.13), inset 0 1px 0 #fff;
   /* well: a pressed-in surface (selected, code) */
@@ -80,6 +81,7 @@
     --qv-card-edge: rgba(255, 255, 255, 0.08);
     --qv-card-shadow: 0 10px 24px -4px rgba(0, 0, 0, 0.25), 0 1px 2px rgba(0, 0, 0, 0.21), inset 0 1px 0 rgba(255, 255, 255, 0.09);
     --qv-key: linear-gradient(180deg, #2a3345, #212938);
+    --qv-key-ink: #fff;
     --qv-key-edge: rgba(255, 255, 255, 0.11);
     --qv-key-shadow: 0 3px 8px -1px rgba(0, 0, 0, 0.28), 0 1px 1px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.09);
     --qv-well: #151b26;
@@ -180,7 +182,8 @@
 /* Jump to, Resume and Play sit together, all one height */
 .qv-actions { display: flex; align-items: center; gap: 10px; flex: none; }
 .qv-actions .qv-jump summary, .qv-actions a.qv-key, .qv-actions .qv-close { box-sizing: border-box; height: 42px; white-space: nowrap; padding: 0 16px; font-size: 14.5px; }
-.qv-actions a.qv-key { color: var(--qv-link); font-weight: 600; }
+.qv-actions a.qv-key { color: var(--qv-key-ink); font-weight: 600; gap: 8px; }
+.qv-key-icon { flex: none; width: 16px; height: 16px; }
 .qv-toc.qv-jump { margin: 0; }
 /* its list opens under it, lined up with its right edge */
 .qv-jump nav { left: auto; right: 0; min-width: 240px; }
@@ -369,6 +372,7 @@
   flex-direction: column;
   align-items: center;
   gap: 12px;
+  box-sizing: border-box;
   width: 100%;
   margin: 0 0 48px;
   padding: 40px 28px 34px;

@@ -180,7 +180,7 @@ function topBar(c: Content, up: string, current?: string): string {
           ${worlds.map((w) => `<a href="${up}work/${esc(w.slug)}/"${w.slug === current ? ' aria-current="page"' : ''}>${esc(w.title)}</a>`).join('\n          ')}
         </nav>
       </details>
-      ${k.resume ? `<a class="qv-key" href="${up}${esc(k.resume)}" download="Carlos-Velasquez-Resume.pdf">Resume</a>` : ''}
+      ${k.resume ? `<a class="qv-key" href="${up}${esc(k.resume)}" download="Carlos-Velasquez-Resume.pdf"><svg class="qv-key-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M4.75 7 8 10.25 11.25 7M3 13.25h10"/></svg>Resume</a>` : ''}
       <a class="qv-close" href="${up}">▶ Play the game</a>
     </div>
   </div>
