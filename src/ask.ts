@@ -1,4 +1,5 @@
 import { track } from './analytics';
+import { cursorTrail } from './trail';
 
 // "Ask not what you can do for this candidate, but what this candidate can do for you."
 // The quote card on /work opens a full-screen overlay: one input bar, and answers streamed from the
@@ -36,10 +37,26 @@ function render(md: string): string {
     .join('');
 }
 
+/** This browser's own random id, so limits apply per person and not to a whole office sharing one IP. */
+function clientId(): string {
+  try {
+    let id = localStorage.getItem('qv-ask-id');
+    if (!id) {
+      id = crypto.randomUUID();
+      localStorage.setItem('qv-ask-id', id);
+    }
+    return id;
+  } catch {
+    return '';
+  }
+}
+
 export function setupAsk() {
   const card = document.querySelector<HTMLElement>('[data-ask]');
   if (!card) return;
   const photo = card.dataset.photo ?? '';
+  // only the button opens it: the card itself is for the cursor trail
+  const go = card.querySelector<HTMLButtonElement>('.qv-ask-go')!;
   const thread: Turn[] = [];
   let overlay: HTMLElement | null = null;
   let busy = false;
@@ -110,6 +127,8 @@ export function setupAsk() {
         }
       }
     });
+    // the same lens as the card, under everything in the overlay
+    cursorTrail(el, null);
     return el;
   }
 
@@ -127,10 +146,11 @@ export function setupAsk() {
     if (!overlay?.isConnected) return;
     overlay.remove();
     document.documentElement.classList.remove('qv-ask-open');
-    card!.focus();
+    go.focus();
   }
   window.addEventListener('popstate', close);
-  card.addEventListener('click', open);
+  go.addEventListener('click', open);
+  cursorTrail(card);
 
   async function ask(raw: string) {
     const question = raw.trim().slice(0, MAX_QUESTION);
@@ -162,7 +182,7 @@ export function setupAsk() {
       const res = await fetch(ASK_URL, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ question, history: thread.slice(-3), page: location.pathname }),
+        body: JSON.stringify({ question, history: thread.slice(-3), page: location.pathname, client: clientId() }),
       });
       if (!res.ok || !res.body) {
         const msg = await res.json().then((j: { error?: string }) => j.error).catch(() => null);

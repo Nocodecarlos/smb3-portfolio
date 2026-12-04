@@ -19,9 +19,8 @@ const ORIGINS = ['https://nocodecarlos.github.io', 'http://localhost:5173', 'htt
 const MAX_QUESTION = 600;
 const MAX_TURNS = 3; // earlier questions and answers sent along with a follow-up
 const MAX_EARLIER_ANSWER = 6000;
-const PER_VISITOR_HOUR = 8;
-const PER_VISITOR_DAY = 25;
-const ALL_VISITORS_DAY = 300;
+// a visitor is one browser; a network is one IP (an office shares one, so its limit is looser)
+const LIMITS = { visitor_hour: 12, visitor_day: 40, network_hour: 40, network_day: 120, all_day: 400 };
 
 const anthropic = new Anthropic();
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
@@ -108,7 +107,7 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return say(405, 'Use POST.', headers);
   if (origin && !ORIGINS.includes(origin)) return say(403, 'Not allowed from this site.', headers);
 
-  let body: { question?: unknown; history?: unknown; page?: unknown };
+  let body: { question?: unknown; history?: unknown; page?: unknown; client?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -127,23 +126,27 @@ Deno.serve(async (req) => {
   }
   const page = typeof body.page === 'string' ? body.page.slice(0, 200) : null;
 
-  // who is asking, as a one-way hash (no IP is stored)
+  // who is asking, as one-way hashes (no IP is stored): the network (IP) and the browser on it
+  // (a random id the page keeps in localStorage)
+  const salt = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   const ip = (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'unknown';
-  const visitor = await sha256(`${ip}|${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`);
+  const client = typeof body.client === 'string' && /^[\w-]{8,64}$/.test(body.client) ? body.client : '';
+  const network = await sha256(`${ip}|${salt}`);
+  const visitor = client ? await sha256(`${ip}|${client}|${salt}`) : network;
 
   // the database lets each question in or turns it away (supabase/migrations/*_ask_rate_limit.sql);
   // if it can't be asked, nothing goes to Claude
-  const { data: gate, error: gateError } = await db.rpc('ask_gate', {
-    p_visitor: visitor,
-    per_hour: PER_VISITOR_HOUR,
-    per_day: PER_VISITOR_DAY,
-    all_day: ALL_VISITORS_DAY,
-  });
+  let { data: gate, error: gateError } = await db.rpc('ask_gate_v2', { p_visitor: visitor, p_network: network, ...LIMITS });
+  // until the per-browser migration has run, the first gate (per IP) still guards the box
+  if (gateError?.code === 'PGRST202') {
+    ({ data: gate, error: gateError } = await db.rpc('ask_gate', { p_visitor: network, per_hour: 8, per_day: 25, all_day: 300 }));
+  }
   if (gateError) {
     console.error('gate', gateError);
     return say(503, "I can't take questions right now. Try again in a minute.", headers);
   }
-  if (gate === 'visitor') return say(429, "That's a lot of questions for one sitting. Let's keep talking on LinkedIn.", headers);
+  if (gate === 'visitor') return say(429, "You've asked me a lot in a short time, so I'm taking a breather. Try again in a little while, or let's keep talking on LinkedIn.", headers);
+  if (gate === 'network') return say(429, "A lot of questions are coming from your network right now. Try again in a little while, or find me on LinkedIn.", headers);
   if (gate === 'everyone') return say(503, "I've answered all the questions I can for today. Try again tomorrow, or find me on LinkedIn.", headers);
 
   let context: string, approved: string;
