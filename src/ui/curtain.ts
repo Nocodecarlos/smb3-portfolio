@@ -33,7 +33,14 @@ export function raiseCurtain(delay = 500) {
     window.removeEventListener('keydown', hurry, true);
     window.removeEventListener('pointerdown', hurry, true);
     curtain.classList.add('up');
-    curtain.addEventListener('transitionend', () => curtain.remove(), { once: true });
+    // only the curtain's own rise (or fade, with reduced motion): the sign's buttons have quick transitions of their
+    // own, and theirs bubble up here too, which removed the curtain the moment Play was pressed
+    const done = (e: TransitionEvent) => {
+      if (e.target !== curtain) return;
+      curtain.removeEventListener('transitionend', done);
+      curtain.remove();
+    };
+    curtain.addEventListener('transitionend', done);
   };
   // with the sign on it, the curtain waits for Play (or a key) instead of rising on its own
   const sign = curtain.querySelector('.marquee');
