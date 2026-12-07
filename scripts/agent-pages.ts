@@ -360,7 +360,6 @@ function listenHtml(w: World, rel: (src: string) => string): string {
   const e = w.episode!;
   return `<div class="qv-listen">
     <div class="qv-player" data-episode="${e.number}">
-      <div class="qv-player-cover" aria-hidden="true"><span>Episode</span><b>${String(e.number).padStart(2, '0')}</b><span>${esc(w.title)}</span></div>
       <div class="qv-player-main">
         <p class="qv-player-kicker">Episode ${e.number} · ${clock(e.seconds)}</p>
         <h3 class="qv-player-title">${esc(w.title)}: the interview</h3>
@@ -411,7 +410,7 @@ function projectPage(c: Content, w: World, url: string, assets: Assets): string 
         ${viewTab('highlights', 'Highlights', false, '<path d="M8 2.25l1.4 3.85L13.25 7.5 9.4 8.9 8 12.75 6.6 8.9 2.75 7.5 6.6 6.1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>')}
         ${w.episode ? viewTab('listen', 'Listen', false, '<path d="M3 9.5V8a5 5 0 0 1 10 0v1.5M3 9.5h1.75v4H3.75a.75.75 0 0 1-.75-.75zM13 9.5h-1.75v4h1a.75.75 0 0 0 .75-.75z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>') : ''}
       </div>
-      <div class="qv-views-hint" hidden><p><b>Short on time?</b> Switch how you read${w.episode ? ', or listen' : ''}.</p><button type="button" aria-label="Dismiss">×</button></div>`
+      <div class="qv-views-hint" hidden><p><b>Short on time?</b> Switch views.</p><button type="button" aria-label="Dismiss">×</button></div>`
           : ''
       }
     </div>
