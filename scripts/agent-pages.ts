@@ -379,6 +379,11 @@ function listenHtml(w: World, rel: (src: string) => string): string {
   </div>`;
 }
 
+/** One option in a case study's three-way switch: an icon, with its name shown on hover (src/views.ts). */
+function viewTab(view: string, label: string, on: boolean, icon: string) {
+  return `<button type="button" role="tab" id="qv-tab-${view}" aria-controls="qv-view-${view}" aria-selected="${on}"${on ? '' : ' tabindex="-1"'} data-view="${view}"><svg viewBox="0 0 16 16" aria-hidden="true">${icon}</svg><span class="qv-views-label">${label}</span></button>`;
+}
+
 function projectPage(c: Content, w: World, url: string, assets: Assets): string {
   const { site, worlds } = c;
   const up = '../../';
@@ -402,10 +407,11 @@ function projectPage(c: Content, w: World, url: string, assets: Assets): string 
       ${
         hl
           ? `<div class="qv-views" role="tablist" aria-label="How to take in this case study" hidden>
-        <button type="button" role="tab" id="qv-tab-depth" aria-controls="qv-view-depth" aria-selected="true" data-view="depth">In depth</button>
-        <button type="button" role="tab" id="qv-tab-highlights" aria-controls="qv-view-highlights" aria-selected="false" tabindex="-1" data-view="highlights">Highlights</button>
-        ${w.episode ? `<button type="button" role="tab" id="qv-tab-listen" aria-controls="qv-view-listen" aria-selected="false" tabindex="-1" data-view="listen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 9.5V8a5 5 0 0 1 10 0v1.5M3 9.5h1.75v4H3.75a.75.75 0 0 1-.75-.75zM13 9.5h-1.75v4h1a.75.75 0 0 0 .75-.75z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Listen</button>` : ''}
-      </div>`
+        ${viewTab('depth', 'In depth', true, '<path d="M4 2.75h5.5L12.25 5.5v7.75H4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M6.25 7.5h3.5M6.25 10h3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>')}
+        ${viewTab('highlights', 'Highlights', false, '<path d="M8 2.25l1.4 3.85L13.25 7.5 9.4 8.9 8 12.75 6.6 8.9 2.75 7.5 6.6 6.1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>')}
+        ${w.episode ? viewTab('listen', 'Listen', false, '<path d="M3 9.5V8a5 5 0 0 1 10 0v1.5M3 9.5h1.75v4H3.75a.75.75 0 0 1-.75-.75zM13 9.5h-1.75v4h1a.75.75 0 0 0 .75-.75z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>') : ''}
+      </div>
+      <div class="qv-views-hint" hidden><p><b>Short on time?</b> Switch how you read${w.episode ? ', or listen' : ''}.</p><button type="button" aria-label="Dismiss">×</button></div>`
           : ''
       }
     </div>

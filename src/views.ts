@@ -66,7 +66,40 @@ export function setupViews() {
     if (document.getElementById(location.hash.slice(1))) show('depth', 'click');
   });
 
+  hint(bar, world);
   if (audio) setupPlayer(audio, world);
+}
+
+// Once a visit, a small bubble under the switch points it out: "Short on time? Switch how you read".
+// It goes when they use the switch, close it, or after a few seconds.
+function hint(bar: HTMLElement, world: string) {
+  const tip = document.querySelector<HTMLElement>('.qv-views-hint');
+  const SEEN = 'qv-views-hint';
+  try {
+    if (!tip || sessionStorage.getItem(SEEN)) return;
+    sessionStorage.setItem(SEEN, '1');
+  } catch {
+    return;
+  }
+  let gone = false;
+  const close = (why: string) => {
+    if (gone) return;
+    gone = true;
+    tip.classList.add('out');
+    setTimeout(() => (tip.hidden = true), 260);
+    track('views_hint_closed', { why, world });
+  };
+  setTimeout(() => {
+    if (gone) return;
+    // the arrow points at the middle of the switch
+    const b = bar.getBoundingClientRect();
+    const v = tip.parentElement!.getBoundingClientRect();
+    tip.style.setProperty('--qv-hint-x', `${Math.max(12, v.right - (b.left + b.width / 2) - 7)}px`);
+    tip.hidden = false;
+    setTimeout(() => close('timeout'), 9000);
+  }, 700);
+  tip.querySelector('button')?.addEventListener('click', () => close('dismissed'));
+  bar.addEventListener('click', () => close('switched'));
 }
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
