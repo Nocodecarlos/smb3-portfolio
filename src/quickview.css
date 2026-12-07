@@ -272,6 +272,84 @@
 .qv-table tr:last-child td { border-bottom: 0; }
 .qv-article .img-placeholder { border-radius: 14px; }
 
+/* ---------- A case study three ways: In depth, Highlights, Listen (src/views.ts) ---------- */
+/* the sections menu on the left, the three-way switch on the right, just above At a glance */
+.qv-viewbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 10px 0 0; }
+.qv-viewbar .qv-toc { margin: 0; }
+/* a pressed well with the chosen view raised out of it, like a key */
+.qv-views { display: inline-flex; gap: 2px; margin-left: auto; padding: 4px; background: var(--qv-well); box-shadow: var(--qv-well-shadow); border-radius: 16px; }
+.qv-views[hidden] { display: none; }
+.qv-views button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 36px; padding: 0 14px;
+  font: 500 14.5px/1 var(--qv-body); color: var(--qv-muted); white-space: nowrap; cursor: pointer;
+  background: none; border: 1px solid transparent; border-radius: 12px; transition: color 0.15s ease;
+}
+.qv-views button svg { width: 15px; height: 15px; }
+.qv-views button:hover { color: var(--qv-ink); }
+.qv-views button[aria-selected="true"] { color: var(--qv-ink); font-weight: 600; background: var(--qv-key); border-color: var(--qv-key-edge); box-shadow: var(--qv-key-shadow); }
+.qv-views button:focus-visible { outline: 3px solid var(--qv-link); outline-offset: 1px; }
+.qv-view[hidden] { display: none; }
+
+/* Highlights: the big lines in Source Serif 4, each picture with its caption below */
+.qv-hl { margin-top: 36px; }
+.qv-hl-outcomes { list-style: none; margin: 0 0 8px !important; padding: 0 !important; }
+.qv-hl-outcomes li { margin: 0; padding: 16px 0; border-bottom: 1px solid var(--qv-line); font: 400 clamp(22px, 3.2vw, 28px)/1.3 var(--qv-display); letter-spacing: -0.01em; color: var(--qv-head); text-wrap: balance; }
+.qv-hl-outcomes li:first-child { padding-top: 0; }
+.qv-hl-outcomes strong { font-weight: 600; color: var(--qv-link); }
+.qv-hl-part { margin-top: 76px; }
+.qv-hl-num { margin: 0 0 6px; font: 500 12px/1.5 var(--qv-mono); letter-spacing: 0.08em; color: var(--qv-link); }
+.qv-inner .qv-hl-part h3 { margin: 0 0 12px; font-size: clamp(30px, 4.6vw, 38px); line-height: 1.12; }
+.qv-hl-lede { margin: 0 0 8px; font: 400 clamp(19px, 2.4vw, 22px)/1.5 var(--qv-display); color: var(--qv-ink); text-wrap: pretty; }
+.qv-hl-points { list-style: none; padding: 0 !important; margin: 4px 0 0 !important; }
+.qv-hl-points li { position: relative; margin: 0; padding: 12px 0 12px 26px; border-bottom: 1px solid var(--qv-line); font: 400 clamp(19px, 2.4vw, 22px)/1.4 var(--qv-display); color: var(--qv-head); }
+.qv-hl-points li::before { content: ""; position: absolute; left: 4px; top: 1.05em; width: 8px; height: 8px; border-radius: 50%; background: var(--qv-link); }
+.qv-inner figure.qv-hl-fig { margin: 32px 0 0; }
+.qv-inner .qv-hl-fig img { width: auto; max-width: 100%; max-height: 640px; margin: 0 auto; }
+.qv-inner .qv-hl-fig figcaption { margin-top: 12px; font-size: 15px; text-align: center; text-wrap: balance; }
+
+/* Listen: the interview, in a player card */
+.qv-listen { margin-top: 36px; }
+.qv-player {
+  display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 26px; align-items: center; padding: 22px;
+  background: var(--qv-card); border: 1px solid var(--qv-card-edge); border-radius: 22px; box-shadow: var(--qv-card-shadow);
+}
+/* the episode's tile: its number big on the accent, like podcast art */
+.qv-player-cover {
+  display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; width: 168px; height: 168px; padding: 14px 16px;
+  color: #fff; background: var(--qv-accent); border: 1px solid var(--qv-accent-edge); border-radius: 16px;
+  box-shadow: 0 14px 28px -10px rgba(20, 40, 120, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.qv-player-cover span { font: 500 11px/1.3 var(--qv-mono); letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.85; }
+.qv-player-cover b { font: 600 64px/1 var(--qv-display); letter-spacing: -0.03em; }
+.qv-player-kicker { margin: 0 0 4px; font: 500 12px/1.5 var(--qv-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--qv-link); }
+.qv-inner .qv-player-title { margin: 0 0 6px; font-size: clamp(24px, 3.4vw, 30px); line-height: 1.15; }
+.qv-player-sub { margin: 0 0 16px; font-size: 15.5px; line-height: 1.5; color: var(--qv-muted); }
+.qv-player-controls { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.qv-player-play {
+  display: grid; place-items: center; width: 56px; height: 56px; padding: 0; color: #fff; cursor: pointer;
+  background: var(--qv-accent); border: 1px solid var(--qv-accent-edge); border-radius: 50%; box-shadow: var(--qv-accent-shadow);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+.qv-player-play:hover { filter: brightness(1.08); }
+.qv-player-play:active { transform: scale(0.96); }
+.qv-player-play svg { width: 24px; height: 24px; }
+.qv-player-play .i-pause, .qv-player.playing .qv-player-play .i-play { display: none; }
+.qv-player.playing .qv-player-play .i-pause { display: block; }
+.qv-player-skip, .qv-player-rate {
+  height: 36px; min-width: 48px; padding: 0 10px; font: 500 13px/1 var(--qv-mono); color: var(--qv-ink); cursor: pointer;
+  background: var(--qv-key); border: 1px solid var(--qv-key-edge); border-radius: 12px; box-shadow: var(--qv-key-shadow);
+}
+.qv-player-rate { margin-left: auto; }
+.qv-player-play:focus-visible, .qv-player-skip:focus-visible, .qv-player-rate:focus-visible { outline: 3px solid var(--qv-link); outline-offset: 2px; }
+/* the scrubber: a pressed groove, filled with the accent up to where you are */
+.qv-player-seek { --at: 0%; width: 100%; height: 22px; margin: 0; background: none; cursor: pointer; -webkit-appearance: none; appearance: none; }
+.qv-player-seek::-webkit-slider-runnable-track { height: 6px; border-radius: 6px; background: linear-gradient(90deg, var(--qv-link) var(--at), var(--qv-well) var(--at)); box-shadow: var(--qv-well-shadow); }
+.qv-player-seek::-moz-range-track { height: 6px; border-radius: 6px; background: linear-gradient(90deg, var(--qv-link) var(--at), var(--qv-well) var(--at)); }
+.qv-player-seek::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -5px; border-radius: 50%; background: #fff; border: 2px solid var(--qv-link); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); }
+.qv-player-seek::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 2px solid var(--qv-link); }
+.qv-player-seek:focus-visible { outline: 3px solid var(--qv-link); outline-offset: 4px; border-radius: 6px; }
+.qv-player-time { display: flex; justify-content: space-between; margin: 4px 0 0; font: 500 12px/1.5 var(--qv-mono); color: var(--qv-muted); font-variant-numeric: tabular-nums; }
+
 /* next project */
 .qv-inner a.qv-next { display: block; margin-top: 64px; padding: 20px 22px; font-size: 28px; line-height: 1.2; text-decoration: none; transition: transform 0.2s ease; }
 .qv-inner a.qv-next:hover { transform: translateY(-2px); }
@@ -295,6 +373,15 @@
 }
 @media (max-width: 560px) {
   .qv-opts { grid-template-columns: 1fr; }
+  /* the three-way switch takes the full row, the sections menu sits under it */
+  .qv-views { order: -1; display: flex; width: 100%; margin-left: 0; }
+  .qv-views[hidden] { display: none; }
+  .qv-views button { flex: 1; padding: 0 8px; }
+  .qv-hl-part { margin-top: 56px; }
+  .qv-player { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 18px; }
+  .qv-player-cover { flex-direction: row; align-items: center; width: 100%; height: auto; gap: 14px; padding: 12px 16px; }
+  .qv-player-cover b { order: -1; font-size: 40px; }
+  .qv-player-cover span:last-child { margin-left: auto; text-align: right; }
   .qv-inner { font-size: 16.5px; }
   /* a slim sticky header on a phone: the name, then the three buttons sharing one row */
   .qv-top-in { flex-direction: column; align-items: stretch; padding: 10px 16px 12px; gap: 8px; }

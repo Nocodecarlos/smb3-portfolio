@@ -288,11 +288,103 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
   );
 }
 
+// ---------- A case study's three views: In depth (the article), Highlights, Listen ----------
+
+/** "6:31" */
+const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+
+/**
+ * The article boiled down for skimming: the outcomes as big lines, then each section as a headline,
+ * its first sentence, and its pictures with their captions. Deep dives stay in the In depth view.
+ */
+function highlightsHtml(w: World, rel: (src: string) => string): string {
+  if (!w.article) return '';
+  interface Part {
+    title?: string;
+    lede?: string;
+    points: string[];
+    images: { src: string; caption: string }[];
+  }
+  const parts: Part[] = [{ points: [], images: [] }];
+  for (const block of w.article.trim().split(/\n{2,}/)) {
+    const lines = block.split('\n');
+    const first = lines[0];
+    const part = parts[parts.length - 1];
+    if (first.startsWith('## ')) {
+      parts.push({ title: first.slice(3).replace(/^\d+\.\s*/, ''), points: [], images: [] });
+      continue;
+    }
+    const img = /^!\[(.*)\]\((.+)\)$/.exec(first);
+    if (img) part.images.push({ src: img[2], caption: img[1] });
+    else if (first.startsWith('### ')) continue; // a sub-heading: the lede comes from the paragraph under it
+    else if (lines.every((l) => /^\s*[-•]\s+/.test(l))) {
+      // a list of lessons: just their bold leads
+      if (part.lede === undefined && !part.points.length)
+        for (const l of lines) {
+          const lead = /\*\*(.+?)\*\*/.exec(l)?.[1];
+          if (lead) part.points.push(lead);
+        }
+    } else if (part.lede === undefined && !first.startsWith('|') && !first.startsWith('>') && !/^\*\*[^*]+:\*\*/.test(first)) {
+      part.lede = firstSentences(lines.join(' '), 1);
+    }
+  }
+  const figure = (i: { src: string; caption: string }) =>
+    `<figure class="qv-hl-fig"><img src="${esc(rel(i.src))}" alt="${esc(i.caption)}" loading="lazy" tabindex="0"><figcaption>${inline(i.caption)}</figcaption></figure>`;
+  const [intro, ...sections] = parts;
+  const shown = sections.filter((p) => p.title && !/^deep dives?$/i.test(p.title));
+  // what he learned: the case study's own lessons say it best, so they stand in for the section's first line
+  for (const p of shown)
+    if (/learn/i.test(p.title!) && w.lessons?.length) {
+      p.lede = undefined;
+      p.points = w.lessons;
+    }
+  return `<div class="qv-hl">
+    ${w.outcomes.length ? `<ul class="qv-hl-outcomes">${w.outcomes.map((o) => `<li>${inline(o)}</li>`).join('')}</ul>` : ''}
+    ${intro.images.map(figure).join('\n')}
+    ${shown
+      .map(
+        (p, i) => `<section class="qv-hl-part">
+      <p class="qv-hl-num">${String(i + 1).padStart(2, '0')}</p>
+      <h3>${inline(p.title!)}</h3>
+      ${p.lede ? `<p class="qv-hl-lede">${inline(p.lede)}</p>` : ''}
+      ${p.points.length ? `<ul class="qv-hl-points">${p.points.map((t) => `<li>${inline(t)}</li>`).join('')}</ul>` : ''}
+      ${p.images.map(figure).join('\n')}
+    </section>`,
+      )
+      .join('\n')}
+  </div>`;
+}
+
+/** The interview about this project, with a player of its own (src/views.ts wires it up). */
+function listenHtml(w: World, rel: (src: string) => string): string {
+  const e = w.episode!;
+  return `<div class="qv-listen">
+    <div class="qv-player" data-episode="${e.number}">
+      <div class="qv-player-cover" aria-hidden="true"><span>Episode</span><b>${String(e.number).padStart(2, '0')}</b><span>${esc(w.title)}</span></div>
+      <div class="qv-player-main">
+        <p class="qv-player-kicker">Episode ${e.number} · ${clock(e.seconds)}</p>
+        <h3 class="qv-player-title">${esc(w.title)}: the interview</h3>
+        <p class="qv-player-sub">A conversation about my role on the project: what I did, the calls I made, and what I learned.</p>
+        <div class="qv-player-controls">
+          <button class="qv-player-skip" type="button" data-skip="-15" aria-label="Back 15 seconds">−15</button>
+          <button class="qv-player-play" type="button" aria-label="Play episode"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg></button>
+          <button class="qv-player-skip" type="button" data-skip="15" aria-label="Forward 15 seconds">+15</button>
+          <button class="qv-player-rate" type="button" aria-label="Playback speed">1×</button>
+        </div>
+        <input class="qv-player-seek" type="range" min="0" max="${e.seconds}" step="1" value="0" aria-label="Position in the episode">
+        <p class="qv-player-time"><span class="qv-player-at">0:00</span><span>${clock(e.seconds)}</span></p>
+      </div>
+      <audio preload="none" src="${esc(rel(e.src))}"></audio>
+    </div>
+  </div>`;
+}
+
 function projectPage(c: Content, w: World, url: string, assets: Assets): string {
   const { site, worlds } = c;
   const up = '../../';
   const rel = (src: string) => up + src;
   const art = w.article ? mdHtml(w.article, rel, 'h3') : null;
+  const hl = highlightsHtml(w, rel);
   const next = worlds[(worlds.indexOf(w) + 1) % worlds.length];
   const links = w.links.map((l) => `<a href="${esc(l.url)}">${esc(l.label)} ↗</a>`).join(' ');
   const list = (xs: string[]) => `<ul>${xs.map((o) => `<li>${inline(o)}</li>`).join('')}</ul>`;
@@ -304,16 +396,32 @@ function projectPage(c: Content, w: World, url: string, assets: Assets): string 
     <h2>${esc(w.title)}</h2>
     <p class="qv-tagline">${esc(w.tagline)}</p>
     <p class="qv-role"><b>Role:</b> ${esc(w.role)}</p>
-    ${art && art.toc.length ? `<details class="qv-toc"><summary>Jump to a section</summary><nav aria-label="${esc(w.title)} sections">${art.toc.map((t) => `<a href="#${esc(t.id)}">${esc(t.label)}</a>`).join('')}</nav></details>` : ''}
-    <section class="qv-summary">
-      <h3>At a glance</h3>
-      <p>${inline(w.summary)}</p>
-      ${w.outcomes.length ? `<h4>Outcomes</h4>${list(w.outcomes)}` : ''}
-    </section>
-    <div class="qv-article">
-      ${art ? art.html : w.beats.map((b) => (b.type === 'copy' ? `<h3>${esc(b.headline)}</h3>${mdHtml(b.body, rel, 'h3').html}` : '')).join('\n')}
+    <!-- the sections menu on the left; on the right, three ways to take in the case study (src/views.ts) -->
+    <div class="qv-viewbar">
+      ${art && art.toc.length ? `<details class="qv-toc"><summary>Jump to a section</summary><nav aria-label="${esc(w.title)} sections">${art.toc.map((t) => `<a href="#${esc(t.id)}">${esc(t.label)}</a>`).join('')}</nav></details>` : ''}
+      ${
+        hl
+          ? `<div class="qv-views" role="tablist" aria-label="How to take in this case study" hidden>
+        <button type="button" role="tab" id="qv-tab-depth" aria-controls="qv-view-depth" aria-selected="true" data-view="depth">In depth</button>
+        <button type="button" role="tab" id="qv-tab-highlights" aria-controls="qv-view-highlights" aria-selected="false" tabindex="-1" data-view="highlights">Highlights</button>
+        ${w.episode ? `<button type="button" role="tab" id="qv-tab-listen" aria-controls="qv-view-listen" aria-selected="false" tabindex="-1" data-view="listen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 9.5V8a5 5 0 0 1 10 0v1.5M3 9.5h1.75v4H3.75a.75.75 0 0 1-.75-.75zM13 9.5h-1.75v4h1a.75.75 0 0 0 .75-.75z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Listen</button>` : ''}
+      </div>`
+          : ''
+      }
     </div>
-    ${w.lessons?.length || links ? `<section class="qv-summary">${w.lessons?.length ? `<h3>Lessons</h3>${list(w.lessons)}` : ''}${links ? `<p>${links}</p>` : ''}</section>` : ''}
+    <div class="qv-view" id="qv-view-depth" role="tabpanel" aria-labelledby="qv-tab-depth">
+      <section class="qv-summary">
+        <h3>At a glance</h3>
+        <p>${inline(w.summary)}</p>
+        ${w.outcomes.length ? `<h4>Outcomes</h4>${list(w.outcomes)}` : ''}
+      </section>
+      <div class="qv-article">
+        ${art ? art.html : w.beats.map((b) => (b.type === 'copy' ? `<h3>${esc(b.headline)}</h3>${mdHtml(b.body, rel, 'h3').html}` : '')).join('\n')}
+      </div>
+      ${w.lessons?.length || links ? `<section class="qv-summary">${w.lessons?.length ? `<h3>Lessons</h3>${list(w.lessons)}` : ''}${links ? `<p>${links}</p>` : ''}</section>` : ''}
+    </div>
+    ${hl ? `<div class="qv-view" id="qv-view-highlights" role="tabpanel" aria-labelledby="qv-tab-highlights" hidden>${hl}</div>` : ''}
+    ${hl && w.episode ? `<div class="qv-view" id="qv-view-listen" role="tabpanel" aria-labelledby="qv-tab-listen" hidden>${listenHtml(w, rel)}</div>` : ''}
   </article>
   ${next && next !== w ? `<a class="qv-next" href="../${esc(next.slug)}/"><span>Next project</span>${esc(next.title)} →</a>` : ''}
   ${contactHtml(c, up)}

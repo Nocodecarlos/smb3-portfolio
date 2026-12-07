@@ -93,6 +93,8 @@ export interface World {
   featured?: boolean;
   summary: string;
   outcomes: string[];
+  /** A podcast episode where he's interviewed about the project: the case study's Listen view on /work. */
+  episode?: { number: number; src: string; seconds: number };
   links: { label: string; url: string }[];
   /** Hand-built course in content/levels (e.g. "world-1-1"). When set, it replaces the generated level. */
   level?: string;

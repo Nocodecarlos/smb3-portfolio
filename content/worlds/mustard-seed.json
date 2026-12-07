@@ -18,6 +18,7 @@
     "Three sides on one backend: an iOS app, an admin and a marketing site, in English and Spanish",
     "Parents told me they don't hand phones to kids at Mass. That idea became Pause"
   ],
+  "episode": { "number": 4, "src": "content/mustard-seed/episode.mp3", "seconds": 384 },
   "links": [
     {
       "label": "mustard-seed.netlify.app",
