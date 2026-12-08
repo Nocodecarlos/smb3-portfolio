@@ -174,7 +174,11 @@ export function showStory(c: StoryCard): Promise<void> {
   const text = node.querySelector<HTMLElement>('.story-text')!;
   // a wide picture goes across the top of the card; anything narrower stands full height beside the text
   const picture = node.querySelector<HTMLImageElement>('.story-img img');
-  const fit = () => node.querySelector('.story')!.classList.toggle('is-wide', picture!.naturalWidth / picture!.naturalHeight >= WIDE_PICTURE);
+  const fit = () => {
+    node.querySelector('.story')!.classList.toggle('is-wide', picture!.naturalWidth / picture!.naturalHeight >= WIDE_PICTURE);
+  };
+  // the picture and the fonts settle after the card opens, so measure again whenever the text box changes size
+  if (PHONE && picture) new ResizeObserver(() => shrinkToText(picture, text)).observe(text);
   if (picture?.complete) fit();
   else picture?.addEventListener('load', fit);
   return open<void>(node, (e, close) => {
@@ -183,6 +187,20 @@ export function showStory(c: StoryCard): Promise<void> {
     if (scroll) text.scrollBy({ top: scroll * 40, behavior: 'smooth' });
     else if (CLOSE_KEYS.has(e.key) || e.key === 'l' || e.key === 'L') close();
   });
+}
+
+/**
+ * On the Game Boy the picture stacks above the text and the card is short, so a picture at full size leaves
+ * room for three lines. Shrink it until all the text fits, but no smaller than a strip you can still make out.
+ */
+function shrinkToText(img: HTMLImageElement, text: HTMLElement) {
+  const smallest = 48;
+  // offsetHeight, not the on-screen size: the card unfolds with a transform as it opens
+  let h = img.offsetHeight;
+  while (text.scrollHeight > text.clientHeight + 1 && h > smallest) {
+    h = Math.max(smallest, h - 6);
+    img.style.maxHeight = `${h}px`;
+  }
 }
 
 /** Stand-in for an image that hasn't been added yet (empty `src`). */
