@@ -55,6 +55,103 @@ function clientId(): string {
   }
 }
 
+// ---- Voice: a microphone in the question box. The browser's own speech recognition writes what people say
+// into the box as they talk (Chrome, Edge and Safari; Firefox has none, so no microphone appears there).
+// They review it and press send themselves: recognition can mishear names and jargon.
+interface SpeechResultList {
+  length: number;
+  [i: number]: { isFinal: boolean; 0: { transcript: string } };
+}
+interface Recognizer {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  start(): void;
+  stop(): void;
+  onresult: ((e: { resultIndex: number; results: SpeechResultList }) => void) | null;
+  onerror: ((e: { error: string }) => void) | null;
+  onend: (() => void) | null;
+}
+type RecognizerCtor = new () => Recognizer;
+const Speech: RecognizerCtor | undefined =
+  (window as unknown as { SpeechRecognition?: RecognizerCtor }).SpeechRecognition ??
+  (window as unknown as { webkitSpeechRecognition?: RecognizerCtor }).webkitSpeechRecognition;
+const MIC_ICON =
+  '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
+
+const BLOCKED = 'Microphone access is blocked. Allow it in your browser to speak your question.';
+
+/** Puts a microphone before the send button in a question box; returns a cancel function (or a no-op). */
+function addMic(form: HTMLFormElement, input: HTMLTextAreaElement): () => void {
+  if (!Speech) return () => {};
+  const mic = document.createElement('button');
+  mic.type = 'button';
+  mic.className = 'qv-ask-mic';
+  mic.setAttribute('aria-label', 'Speak your question');
+  mic.setAttribute('aria-pressed', 'false');
+  mic.title = 'Speak your question';
+  mic.innerHTML = MIC_ICON;
+  form.querySelector('.qv-ask-send')!.before(mic);
+
+  let rec: Recognizer | null = null;
+  // stop keeps the last words, which arrive as it ends; cancel (on send) drops anything still on its way
+  const stop = () => rec?.stop();
+  const cancel = () => {
+    if (!rec) return;
+    rec.onresult = null;
+    rec.stop();
+  };
+  const set = (on: boolean) => {
+    mic.classList.toggle('listening', on);
+    mic.setAttribute('aria-pressed', String(on));
+    mic.setAttribute('aria-label', on ? 'Stop listening' : 'Speak your question');
+    mic.title = mic.disabled ? BLOCKED : on ? 'Stop listening' : 'Speak your question';
+  };
+  mic.addEventListener('click', () => {
+    if (rec) return stop();
+    const r = new Speech();
+    rec = r;
+    r.lang = document.documentElement.lang || navigator.language || 'en-US';
+    r.continuous = true;
+    r.interimResults = true;
+    // what was already typed stays; the spoken words follow it
+    const before = input.value.trim();
+    r.onresult = (e) => {
+      let said = '';
+      for (let i = 0; i < e.results.length; i++) said += e.results[i][0].transcript;
+      input.value = [before, said.trim()].filter(Boolean).join(' ').slice(0, MAX_QUESTION);
+      input.dispatchEvent(new Event('input'));
+    };
+    r.onerror = (e) => {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+        mic.disabled = true;
+        mic.title = BLOCKED;
+      }
+    };
+    r.onend = () => {
+      rec = null;
+      set(false);
+      input.focus();
+    };
+    try {
+      r.start();
+      set(true);
+      track('ask_voice_started');
+    } catch {
+      rec = null;
+    }
+  });
+  // sending, or Escape, ends the listening
+  form.addEventListener('submit', cancel, true);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && rec) {
+      e.stopPropagation();
+      stop();
+    }
+  });
+  return cancel;
+}
+
 export function setupAsk() {
   const card = document.querySelector<HTMLElement>('[data-ask]');
   if (!card) return;
@@ -96,7 +193,7 @@ export function setupAsk() {
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
         </div>
-        <p class="qv-ask-note">Answers are written by AI from my case studies and resume, so they may miss nuance. Questions are saved so I can keep improving them.</p>
+        <p class="qv-ask-note">Answers are written by AI from my case studies and resume, so they may miss nuance. Questions are saved so I can keep improving them.${Speech ? ' Speaking uses your browser&#39;s speech service.' : ''}</p>
       </form>`;
     const input = el.querySelector('textarea')!;
     const grow = () => {
@@ -132,6 +229,7 @@ export function setupAsk() {
         }
       }
     });
+    addMic(el.querySelector('form')!, input);
     // the same lens as the card, under everything in the overlay
     cursorTrail(el, null);
     return el;
@@ -157,6 +255,7 @@ export function setupAsk() {
 
   // the hero: type and press Enter (Shift+Enter for a new line), or pick a suggestion
   const heroAsk = (q: string) => {
+    heroMicStop();
     if (q.trim().length < 3) return heroInput.focus();
     heroInput.value = '';
     heroGrow();
@@ -181,6 +280,7 @@ export function setupAsk() {
   const chips = heroForm.querySelector<HTMLElement>('.qv-hero-chips')!;
   chips.innerHTML = SUGGESTED.map((s) => `<button type="button" class="qv-ask-chip" title="${esc(s.q)}">${esc(s.label)}</button>`).join('');
   chips.querySelectorAll<HTMLButtonElement>('button').forEach((b, i) => b.addEventListener('click', () => heroAsk(SUGGESTED[i].q)));
+  const heroMicStop = addMic(heroForm, heroInput);
   cursorTrail(card, 'form');
 
   async function ask(raw: string) {
