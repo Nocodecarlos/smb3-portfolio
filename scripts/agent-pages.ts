@@ -194,7 +194,7 @@ function topBar(c: Content, up: string, current?: string, home = false): string 
         </nav>
       </details>`}
       ${k.resume ? `<a class="${home ? 'qv-plain' : 'qv-key'}" href="${up}${esc(k.resume)}" download="Carlos-Velasquez-Resume.pdf"><svg class="qv-key-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M4.75 7 8 10.25 11.25 7M3 13.25h10"/></svg>Resume</a>` : ''}
-      <a class="qv-close" href="${up}"><svg class="qv-play-icon" viewBox="0 0 16 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3.1v13.8a1 1 0 0 0 1.55.83l10.2-6.9a1 1 0 0 0 0-1.66L4.05 2.27A1 1 0 0 0 2.5 3.1Z"/></svg>Play the game</a>
+      <a class="qv-close" href="${up}"><svg class="qv-play-icon" viewBox="0 0 14 18" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M1 1 13 9 1 17Z"/></svg>Play the game</a>
     </div>
   </div>
 </header>`;
