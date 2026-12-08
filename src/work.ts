@@ -111,22 +111,56 @@ if (glance) cursorTrail(glance, null);
 // so does the Listen player; the lens steps aside over its buttons and seek bar
 for (const player of document.querySelectorAll<HTMLElement>('.qv-player')) cursorTrail(player, 'button, input');
 
-// ---- In motion: the clips on /work load only near the screen, play muted on a loop, and pause off it.
-// People who asked for less motion keep the poster frame and nothing is downloaded.
+// ---- The hero fills the first screen less the header, so the case studies peek in below it
+const top = document.querySelector<HTMLElement>('.qv-top');
+if (top) {
+  const setTop = () => document.documentElement.style.setProperty('--qv-top-h', `${top.offsetHeight}px`);
+  setTop();
+  new ResizeObserver(setTop).observe(top);
+}
+
+// ---- The clips in the case-study thumbnails load only near the screen, play muted on a loop, and pause off it.
+// People who asked for less motion keep the poster frame and nothing is downloaded. A clip with a light version
+// (data-src-light, data-poster-light) plays the one that matches the page's theme, and swaps when the theme does.
 const clips = document.querySelectorAll<HTMLVideoElement>('video[data-clip]');
+const darkTheme = matchMedia('(prefers-color-scheme: dark)');
+const themed = (v: HTMLVideoElement) => {
+  const light = !darkTheme.matches;
+  v.dataset.poster ??= v.getAttribute('poster') ?? '';
+  const poster = (light && v.dataset.posterLight) || v.dataset.poster;
+  if (v.getAttribute('poster') !== poster) v.setAttribute('poster', poster);
+  if (!v.dataset.loaded) return;
+  let changed = false;
+  for (const s of v.querySelectorAll<HTMLSourceElement>('source[data-src]')) {
+    const src = (light && s.dataset.srcLight) || s.dataset.src!;
+    if (s.getAttribute('src') !== src) {
+      s.src = src;
+      changed = true;
+    }
+  }
+  if (changed) {
+    v.load();
+    if (v.dataset.visible) void v.play().catch(() => {});
+  }
+};
+clips.forEach(themed);
+darkTheme.addEventListener('change', () => clips.forEach(themed));
 if (clips.length && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
   const watch = new IntersectionObserver(
     (entries) => {
       for (const { target, isIntersecting } of entries) {
         const v = target as HTMLVideoElement;
         if (isIntersecting) {
+          v.dataset.visible = '1';
           if (!v.dataset.loaded) {
             v.dataset.loaded = '1';
-            for (const s of v.querySelectorAll<HTMLSourceElement>('source[data-src]')) s.src = s.dataset.src!;
-            v.load();
+            themed(v);
           }
           void v.play().catch(() => {});
-        } else v.pause();
+        } else {
+          delete v.dataset.visible;
+          v.pause();
+        }
       }
     },
     { rootMargin: '200px 0px' },

@@ -29,7 +29,7 @@ interface WorkIndex {
   metricsLabel: string;
   metrics: { value: string; label: string }[];
   /** a case study's thumbnail as a short clip, by slug */
-  clips: Record<string, { video: string; poster: string; caption: string }>;
+  clips: Record<string, { video: string; poster: string; caption: string; light?: { video: string; poster: string } }>;
   more: { title: string; line: string; image?: string; alt?: string; href?: string; placeholder?: boolean }[];
 }
 
@@ -259,9 +259,11 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
       return rel(src);
     }
   };
-  const clip = (m: WorkIndex['clips'][string]) => `<video class="qv-clip" data-clip muted loop playsinline preload="none" poster="${esc(v(m.poster))}" aria-hidden="true">
-          <source data-src="${esc(v(m.video + '.webm'))}" type="video/webm">
-          <source data-src="${esc(v(m.video + '.mp4'))}" type="video/mp4">
+  // a clip with a light version plays the one that matches the page's theme (src/work.ts picks)
+  const lightAttr = (m: { light?: { video: string } }, ext: string) => (m.light ? ` data-src-light="${esc(v(m.light.video + ext))}"` : '');
+  const clip = (m: WorkIndex['clips'][string]) => `<video class="qv-clip" data-clip muted loop playsinline preload="none" poster="${esc(v(m.poster))}"${m.light ? ` data-poster-light="${esc(v(m.light.poster))}"` : ''} aria-hidden="true">
+          <source data-src="${esc(v(m.video + '.webm'))}"${lightAttr(m, '.webm')} type="video/webm">
+          <source data-src="${esc(v(m.video + '.mp4'))}"${lightAttr(m, '.mp4')} type="video/mp4">
         </video><span class="qv-visually-hidden">${esc(m.caption)}</span>`;
   // the smaller projects, one line each; the ones with case studies are above
   const more = `<section class="qv-more" aria-labelledby="qv-more-label">
@@ -288,23 +290,23 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
   </section>`;
   const body = `
 <main class="qv-inner qv-home">
-  <!-- hover (or tap) the name: his photo bubbles up out of it (src/work.ts) -->
-  <p class="qv-hello">Hey there! I'm <span class="qv-name" tabindex="0" data-photo="${esc(rel('content/about/carlos-bubble.jpg'))}">Carlos</span>.</p>
-  <h2 class="qv-claim">${esc(index.claim)}</h2>
-  <!-- the proof under the claim; these came from team work, so the label says where -->
-  <div class="qv-metrics">
-    <ul>${index.metrics.map((m) => `<li><b>${esc(m.value)}</b> ${esc(m.label)}</li>`).join('')}</ul>
-    <p>${esc(index.metricsLabel)}</p>
-  </div>
-  <!-- its button opens the ask overlay (src/ask.ts); answers come from supabase/functions/ask -->
-  <div class="qv-ask-card" data-ask data-photo="${esc(rel('content/about/carlos-bubble.jpg'))}">
-    <span class="qv-ask-quote">“Ask not what you can do for this candidate, but what this candidate can do for you.”</span>
-    <span class="qv-ask-by">— Carlos Velasquez (JFK inspired)</span>
+  <!-- the hero is the ask: the biggest type on the page. Its button opens the ask overlay (src/ask.ts; answers
+       from supabase/functions/ask), the grid lens follows the pointer over it (src/trail.ts), and hovering (or
+       tapping) the name bubbles up his photo (src/work.ts) -->
+  <section class="qv-ask-card qv-hero" data-ask data-photo="${esc(rel('content/about/carlos-bubble.jpg'))}">
+    <h2 class="qv-ask-quote">“Ask not what you can do for this candidate, but what this candidate can do for you.”</h2>
+    <p class="qv-ask-by">— <span class="qv-name" tabindex="0" data-photo="${esc(rel('content/about/carlos-bubble.jpg'))}">Carlos Velasquez</span> (JFK inspired)</p>
     <button class="qv-ask-go" type="button">Ask how I'd help your team</button>
-  </div>
+    <p class="qv-claim">${esc(index.claim)}</p>
+    <!-- the proof under the claim; these came from team work, so the label says where -->
+    <div class="qv-metrics">
+      <ul>${index.metrics.map((m) => `<li><b>${esc(m.value)}</b> ${esc(m.label)}</li>`).join('')}</ul>
+      <p>${esc(index.metricsLabel)}</p>
+    </div>
+  </section>
   <p class="qv-label">Case studies</p>
   <div class="qv-grid">
-    ${worlds
+    ${[...worlds.filter((w) => index.clips[w.slug]).sort((a, b) => Object.keys(index.clips).indexOf(a.slug) - Object.keys(index.clips).indexOf(b.slug)), ...worlds.filter((w) => !index.clips[w.slug])]
       .map((w) => {
         const thumb = thumbOf(w);
         return `<div class="qv-tile">

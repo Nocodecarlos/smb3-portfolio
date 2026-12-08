@@ -47,12 +47,16 @@
     "pause": {
       "video": "content/work-index/pause",
       "poster": "content/work-index/pause-poster.jpg",
-      "caption": "Clip: scrolling try-pause.com. Instagram is paused, a word puzzle spells PAUSE, the app opens for a set time, and the pause comes back."
+      "caption": "Clip: scrolling try-pause.com. Instagram is paused, a word puzzle spells PAUSE, the app opens for a set time, and the pause comes back.",
+      "light": {
+        "video": "content/work-index/pause-light",
+        "poster": "content/work-index/pause-light-poster.jpg"
+      }
     },
     "capy": {
       "video": "content/work-index/capy",
       "poster": "content/work-index/capy-poster.jpg",
-      "caption": "Clip: gameplay, slingshotting Capy up through the clouds and collecting coins on the way to space."
+      "caption": "Clip: 15 seconds of gameplay. Capy launches from the slingshot, flies up through the clouds collecting coins, lands on Game Over, and opens the garage of upgrades."
     },
     "portfolio": {
       "video": "content/work-index/portfolio",
