@@ -378,9 +378,12 @@ function listenHtml(w: World, rel: (src: string) => string): string {
   </div>`;
 }
 
-/** One option in a case study's three-way switch: an icon, with its name shown on hover (src/views.ts). */
-function viewTab(view: string, label: string, on: boolean, icon: string) {
-  return `<button type="button" role="tab" id="qv-tab-${view}" aria-controls="qv-view-${view}" aria-selected="${on}"${on ? '' : ' tabindex="-1"'} data-view="${view}"><svg viewBox="0 0 16 16" aria-hidden="true">${icon}</svg><span class="qv-views-label">${label}</span></button>`;
+/** One option in a case study's three-way switch: an icon, with its name shown on hover (src/views.ts).
+ *  The icon is one stroked path drawn three times: muted underneath, then the blue the selected
+ *  tab wears and the brighter end of the thread, which src/views.ts trims to wind the blue
+ *  out of one icon and into the next, as Pause's tab bar does. */
+function viewTab(view: string, label: string, on: boolean, d: string) {
+  return `<button type="button" role="tab" id="qv-tab-${view}" aria-controls="qv-view-${view}" aria-selected="${on}"${on ? '' : ' tabindex="-1"'} data-view="${view}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="qv-ic" d="${d}"/><path class="qv-ic-on" pathLength="1" d="${d}"/><path class="qv-ic-rope" pathLength="1" d="${d}"/></svg><span class="qv-views-label">${label}</span></button>`;
 }
 
 function projectPage(c: Content, w: World, url: string, assets: Assets): string {
@@ -406,9 +409,9 @@ function projectPage(c: Content, w: World, url: string, assets: Assets): string 
       ${
         hl
           ? `<div class="qv-views" role="tablist" aria-label="How to take in this case study" hidden>
-        ${viewTab('depth', 'In depth', true, '<path d="M4 2.75h5.5L12.25 5.5v7.75H4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M6.25 7.5h3.5M6.25 10h3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>')}
-        ${viewTab('highlights', 'Highlights', false, '<path d="M8 2.25l1.4 3.85L13.25 7.5 9.4 8.9 8 12.75 6.6 8.9 2.75 7.5 6.6 6.1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>')}
-        ${w.episode ? viewTab('listen', 'Listen', false, '<path d="M3 9.5V8a5 5 0 0 1 10 0v1.5M3 9.5h1.75v4H3.75a.75.75 0 0 1-.75-.75zM13 9.5h-1.75v4h1a.75.75 0 0 0 .75-.75z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>') : ''}
+        ${viewTab('depth', 'In depth', true, 'M6 4h8.25l4.15 4.25V20H6zM9.4 11.25h5.25M9.4 15h5.25')}
+        ${viewTab('highlights', 'Highlights', false, 'M7 4h10a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zM7.5 20h9')}
+        ${w.episode ? viewTab('listen', 'Listen', false, 'M4.5 14.25V12a7.5 7.5 0 0 1 15 0v2.25M4.5 14.25h2.6v6H5.6a1.1 1.1 0 0 1-1.1-1.1zM19.5 14.25h-2.6v6h1.5a1.1 1.1 0 0 0 1.1-1.1z') : ''}
       </div>
       <div class="qv-views-hint" hidden><p><b>Short on time?</b> Switch views.</p><button type="button" aria-label="Dismiss">×</button></div>`
           : ''

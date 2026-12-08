@@ -277,15 +277,25 @@
 .qv-viewbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 10px 0 0; }
 .qv-viewbar .qv-toc { margin: 0; }
 /* a pressed well with the chosen view raised out of it, like a key */
-.qv-views { display: inline-flex; gap: 2px; margin-left: auto; padding: 4px; background: var(--qv-well); box-shadow: var(--qv-well-shadow); border-radius: 16px; }
+.qv-views { position: relative; display: inline-flex; gap: 2px; margin-left: auto; padding: 4px; background: var(--qv-well); box-shadow: var(--qv-well-shadow); border-radius: 16px; }
 .qv-views[hidden] { display: none; }
 .qv-viewbar { position: relative; z-index: 6; }
 .qv-views button {
   position: relative; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 36px; padding: 0;
   color: var(--qv-muted); cursor: pointer; background: none; border: 1px solid transparent; border-radius: 12px; transition: color 0.15s ease;
 }
-.qv-views button svg { width: 17px; height: 17px; }
+.qv-views button svg { width: 20px; height: 20px; overflow: visible; }
+/* each icon is one line drawn three times: muted, then the blue the selected tab wears, then the
+   brighter end of the thread. src/views.ts trims the blue to wind it from one icon into the next. */
+.qv-views svg path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.qv-views .qv-ic { stroke: currentColor; stroke-width: 1.6; }
+.qv-views .qv-ic-on { stroke: var(--qv-link); stroke-width: 1.6; stroke-dasharray: 1 2; opacity: 0; }
+.qv-views button[aria-selected="true"] .qv-ic-on { opacity: 1; }
+.qv-views .qv-ic-rope { stroke: var(--qv-link); stroke-width: 2.3; opacity: 0; }
+.qv-views-thread { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 2; }
+.qv-views-thread path { fill: none; stroke: var(--qv-link); stroke-linecap: round; stroke-linejoin: round; }
 .qv-views button:hover { color: var(--qv-ink); }
+.qv-views button { transition: color 0.15s ease, background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease; }
 .qv-views button[aria-selected="true"] { color: var(--qv-ink); background: var(--qv-key); border-color: var(--qv-key-edge); box-shadow: var(--qv-key-shadow); }
 .qv-views button:focus-visible { outline: 3px solid var(--qv-link); outline-offset: 1px; }
 /* icons only; each one's name floats above it on hover or keyboard focus */
