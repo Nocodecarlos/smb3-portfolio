@@ -307,9 +307,11 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
       </div>
       <div class="qv-ask-chips qv-hero-chips"></div>
     </form>
+    <!-- the other way in: a nudge to scroll down to the work -->
+    <a class="qv-scroll-cue" href="#qv-read">or read through<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   </section>
   <!-- the claim, then its proof; these came from team work, so the label says where -->
-  <section class="qv-pitch">
+  <section class="qv-pitch" id="qv-read">
     <p class="qv-claim">${esc(index.claim)}</p>
     <div class="qv-metrics">
       <ul>${index.metrics.map((m) => `<li><b>${esc(m.value)}</b> ${esc(m.label)}</li>`).join('')}</ul>
