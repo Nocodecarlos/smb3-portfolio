@@ -281,20 +281,19 @@ a.qv-back > .qv-i { margin: 0 0.4em 0 0; }
 /* a case study's thumbnail as a clip (Pause, Capy): same box as the pictures */
 .qv-thumb .qv-clip { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease; }
 .qv-card:hover .qv-thumb .qv-clip { transform: scale(1.03); }
-/* Launch the Capy: its portrait recording in a drawn iPhone, standing on a soft blur of the game's own colors */
+/* Launch the Capy: its portrait recording in an iPhone mockup, standing on a soft blur of the game's own colors */
 .qv-phone-stage { position: relative; isolation: isolate; height: 100%; overflow: hidden; }
 .qv-phone-stage::before { content: ""; position: absolute; inset: -40px; z-index: -1; background: var(--stage) center / cover; filter: blur(26px) saturate(1.2); opacity: 0.7; }
 .qv-phone {
-  position: absolute; top: 6%; left: 50%; height: 88%; aspect-ratio: 300 / 650; transform: translateX(-50%); box-sizing: border-box; padding: 2.8%;
-  border-radius: 17% / 7.8%; background: #0d0f14;
-  box-shadow: inset 0 0 0 1.5px #3a3f4a, 0 0 0 1px rgba(0, 0, 0, 0.35), 0 18px 34px -12px rgba(10, 15, 30, 0.55);
-  transition: transform 0.3s ease;
+  position: absolute; top: 6%; left: 50%; height: 88%; aspect-ratio: 524 / 1086; transform: translateX(-50%);
+  filter: drop-shadow(0 16px 22px rgba(10, 15, 30, 0.45)); transition: transform 0.3s ease;
 }
-.qv-phone .qv-clip { border-radius: 14% / 6.5%; }
+/* the clip sits in the mockup's screen (its transparent window, public/content/work-index/iphone-frame.png),
+   a hair larger than the window so no gap shows at its edge; the frame lies on top */
+.qv-phone .qv-clip { position: absolute; left: 5.53%; top: 2.3%; width: 89.31%; height: 95.4%; border-radius: 13% / 5.9%; }
+.qv-phone-frame { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .qv-card:hover .qv-phone { transform: translate(-50%, -4px); }
-.qv-card:hover .qv-phone .qv-clip { transform: none; }
-/* the Dynamic Island */
-.qv-phone-island { position: absolute; top: 4.6%; left: 50%; width: 30%; height: 3.6%; transform: translateX(-50%); border-radius: 999px; background: #000; }
+.qv-card:hover .qv-phone .qv-clip, .qv-card:hover .qv-phone-frame { transform: none; }
 
 /* More I've built: the smaller projects, one line each */
 .qv-more { margin: 112px 0 0; }

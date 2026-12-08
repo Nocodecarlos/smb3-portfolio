@@ -275,10 +275,10 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
           <source data-src="${esc(v(m.video + '.webm'))}"${lightAttr(m, '.webm')} type="video/webm">
           <source data-src="${esc(v(m.video + '.mp4'))}"${lightAttr(m, '.mp4')} type="video/mp4">
         </video><span class="qv-visually-hidden">${esc(m.caption)}</span>`;
-  // a portrait phone recording plays inside a drawn iPhone, on a soft blur of its own colors
+  // a portrait phone recording plays inside an iPhone (a mockup frame laid over it), on a soft blur of its own colors
   const framed = (m: WorkIndex['clips'][string]) =>
     m.frame === 'iphone'
-      ? `<div class="qv-phone-stage" style="--stage: url('${esc(v(m.poster))}')"><div class="qv-phone">${clip(m)}<i class="qv-phone-island" aria-hidden="true"></i></div></div>`
+      ? `<div class="qv-phone-stage" style="--stage: url('${esc(v(m.poster))}')"><div class="qv-phone">${clip(m)}<img class="qv-phone-frame" src="${esc(v('content/work-index/iphone-frame.png'))}" alt=""></div></div>`
       : clip(m);
   // the smaller projects, one line each; the ones with case studies are above
   const more = `<section class="qv-more" aria-labelledby="qv-more-label">
