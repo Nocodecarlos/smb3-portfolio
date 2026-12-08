@@ -8,12 +8,13 @@ import { cursorTrail } from './trail';
 
 const ASK_URL = 'https://fcnpmjktltoagxxdquti.supabase.co/functions/v1/ask';
 const MAX_QUESTION = 600;
-// each suggestion has a short label for the pills under the hero's question box; picking one asks the full question
+// thought starters: real questions a hiring team might ask, shown as pills under the hero's question box.
+// Picking one asks it as written.
 const SUGGESTED: { label: string; q: string }[] = [
-  { label: 'Users drop off after week one', q: 'Users sign up but stop using our app after the first week. How would you approach it?' },
-  { label: 'Rebuilding our design system', q: "We're rebuilding our design system with a small team. Where would you start?" },
-  { label: 'Mobile checkout converts poorly', q: 'Our checkout converts poorly on mobile. What would you look at first?' },
-];
+  'How would you get users to stick around after their first week?',
+  'Where would you start rebuilding our design system?',
+  'What would you look at first if mobile checkout converts poorly?',
+].map((q) => ({ label: q, q }));
 const SUGGESTIONS = SUGGESTED.map((s) => s.q);
 
 interface Turn {
