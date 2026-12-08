@@ -11,9 +11,9 @@ const MAX_QUESTION = 600;
 // thought starters: real questions a hiring team might ask, shown as pills under the hero's question box.
 // Picking one asks it as written.
 const SUGGESTED: { label: string; q: string }[] = [
-  'How would you get users to stick around after their first week?',
-  'Where would you start rebuilding our design system?',
-  'What would you look at first if mobile checkout converts poorly?',
+  'How do we keep new users coming back?',
+  'Where would you start a design system?',
+  'Why does our mobile checkout leak?',
 ].map((q) => ({ label: q, q }));
 const SUGGESTIONS = SUGGESTED.map((s) => s.q);
 
