@@ -194,7 +194,7 @@
 .qv-home { max-width: 1040px; }
 .qv-page .qv-hello { margin: 44px 0 12px !important; font: 600 clamp(22px, 3.4vw, 28px)/1.2 var(--qv-display); color: var(--qv-head); text-shadow: var(--qv-emboss); letter-spacing: -0.02em; }
 /* the claim, then its proof */
-.qv-inner h2.qv-claim { font-size: clamp(36px, 6.4vw, 60px); line-height: 1.04; max-width: 17ch; margin: 0 0 24px; }
+.qv-inner h2.qv-claim { font-size: clamp(36px, 6.4vw, 60px); line-height: 1.04; margin: 0 0 24px; }
 .qv-metrics { margin: 0 0 40px; }
 .qv-inner .qv-metrics ul { display: flex; flex-wrap: wrap; gap: 10px; list-style: none; padding: 0; margin: 0 0 10px; }
 .qv-inner .qv-metrics li { margin: 0; }
