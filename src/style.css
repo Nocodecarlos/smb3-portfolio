@@ -381,6 +381,11 @@ body.phone .marquee-btn { font-size: 11px; padding: 7px 4px 6px; border-radius: 
 .dlg-body ul { margin: 0 0 0.8em; padding-left: 1.4em; }
 .dlg-foot { display: flex; justify-content: space-between; font-size: calc(var(--px) * 5); margin-top: calc(var(--px) * 3); }
 .dlg-next { animation: blink 0.6s steps(2) infinite; }
+.dlg-next svg { display: block; width: 0.8em; height: 0.64em; margin-top: 0.2em; }
+/* drawn icons on the game page (no arrow or emoji characters) */
+.marquee-btn .ico-play { width: 0.62em; height: 0.8em; margin-right: 0.45em; vertical-align: -0.02em; }
+#qv-btn .ico-arrow { width: 1.05em; height: 1.05em; margin-left: 0.35em; vertical-align: -0.2em; }
+.end-links .ico-out { width: 0.9em; height: 0.9em; margin-left: 0.25em; vertical-align: -0.1em; }
 @keyframes blink { 50% { opacity: 0; } }
 
 .ov-image {
