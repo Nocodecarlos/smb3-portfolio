@@ -28,8 +28,9 @@ interface WorkIndex {
   claim: string;
   metricsLabel: string;
   metrics: { value: string; label: string }[];
-  motion: { title: string; caption: string; video?: string; poster?: string; href?: string; placeholder?: boolean }[];
-  more: { title: string; line: string; image: string; alt: string; href?: string }[];
+  /** a case study's thumbnail as a short clip, by slug */
+  clips: Record<string, { video: string; poster: string; caption: string }>;
+  more: { title: string; line: string; image?: string; alt?: string; href?: string; placeholder?: boolean }[];
 }
 
 interface Content {
@@ -248,14 +249,27 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
   const rel = (src: string) => up + src;
   const pitch = pitchOf(resume);
   const rest = resume.trim().slice(pitch.length);
-  // a clip: poster first; src/work.ts loads and plays it once it's near the screen (never for reduced motion)
-  const clip = (m: WorkIndex['motion'][number]) =>
-    m.placeholder || !m.video
-      ? `<div class="qv-clip qv-clip-soon" aria-hidden="true"><span>Clip coming soon</span></div>`
-      : `<video class="qv-clip" data-clip muted loop playsinline preload="none" poster="${esc(rel(m.poster ?? ''))}" aria-hidden="true">
+  // a clip in a case study's thumbnail: poster first; src/work.ts loads and plays it once it's near the screen (never for reduced motion)
+  const clip = (m: WorkIndex['clips'][string]) => `<video class="qv-clip" data-clip muted loop playsinline preload="none" poster="${esc(rel(m.poster))}" aria-hidden="true">
           <source data-src="${esc(rel(m.video + '.webm'))}" type="video/webm">
           <source data-src="${esc(rel(m.video + '.mp4'))}" type="video/mp4">
-        </video>`;
+        </video><span class="qv-visually-hidden">${esc(m.caption)}</span>`;
+  // the smaller projects, one line each; the ones with case studies are above
+  const more = `<section class="qv-more" aria-labelledby="qv-more-label">
+    <p class="qv-label" id="qv-more-label">More I've built</p>
+    <ul class="qv-more-row">
+      ${index.more
+        .map(
+          (m) => `<li class="qv-more-card">
+        <div class="qv-more-pic${m.placeholder ? ' soon' : ''}">${m.image ? `<img loading="lazy" src="${esc(rel(m.image))}" alt="${esc(m.alt ?? '')}">` : '<span aria-hidden="true">Clip coming soon</span>'}</div>
+        <h3>${esc(m.title)}</h3>
+        <p>${esc(m.line)}</p>
+        ${m.href ? `<a href="${esc(m.href)}">See it on Contra <span aria-hidden="true">↗</span></a>` : ''}
+      </li>`,
+        )
+        .join('\n      ')}
+    </ul>
+  </section>`;
   const body = `
 <main class="qv-inner qv-home">
   <!-- hover (or tap) the name: his photo bubbles up out of it (src/work.ts) -->
@@ -272,38 +286,6 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
     <span class="qv-ask-by">— Carlos Velasquez (JFK inspired)</span>
     <button class="qv-ask-go" type="button">Ask how I'd help your team <span aria-hidden="true">→</span></button>
   </div>
-  <!-- short clips, one per product; each caption says what it shows, so the row reads as text too -->
-  <section class="qv-motion" aria-labelledby="qv-motion-label">
-    <p class="qv-label" id="qv-motion-label">In motion</p>
-    <div class="qv-motion-row">
-      ${index.motion
-        .map((m) => {
-          const inner = `${clip(m)}
-        <h3>${esc(m.title)}</h3>
-        <p>${esc(m.caption)}</p>`;
-          return `<figure class="qv-motion-card${m.placeholder ? ' soon' : ''}">
-        ${m.href ? `<a href="${esc(m.href)}">${inner}</a>` : inner}
-      </figure>`;
-        })
-        .join('\n      ')}
-    </div>
-  </section>
-  <!-- the smaller projects, one line each; the ones with case studies are below -->
-  <section class="qv-more" aria-labelledby="qv-more-label">
-    <p class="qv-label" id="qv-more-label">More I've built</p>
-    <ul class="qv-more-row">
-      ${index.more
-        .map(
-          (m) => `<li class="qv-more-card">
-        <div class="qv-more-pic"><img loading="lazy" src="${esc(rel(m.image))}" alt="${esc(m.alt)}"></div>
-        <h3>${esc(m.title)}</h3>
-        <p>${esc(m.line)}</p>
-        ${m.href ? `<a href="${esc(m.href)}">See it on Contra <span aria-hidden="true">↗</span></a>` : ''}
-      </li>`,
-        )
-        .join('\n      ')}
-    </ul>
-  </section>
   <p class="qv-label">Case studies</p>
   <div class="qv-grid">
     ${worlds
@@ -311,7 +293,7 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
         const thumb = thumbOf(w);
         return `<div class="qv-tile">
       <a class="qv-card" href="${esc(w.slug)}/">
-        <div class="qv-thumb">${thumb ? `<img loading="lazy" src="${esc(rel(thumb))}" alt="${esc(w.title)}">` : ''}</div>
+        <div class="qv-thumb">${index.clips[w.slug] ? clip(index.clips[w.slug]) : thumb ? `<img loading="lazy" src="${esc(rel(thumb))}" alt="${esc(w.title)}">` : ''}</div>
         <p class="qv-kicker">${kicker(w)}</p>
         <h2>${esc(w.title)}</h2>
         <p class="qv-card-line">${esc(w.tagline)}</p>
@@ -328,6 +310,7 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
     <p class="qv-intro">${inline(pitch)}</p>
     ${mdHtml(rest, rel, 'h3').html}
   </details>
+  ${more}
   ${contactHtml(c, up)}
 </main>`;
   return page(

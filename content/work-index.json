@@ -2,29 +2,17 @@
   "claim": "Designing and shipping behavior change products end to end.",
   "metricsLabel": "Results on product teams at Covenant Eyes and Sysco",
   "metrics": [
-    { "value": "+32%", "label": "retention" },
-    { "value": "+26%", "label": "feature adoption" },
-    { "value": "+70%", "label": "B2B conversion" }
-  ],
-  "motion": [
     {
-      "title": "Pause",
-      "caption": "Tap a distracting app and a short puzzle stands in the way first. Shown here in the hero of Pause's website.",
-      "video": "content/work-index/pause",
-      "poster": "content/work-index/pause-poster.jpg",
-      "href": "pause/"
+      "value": "+32%",
+      "label": "retention"
     },
     {
-      "title": "Launch the Capy",
-      "caption": "Gameplay: slingshot Capy up through the clouds, collecting coins on the way to space.",
-      "video": "content/work-index/capy",
-      "poster": "content/work-index/capy-poster.jpg",
-      "href": "capy/"
+      "value": "+26%",
+      "label": "feature adoption"
     },
     {
-      "title": "Fitbod AI trainer prototype",
-      "caption": "A prototype of an AI trainer for Fitbod. In progress; the clip goes here when it's built.",
-      "placeholder": true
+      "value": "+70%",
+      "label": "B2B conversion"
     }
   ],
   "more": [
@@ -48,6 +36,23 @@
       "image": "content/work-index/thankfull.jpg",
       "alt": "Thankfull's welcome screen on a phone: Cultivate gratitude, one moment at a time",
       "href": "https://contra.com/p/bXEFFlkF-thankfull-app-vibe-code"
+    },
+    {
+      "title": "Fitbod AI trainer prototype",
+      "line": "A prototype of an AI trainer for Fitbod. In progress; a clip goes here when it's built.",
+      "placeholder": true
     }
-  ]
+  ],
+  "clips": {
+    "pause": {
+      "video": "content/work-index/pause",
+      "poster": "content/work-index/pause-poster.jpg",
+      "caption": "Clip: on Pause's website, tap a distracting app and a short puzzle stands in the way first."
+    },
+    "capy": {
+      "video": "content/work-index/capy",
+      "poster": "content/work-index/capy-poster.jpg",
+      "caption": "Clip: gameplay, slingshotting Capy up through the clouds and collecting coins on the way to space."
+    }
+  }
 }
