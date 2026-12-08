@@ -53,6 +53,11 @@
       "video": "content/work-index/capy",
       "poster": "content/work-index/capy-poster.jpg",
       "caption": "Clip: gameplay, slingshotting Capy up through the clouds and collecting coins on the way to space."
+    },
+    "portfolio": {
+      "video": "content/work-index/portfolio",
+      "poster": "content/work-index/portfolio-poster.jpg",
+      "caption": "Clip: the game's first 20 seconds. The curtain opens, a hero is chosen, the map leads to World 1, the hero stomps a bug and reads a billboard."
     }
   }
 }

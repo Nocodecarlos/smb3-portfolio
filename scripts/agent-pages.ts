@@ -256,7 +256,14 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
         </video><span class="qv-visually-hidden">${esc(m.caption)}</span>`;
   // the smaller projects, one line each; the ones with case studies are above
   const more = `<section class="qv-more" aria-labelledby="qv-more-label">
-    <p class="qv-label" id="qv-more-label">More I've built</p>
+    <div class="qv-more-head">
+      <p class="qv-label" id="qv-more-label">More I've built</p>
+      <!-- the carousel's arrows (src/work.ts); without them it still scrolls sideways -->
+      <div class="qv-more-nav" hidden>
+        <button type="button" data-dir="-1" aria-label="Previous projects">←</button>
+        <button type="button" data-dir="1" aria-label="Next projects">→</button>
+      </div>
+    </div>
     <ul class="qv-more-row">
       ${index.more
         .map(

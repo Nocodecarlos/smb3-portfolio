@@ -133,3 +133,21 @@ if (clips.length && !matchMedia('(prefers-reduced-motion: reduce)').matches && '
   );
   clips.forEach((v) => watch.observe(v));
 }
+
+// ---- More I've built: the carousel's arrows scroll it a card at a time, and grey out at either end
+const moreRow = document.querySelector<HTMLElement>('.qv-more-row');
+const moreNav = document.querySelector<HTMLElement>('.qv-more-nav');
+if (moreRow && moreNav) {
+  const [prev, next] = moreNav.querySelectorAll<HTMLButtonElement>('button');
+  const step = () => (moreRow.querySelector('li')?.getBoundingClientRect().width ?? 230) + 14;
+  const sync = () => {
+    prev.disabled = moreRow.scrollLeft <= 2;
+    next.disabled = moreRow.scrollLeft + moreRow.clientWidth >= moreRow.scrollWidth - 2;
+    // nothing to scroll: no arrows
+    moreNav.hidden = moreRow.scrollWidth <= moreRow.clientWidth + 2;
+  };
+  for (const b of [prev, next]) b.addEventListener('click', () => moreRow.scrollBy({ left: Number(b.dataset.dir) * step() }));
+  moreRow.addEventListener('scroll', sync, { passive: true });
+  new ResizeObserver(sync).observe(moreRow);
+  sync();
+}
