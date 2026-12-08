@@ -290,15 +290,27 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
   </section>`;
   const body = `
 <main class="qv-inner qv-home">
-  <!-- the hero is the ask: the biggest type on the page. Its button opens the ask overlay (src/ask.ts; answers
-       from supabase/functions/ask), the grid lens follows the pointer over it (src/trail.ts), and hovering (or
-       tapping) the name bubbles up his photo (src/work.ts) -->
+  <!-- the hero is the ask, centered on the first screen: the quote, then the question box itself, ready to type in.
+       Sending (or picking a suggestion) opens the ask overlay with the answer streaming (src/ask.ts; answers from
+       supabase/functions/ask). The grid lens follows the pointer over it (src/trail.ts), and hovering (or tapping)
+       the name bubbles up his photo (src/work.ts) -->
   <section class="qv-ask-card qv-hero" data-ask data-photo="${esc(rel('content/about/carlos-bubble.jpg'))}">
     <h2 class="qv-ask-quote">“Ask not what you can do for this candidate, but what this candidate can do for you.”</h2>
     <p class="qv-ask-by">— <span class="qv-name" tabindex="0" data-photo="${esc(rel('content/about/carlos-bubble.jpg'))}">Carlos Velasquez</span> (JFK inspired)</p>
-    <button class="qv-ask-go" type="button">Ask how I'd help your team</button>
+    <form class="qv-ask-form qv-hero-form">
+      <div class="qv-ask-input">
+        <label class="qv-visually-hidden" for="qv-hero-q">Ask how I'd help your team</label>
+        <textarea id="qv-hero-q" rows="1" maxlength="600" placeholder="Ask how I'd help your team…"></textarea>
+        <button class="qv-ask-send" type="submit" aria-label="Ask">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <div class="qv-ask-chips qv-hero-chips"></div>
+    </form>
+  </section>
+  <!-- the claim, then its proof; these came from team work, so the label says where -->
+  <section class="qv-pitch">
     <p class="qv-claim">${esc(index.claim)}</p>
-    <!-- the proof under the claim; these came from team work, so the label says where -->
     <div class="qv-metrics">
       <ul>${index.metrics.map((m) => `<li><b>${esc(m.value)}</b> ${esc(m.label)}</li>`).join('')}</ul>
       <p>${esc(index.metricsLabel)}</p>

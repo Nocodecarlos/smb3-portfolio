@@ -145,6 +145,17 @@ const themed = (v: HTMLVideoElement) => {
 };
 clips.forEach(themed);
 darkTheme.addEventListener('change', () => clips.forEach(themed));
+// a decoder hiccup (seen with WebM when the tab loads in the background) leaves the card stuck on its poster:
+// drop the WebM and play the MP4 instead, which goes through a different decoder
+clips.forEach((v) =>
+  v.addEventListener('error', () => {
+    const webm = v.querySelector('source[type="video/webm"]');
+    if (!webm) return;
+    webm.remove();
+    v.load();
+    if (v.dataset.visible) void v.play().catch(() => {});
+  }),
+);
 if (clips.length && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
   const watch = new IntersectionObserver(
     (entries) => {

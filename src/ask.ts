@@ -2,16 +2,19 @@ import { track } from './analytics';
 import { cursorTrail } from './trail';
 
 // "Ask not what you can do for this candidate, but what this candidate can do for you."
-// The quote card on /work opens a full-screen overlay: one input bar, and answers streamed from the
-// Supabase Edge Function in supabase/functions/ask, which writes them from Carlos's own material.
+// The hero on /work holds the question box itself. Sending opens a full-screen overlay where the answer streams
+// in from the Supabase Edge Function in supabase/functions/ask, which writes it from Carlos's own material, and
+// the conversation carries on there.
 
 const ASK_URL = 'https://fcnpmjktltoagxxdquti.supabase.co/functions/v1/ask';
 const MAX_QUESTION = 600;
-const SUGGESTIONS = [
-  'Users sign up but stop using our app after the first week. How would you approach it?',
-  "We're rebuilding our design system with a small team. Where would you start?",
-  'Our checkout converts poorly on mobile. What would you look at first?',
+// each suggestion has a short label for the pills under the hero's question box; picking one asks the full question
+const SUGGESTED: { label: string; q: string }[] = [
+  { label: 'Users drop off after week one', q: 'Users sign up but stop using our app after the first week. How would you approach it?' },
+  { label: 'Rebuilding our design system', q: "We're rebuilding our design system with a small team. Where would you start?" },
+  { label: 'Mobile checkout converts poorly', q: 'Our checkout converts poorly on mobile. What would you look at first?' },
 ];
+const SUGGESTIONS = SUGGESTED.map((s) => s.q);
 
 interface Turn {
   q: string;
@@ -55,8 +58,9 @@ export function setupAsk() {
   const card = document.querySelector<HTMLElement>('[data-ask]');
   if (!card) return;
   const photo = card.dataset.photo ?? '';
-  // only the button opens it: the card itself is for the cursor trail
-  const go = card.querySelector<HTMLButtonElement>('.qv-ask-go')!;
+  // the hero's own question box and suggestions; the card around them is for the cursor trail
+  const heroForm = card.querySelector<HTMLFormElement>('.qv-hero-form')!;
+  const heroInput = heroForm.querySelector('textarea')!;
   const thread: Turn[] = [];
   let overlay: HTMLElement | null = null;
   let busy = false;
@@ -146,11 +150,37 @@ export function setupAsk() {
     if (!overlay?.isConnected) return;
     overlay.remove();
     document.documentElement.classList.remove('qv-ask-open');
-    go.focus();
+    heroInput.focus();
   }
   window.addEventListener('popstate', close);
-  go.addEventListener('click', open);
-  cursorTrail(card);
+
+  // the hero: type and press Enter (Shift+Enter for a new line), or pick a suggestion
+  const heroAsk = (q: string) => {
+    if (q.trim().length < 3) return heroInput.focus();
+    heroInput.value = '';
+    heroGrow();
+    open();
+    void ask(q);
+  };
+  const heroGrow = () => {
+    heroInput.style.height = 'auto';
+    heroInput.style.height = `${Math.min(heroInput.scrollHeight, 180)}px`;
+  };
+  heroInput.addEventListener('input', heroGrow);
+  heroInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      heroForm.requestSubmit();
+    }
+  });
+  heroForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    heroAsk(heroInput.value);
+  });
+  const chips = heroForm.querySelector<HTMLElement>('.qv-hero-chips')!;
+  chips.innerHTML = SUGGESTED.map((s) => `<button type="button" class="qv-ask-chip" title="${esc(s.q)}">${esc(s.label)}</button>`).join('');
+  chips.querySelectorAll<HTMLButtonElement>('button').forEach((b, i) => b.addEventListener('click', () => heroAsk(SUGGESTED[i].q)));
+  cursorTrail(card, 'form');
 
   async function ask(raw: string) {
     const question = raw.trim().slice(0, MAX_QUESTION);
