@@ -552,6 +552,8 @@ export function setupAsk() {
         follow();
       }
       thread.push({ q: question, a: answer });
+      // once per answered question: the exchange itself, next to ask_sent (which also counts the ones that fail)
+      track('ask_answered', { question, answer, followup: thread.length > 1, length: question.length });
     } catch (e) {
       // a network failure (offline, blocked) arrives as a TypeError with a browser's wording
       const msg = e instanceof TypeError ? "I can't be reached right now. Check your connection and try again." : e instanceof Error ? e.message : String(e);
