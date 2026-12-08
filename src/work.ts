@@ -108,3 +108,5 @@ setupViews();
 // the At a glance box (the first summary of the In depth view) gets the ask card's grid lens
 const glance = document.querySelector<HTMLElement>('#qv-view-depth > .qv-summary');
 if (glance) cursorTrail(glance, null);
+// so does the Listen player; the lens steps aside over its buttons and seek bar
+for (const player of document.querySelectorAll<HTMLElement>('.qv-player')) cursorTrail(player, 'button, input');
