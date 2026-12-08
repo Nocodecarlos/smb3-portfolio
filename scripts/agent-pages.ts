@@ -23,10 +23,20 @@ import type { Site, World } from '../src/content/types';
 const ROOT = process.cwd();
 const LOCATION = 'Houston, Texas';
 
+/** The /work overview's front door (content/work-index.json): the claim, the proof, clips and the smaller projects. */
+interface WorkIndex {
+  claim: string;
+  metricsLabel: string;
+  metrics: { value: string; label: string }[];
+  motion: { title: string; caption: string; video?: string; poster?: string; href?: string; placeholder?: boolean }[];
+  more: { title: string; line: string; image: string; alt: string; href?: string }[];
+}
+
 interface Content {
   site: Site;
   worlds: World[];
   resume: string;
+  index: WorkIndex;
 }
 
 function load(): Content {
@@ -42,7 +52,8 @@ function load(): Content {
   };
   const worlds = all.sort((a, b) => Number(!!b.featured) - Number(!!a.featured) || mapOrder(a) - mapOrder(b));
   const resume = readFileSync(join(ROOT, 'content/resume.md'), 'utf8');
-  return { site, worlds, resume };
+  const index = JSON.parse(readFileSync(join(ROOT, 'content/work-index.json'), 'utf8')) as WorkIndex;
+  return { site, worlds, resume, index };
 }
 
 const esc = (s: string) =>
@@ -232,22 +243,67 @@ ${o.body}
 const kicker = (w: World) => `${esc(w.platform)} · ${esc(w.timeline)}`;
 
 function overviewPage(c: Content, url: string, assets: Assets): string {
-  const { site, worlds, resume } = c;
+  const { site, worlds, resume, index } = c;
   const up = '../';
   const rel = (src: string) => up + src;
   const pitch = pitchOf(resume);
   const rest = resume.trim().slice(pitch.length);
+  // a clip: poster first; src/work.ts loads and plays it once it's near the screen (never for reduced motion)
+  const clip = (m: WorkIndex['motion'][number]) =>
+    m.placeholder || !m.video
+      ? `<div class="qv-clip qv-clip-soon" aria-hidden="true"><span>Clip coming soon</span></div>`
+      : `<video class="qv-clip" data-clip muted loop playsinline preload="none" poster="${esc(rel(m.poster ?? ''))}" aria-hidden="true">
+          <source data-src="${esc(rel(m.video + '.webm'))}" type="video/webm">
+          <source data-src="${esc(rel(m.video + '.mp4'))}" type="video/mp4">
+        </video>`;
   const body = `
 <main class="qv-inner qv-home">
   <!-- hover (or tap) the name: his photo bubbles up out of it (src/work.ts) -->
-  <h2 class="qv-hello">Hey there! I'm <span class="qv-name" tabindex="0" data-photo="${esc(rel('content/about/carlos-bubble.jpg'))}">Carlos</span></h2>
-  <p class="qv-intro">${inline(firstSentences(pitch, 2))}</p>
+  <p class="qv-hello">Hey there! I'm <span class="qv-name" tabindex="0" data-photo="${esc(rel('content/about/carlos-bubble.jpg'))}">Carlos</span>.</p>
+  <h2 class="qv-claim">${esc(index.claim)}</h2>
+  <!-- the proof under the claim; these came from team work, so the label says where -->
+  <div class="qv-metrics">
+    <ul>${index.metrics.map((m) => `<li><b>${esc(m.value)}</b> ${esc(m.label)}</li>`).join('')}</ul>
+    <p>${esc(index.metricsLabel)}</p>
+  </div>
   <!-- its button opens the ask overlay (src/ask.ts); answers come from supabase/functions/ask -->
   <div class="qv-ask-card" data-ask data-photo="${esc(rel('content/about/carlos-bubble.jpg'))}">
     <span class="qv-ask-quote">“Ask not what you can do for this candidate, but what this candidate can do for you.”</span>
     <span class="qv-ask-by">— Carlos Velasquez (JFK inspired)</span>
     <button class="qv-ask-go" type="button">Ask how I'd help your team <span aria-hidden="true">→</span></button>
   </div>
+  <!-- short clips, one per product; each caption says what it shows, so the row reads as text too -->
+  <section class="qv-motion" aria-labelledby="qv-motion-label">
+    <p class="qv-label" id="qv-motion-label">In motion</p>
+    <div class="qv-motion-row">
+      ${index.motion
+        .map((m) => {
+          const inner = `${clip(m)}
+        <h3>${esc(m.title)}</h3>
+        <p>${esc(m.caption)}</p>`;
+          return `<figure class="qv-motion-card${m.placeholder ? ' soon' : ''}">
+        ${m.href ? `<a href="${esc(m.href)}">${inner}</a>` : inner}
+      </figure>`;
+        })
+        .join('\n      ')}
+    </div>
+  </section>
+  <!-- the smaller projects, one line each; the ones with case studies are below -->
+  <section class="qv-more" aria-labelledby="qv-more-label">
+    <p class="qv-label" id="qv-more-label">More I've built</p>
+    <ul class="qv-more-row">
+      ${index.more
+        .map(
+          (m) => `<li class="qv-more-card">
+        <div class="qv-more-pic"><img loading="lazy" src="${esc(rel(m.image))}" alt="${esc(m.alt)}"></div>
+        <h3>${esc(m.title)}</h3>
+        <p>${esc(m.line)}</p>
+        ${m.href ? `<a href="${esc(m.href)}">See it on Contra <span aria-hidden="true">↗</span></a>` : ''}
+      </li>`,
+        )
+        .join('\n      ')}
+    </ul>
+  </section>
   <p class="qv-label">Case studies</p>
   <div class="qv-grid">
     ${worlds
@@ -269,6 +325,7 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
   <!-- the resume, folded: the cards above are the page for people; the full text is here for anyone who opens it, and for AI tools, which read it either way -->
   <details class="qv-cv">
     <summary>Full resume: experience, skills and education</summary>
+    <p class="qv-intro">${inline(pitch)}</p>
     ${mdHtml(rest, rel, 'h3').html}
   </details>
   ${contactHtml(c, up)}
@@ -508,9 +565,15 @@ The home page (${url}) is a playable, game-style portfolio drawn with JavaScript
 - [Resume](${url}resume.md): experience, results, skills, education and certifications
 - [Portfolio overview](${url}work/): summary of every project with outcomes (HTML)
 
+${c.index.claim}
+
 ## Case studies
 
 ${worlds.map((w) => `- [${w.title}](${url}work/${w.slug}.md): ${w.tagline} Role: ${w.role}. ${w.timeline}.`).join('\n')}
+
+## More projects
+
+${c.index.more.map((m) => `- ${m.href ? `[${m.title}](${m.href})` : m.title}: ${m.line}`).join('\n')}
 
 ## Optional
 

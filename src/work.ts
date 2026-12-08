@@ -110,3 +110,26 @@ const glance = document.querySelector<HTMLElement>('#qv-view-depth > .qv-summary
 if (glance) cursorTrail(glance, null);
 // so does the Listen player; the lens steps aside over its buttons and seek bar
 for (const player of document.querySelectorAll<HTMLElement>('.qv-player')) cursorTrail(player, 'button, input');
+
+// ---- In motion: the clips on /work load only near the screen, play muted on a loop, and pause off it.
+// People who asked for less motion keep the poster frame and nothing is downloaded.
+const clips = document.querySelectorAll<HTMLVideoElement>('video[data-clip]');
+if (clips.length && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+  const watch = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries) {
+        const v = target as HTMLVideoElement;
+        if (isIntersecting) {
+          if (!v.dataset.loaded) {
+            v.dataset.loaded = '1';
+            for (const s of v.querySelectorAll<HTMLSourceElement>('source[data-src]')) s.src = s.dataset.src!;
+            v.load();
+          }
+          void v.play().catch(() => {});
+        } else v.pause();
+      }
+    },
+    { rootMargin: '200px 0px' },
+  );
+  clips.forEach((v) => watch.observe(v));
+}

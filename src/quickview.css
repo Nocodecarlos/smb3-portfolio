@@ -192,7 +192,15 @@
 
 /* ---------- /work: the overview ---------- */
 .qv-home { max-width: 1040px; }
-.qv-hello { margin-top: 44px !important; font-size: clamp(38px, 7vw, 56px) !important; }
+.qv-page .qv-hello { margin: 44px 0 12px !important; font: 600 clamp(22px, 3.4vw, 28px)/1.2 var(--qv-display); color: var(--qv-head); text-shadow: var(--qv-emboss); letter-spacing: -0.02em; }
+/* the claim, then its proof */
+.qv-inner h2.qv-claim { font-size: clamp(36px, 6.4vw, 60px); line-height: 1.04; max-width: 17ch; margin: 0 0 24px; }
+.qv-metrics { margin: 0 0 40px; }
+.qv-inner .qv-metrics ul { display: flex; flex-wrap: wrap; gap: 10px; list-style: none; padding: 0; margin: 0 0 10px; }
+.qv-inner .qv-metrics li { margin: 0; }
+.qv-metrics li { padding: 10px 16px; border-radius: 14px; background: var(--qv-key); border: 1px solid var(--qv-key-edge); box-shadow: var(--qv-key-shadow); font-size: 15px; color: var(--qv-muted); }
+.qv-metrics li b { font: 600 22px/1 var(--qv-display); color: var(--qv-link); margin-right: 4px; letter-spacing: -0.01em; }
+.qv-metrics p { margin: 0 !important; font: 500 12px/1.5 var(--qv-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--qv-muted); }
 .qv-page .qv-intro { font-size: 20px; line-height: 1.6; color: var(--qv-ink); margin: 0 0 40px !important; }
 .qv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 .qv-tile { padding: 12px 12px 20px; transition: transform 0.2s ease; }
@@ -209,6 +217,27 @@
 .qv-card-outcomes { list-style: none; padding: 14px 0 0 !important; margin-top: 14px !important; border-top: 1px solid var(--qv-line); font-size: 14.5px; line-height: 1.5; }
 .qv-card-outcomes li { position: relative; padding-left: 18px; margin-bottom: 6px; }
 .qv-card-outcomes li::before { content: ""; position: absolute; left: 2px; top: 0.55em; width: 6px; height: 6px; border-radius: 2px; background: var(--qv-link); }
+
+/* In motion: one clip per product, poster first */
+.qv-motion, .qv-more { margin: 0 0 56px; }
+.qv-motion-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.qv-motion-card { margin: 0; }
+.qv-inner .qv-motion-card a { display: block; color: inherit; text-decoration: none; border-radius: 18px; }
+.qv-motion-card a:focus-visible { outline: 3px solid var(--qv-link); outline-offset: 4px; }
+.qv-clip { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 18px; border: 1px solid var(--qv-card-edge); background: var(--qv-well); box-shadow: var(--qv-card-shadow); transition: transform 0.2s ease; }
+.qv-motion-card a:hover .qv-clip { transform: translateY(-2px); }
+.qv-clip-soon { display: grid; place-items: center; box-sizing: border-box; box-shadow: var(--qv-well-shadow); border-style: dashed; border-width: 1.5px; }
+.qv-clip-soon span { font: 500 12px/1.5 var(--qv-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--qv-muted); }
+.qv-inner .qv-motion-card h3, .qv-inner .qv-more-card h3 { font-size: 22px; margin: 14px 4px 4px; }
+.qv-motion-card p, .qv-more-card p { font-size: 15px; line-height: 1.5; color: var(--qv-muted); margin: 0 4px !important; }
+
+/* More I've built: the smaller projects, one line each */
+.qv-inner .qv-more-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; list-style: none; padding: 0; margin: 0; }
+.qv-more-card { display: flex; flex-direction: column; padding: 12px 12px 18px; background: var(--qv-card); border: 1px solid var(--qv-card-edge); border-radius: 18px; box-shadow: var(--qv-card-shadow); }
+.qv-more-pic { aspect-ratio: 16 / 10; overflow: hidden; border-radius: 12px; border: 1px solid var(--qv-card-edge); background: var(--qv-well); }
+.qv-more-pic img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.qv-inner .qv-more-card h3 { margin-top: 14px; }
+.qv-more-card a { margin: 10px 4px 0; font-size: 14.5px; }
 
 /* the resume, folded */
 .qv-cv { max-width: 740px; margin-top: 64px; }
@@ -416,7 +445,13 @@
   .qv-actions .qv-jump summary { gap: 6px; }
   .qv-actions .qv-jump summary, .qv-actions a.qv-key, .qv-actions .qv-close { width: 100%; justify-content: center; height: 40px; padding: 0 10px; font-size: 13.5px; }
   .qv-jump nav { left: 0; right: auto; }
-  .qv-hello { margin-top: 28px !important; }
+  .qv-page .qv-hello { margin-top: 28px !important; }
+  .qv-motion-row { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 72%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
+  .qv-motion-card { scroll-snap-align: start; }
+  .qv-inner .qv-more-row { grid-template-columns: 1fr; }
+  .qv-inner .qv-metrics ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .qv-metrics li { padding: 10px; font-size: 13px; line-height: 1.3; }
+  .qv-metrics li b { display: block; margin: 0 0 4px; font-size: 21px; }
   .qv-page .qv-intro { font-size: 16.5px; margin-bottom: 28px !important; }
   .qv-summary { padding: 16px 18px 6px; }
 }
