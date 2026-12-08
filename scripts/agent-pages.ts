@@ -561,14 +561,14 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
       })
       .join('\n    ')}
   </div>
-  <!-- the resume, folded: the cards above are the page for people; the full text is here for anyone who opens it, and for AI tools, which read it either way -->
+  ${more}
+  ${contactHtml(c, up)}
+  <!-- the resume, folded, at the bottom next to the files for AI assistants: it's there mainly for them, which read it either way -->
   <details class="qv-cv">
-    <summary>Full resume: experience, skills and education</summary>
+    <summary>Full resume: experience, skills, and education for LLMs</summary>
     <p class="qv-intro">${inline(pitch)}</p>
     ${mdHtml(rest, rel, 'h3').html}
   </details>
-  ${more}
-  ${contactHtml(c, up)}
 </main>`;
   return page(
     {

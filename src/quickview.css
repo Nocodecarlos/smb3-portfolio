@@ -316,7 +316,7 @@ a.qv-back > .qv-i { margin: 0 0.4em 0 0; }
 .qv-more-card a { margin: 8px 4px 0; font-size: 13px; }
 
 /* the resume, folded */
-.qv-cv { max-width: 740px; margin-top: 112px; }
+.qv-cv { max-width: 740px; margin-top: 24px; }
 .qv-cv > summary { list-style: none; }
 .qv-cv > summary::-webkit-details-marker { display: none; }
 .qv-cv[open] > summary { margin-bottom: 8px; }
@@ -555,7 +555,8 @@ a.qv-back > .qv-i { margin: 0 0.4em 0 0; }
 /* ---------- Say hi ---------- */
 .qv-contact { margin-top: 112px; padding-top: 40px; border-top: 1px solid var(--qv-line); }
 .qv-contact-links { display: flex; flex-wrap: wrap; gap: 10px; }
-.qv-foot { margin-top: 40px; font-size: 13.5px; color: var(--qv-muted); }
+/* the files for AI assistants get their own section under Say hi, divided and spaced like the sections above */
+.qv-contact .qv-foot { margin-top: 112px; padding-top: 40px; border-top: 1px solid var(--qv-line); font-size: 13.5px; color: var(--qv-muted); }
 .qv-foot a { color: var(--qv-muted) !important; }
 
 /* ---------- A picture, full size ---------- */
