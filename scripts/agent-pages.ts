@@ -29,7 +29,7 @@ interface WorkIndex {
   metricsLabel: string;
   metrics: { value: string; label: string }[];
   /** a case study's thumbnail as a short clip, by slug */
-  clips: Record<string, { video: string; poster: string; caption: string; light?: { video: string; poster: string } }>;
+  clips: Record<string, { video: string; poster: string; caption: string; light?: { video: string; poster: string }; frame?: 'iphone' }>;
   more: { title: string; line: string; image?: string; alt?: string; href?: string; placeholder?: boolean; hidden?: boolean }[];
 }
 
@@ -275,6 +275,11 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
           <source data-src="${esc(v(m.video + '.webm'))}"${lightAttr(m, '.webm')} type="video/webm">
           <source data-src="${esc(v(m.video + '.mp4'))}"${lightAttr(m, '.mp4')} type="video/mp4">
         </video><span class="qv-visually-hidden">${esc(m.caption)}</span>`;
+  // a portrait phone recording plays inside a drawn iPhone, on a soft blur of its own colors
+  const framed = (m: WorkIndex['clips'][string]) =>
+    m.frame === 'iphone'
+      ? `<div class="qv-phone-stage" style="--stage: url('${esc(v(m.poster))}')"><div class="qv-phone">${clip(m)}<i class="qv-phone-island" aria-hidden="true"></i></div></div>`
+      : clip(m);
   // the smaller projects, one line each; the ones with case studies are above
   const more = `<section class="qv-more" aria-labelledby="qv-more-label">
     <div class="qv-more-head">
@@ -336,7 +341,7 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
         const thumb = thumbOf(w);
         return `<div class="qv-tile">
       <a class="qv-card" href="${esc(w.slug)}/">
-        <div class="qv-thumb">${index.clips[w.slug] ? clip(index.clips[w.slug]) : thumb ? `<img loading="lazy" src="${esc(rel(thumb))}" alt="${esc(w.title)}">` : ''}</div>
+        <div class="qv-thumb${index.clips[w.slug]?.frame ? ' qv-thumb-phone' : ''}">${index.clips[w.slug] ? framed(index.clips[w.slug]) : thumb ? `<img loading="lazy" src="${esc(rel(thumb))}" alt="${esc(w.title)}">` : ''}</div>
         <p class="qv-kicker">${kicker(w)}</p>
         <h2>${esc(w.title)}</h2>
         <p class="qv-card-line">${esc(w.tagline)}</p>

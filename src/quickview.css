@@ -265,7 +265,9 @@ a.qv-back > .qv-i { margin: 0 0.4em 0 0; }
 .qv-tile:has(.qv-card:hover) { transform: translateY(-2px); }
 .qv-inner a.qv-card { display: block; color: inherit; text-decoration: none; border-radius: 12px; }
 .qv-card:focus-visible { outline: 3px solid var(--qv-link); outline-offset: 4px; }
-.qv-thumb { aspect-ratio: 16 / 10; margin-bottom: 16px; overflow: hidden; border-radius: 12px; border: 1px solid var(--qv-card-edge); background: var(--qv-well); box-shadow: var(--qv-well-shadow); }
+/* the picture runs edge to edge across the top of the card (into the tile's padding); the words keep theirs */
+.qv-thumb { aspect-ratio: 16 / 10; margin: -12px -12px 16px; overflow: hidden; border-radius: 17px 17px 0 0; border-bottom: 1px solid var(--qv-card-edge); background: var(--qv-well); }
+.qv-inner a.qv-card { border-radius: 17px 17px 12px 12px; }
 .qv-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; transition: transform 0.3s ease; }
 .qv-card:hover .qv-thumb img { transform: scale(1.03); }
 .qv-card > :not(.qv-thumb), .qv-card-outcomes { margin-left: 8px !important; margin-right: 8px !important; }
@@ -279,6 +281,20 @@ a.qv-back > .qv-i { margin: 0 0.4em 0 0; }
 /* a case study's thumbnail as a clip (Pause, Capy): same box as the pictures */
 .qv-thumb .qv-clip { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease; }
 .qv-card:hover .qv-thumb .qv-clip { transform: scale(1.03); }
+/* Launch the Capy: its portrait recording in a drawn iPhone, standing on a soft blur of the game's own colors */
+.qv-phone-stage { position: relative; isolation: isolate; height: 100%; overflow: hidden; }
+.qv-phone-stage::before { content: ""; position: absolute; inset: -40px; z-index: -1; background: var(--stage) center / cover; filter: blur(26px) saturate(1.2); opacity: 0.7; }
+.qv-phone {
+  position: absolute; top: 6%; left: 50%; height: 88%; aspect-ratio: 300 / 650; transform: translateX(-50%); box-sizing: border-box; padding: 2.8%;
+  border-radius: 17% / 7.8%; background: #0d0f14;
+  box-shadow: inset 0 0 0 1.5px #3a3f4a, 0 0 0 1px rgba(0, 0, 0, 0.35), 0 18px 34px -12px rgba(10, 15, 30, 0.55);
+  transition: transform 0.3s ease;
+}
+.qv-phone .qv-clip { border-radius: 14% / 6.5%; }
+.qv-card:hover .qv-phone { transform: translate(-50%, -4px); }
+.qv-card:hover .qv-phone .qv-clip { transform: none; }
+/* the Dynamic Island */
+.qv-phone-island { position: absolute; top: 4.6%; left: 50%; width: 30%; height: 3.6%; transform: translateX(-50%); border-radius: 999px; background: #000; }
 
 /* More I've built: the smaller projects, one line each */
 .qv-more { margin: 112px 0 0; }
