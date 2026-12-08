@@ -300,7 +300,7 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
   <div class="qv-ask-card" data-ask data-photo="${esc(rel('content/about/carlos-bubble.jpg'))}">
     <span class="qv-ask-quote">“Ask not what you can do for this candidate, but what this candidate can do for you.”</span>
     <span class="qv-ask-by">— Carlos Velasquez (JFK inspired)</span>
-    <button class="qv-ask-go" type="button">Ask how I'd help your team <span aria-hidden="true">→</span></button>
+    <button class="qv-ask-go" type="button">Ask how I'd help your team</button>
   </div>
   <p class="qv-label">Case studies</p>
   <div class="qv-grid">
