@@ -689,18 +689,20 @@ html.qv-ask-open, html.qv-ask-open body { overflow: hidden; }
   background: var(--qv-accent); border: 1px solid var(--qv-accent-edge); border-radius: 15px; box-shadow: var(--qv-accent-shadow);
 }
 .qv-ask-send:disabled { opacity: 0.45; cursor: default; }
-/* the microphone, beside send: quiet until it's listening, then blue with a soft pulse */
+/* the microphone, beside send: quiet until it's listening, then blue, its icon turned into a moving wave (src/ask.ts) */
 .qv-ask-mic {
   flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; cursor: pointer;
   color: var(--qv-muted); background: none; border: 1px solid transparent; border-radius: 15px;
-  transition: color 0.15s ease, background 0.15s ease;
+  transition: color 0.2s ease, background 0.2s ease;
 }
+.qv-ask-mic svg { overflow: visible; }
+/* while dictating, the box holds its height and scrolls; the line above the newest one fades out at the top */
+.qv-ask-input textarea.qv-dictating { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 11px); mask-image: linear-gradient(to bottom, transparent 0, #000 11px); }
+.qv-mic-shape { transform-box: view-box; transform-origin: 12px 12px; }
 .qv-ask-mic:hover { color: var(--qv-link); background: color-mix(in srgb, var(--qv-link) 10%, transparent); }
 .qv-ask-mic:focus-visible { outline: 3px solid var(--qv-link); outline-offset: 2px; }
-.qv-ask-mic.listening { color: #fff; background: var(--qv-link); animation: qv-mic 1.4s ease-out infinite; }
+.qv-ask-mic.listening { color: var(--qv-link); background: color-mix(in srgb, var(--qv-link) 14%, transparent); }
 .qv-ask-mic:disabled { opacity: 0.4; cursor: not-allowed; background: none; color: var(--qv-muted); }
-@keyframes qv-mic { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--qv-link) 45%, transparent); } 100% { box-shadow: 0 0 0 12px transparent; } }
-@media (prefers-reduced-motion: reduce) { .qv-ask-mic.listening { animation: none; } }
 .qv-ask-input { align-items: flex-end; }
 .qv-ask-card.qv-trail .qv-ask-mic { cursor: pointer; }
 .qv-ask-note { margin: 10px 4px 0; text-align: center; font-size: 12.5px; line-height: 1.45; color: var(--qv-muted); }

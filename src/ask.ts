@@ -76,8 +76,98 @@ type RecognizerCtor = new () => Recognizer;
 const Speech: RecognizerCtor | undefined =
   (window as unknown as { SpeechRecognition?: RecognizerCtor }).SpeechRecognition ??
   (window as unknown as { webkitSpeechRecognition?: RecognizerCtor }).webkitSpeechRecognition;
+// an outlined microphone, and the thread it turns into while listening (drawn by micMorph below)
 const MIC_ICON =
-  '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
+  '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g class="qv-mic-shape"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></g><path class="qv-mic-wave" d=""/></svg>';
+
+const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+const ease = (x: number) => x * x * (3 - 2 * x);
+
+/** The microphone's animation. Listening: the mic squashes down onto a single thread across the middle, and the
+ *  thread starts to wave, livelier while words are coming in. Stopping runs it backwards: the wave calms to a flat
+ *  thread, which shrinks away as the mic grows back. */
+function micMorph(svg: SVGSVGElement) {
+  const shape = svg.querySelector<SVGGElement>('.qv-mic-shape')!;
+  const wave = svg.querySelector<SVGPathElement>('.qv-mic-wave')!;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let p = 0; // 0 = microphone, 1 = thread
+  let on = false;
+  let amp = 0; // the wave's height, easing toward its target
+  let lively = 0; // a boost when speech arrives, fading out
+  let phase = 0;
+  let frame = 0;
+  let last = 0;
+
+  const draw = () => {
+    // 0 to 0.45: the mic squashes flat; 0.25 to 0.7: the thread runs out from the middle; 0.6 to 1: it may wave
+    const squash = ease(clamp01(p / 0.45));
+    shape.style.transform = `scaleY(${Math.max(0.04, 1 - squash)})`;
+    shape.style.opacity = String(1 - ease(clamp01((p - 0.3) / 0.15)));
+    const half = 8 * ease(clamp01((p - 0.25) / 0.45));
+    const waving = ease(clamp01((p - 0.6) / 0.4)) * amp;
+    if (half < 0.2) {
+      wave.setAttribute('d', '');
+      return;
+    }
+    let d = '';
+    for (let i = 0; i <= 24; i++) {
+      const u = i / 24;
+      const x = 12 - half + u * half * 2;
+      const env = Math.sin(Math.PI * u); // calm at the ends, tallest in the middle
+      const y = 12 + waving * env * (Math.sin(u * 9 + phase) * 0.7 + Math.sin(u * 15 - phase * 1.6) * 0.3);
+      d += `${i ? 'L' : 'M'}${x.toFixed(2)} ${y.toFixed(2)}`;
+    }
+    wave.setAttribute('d', d);
+  };
+
+  const tick = (t: number) => {
+    const dt = Math.min(0.05, last ? (t - last) / 1000 : 0.016);
+    last = t;
+    // in over 0.42 s; out over 0.42 s too, but only once the wave has calmed
+    if (on) p = Math.min(1, p + dt / 0.42);
+    else if (amp < 0.3) p = Math.max(0, p - dt / 0.42);
+    const target = on && p > 0.6 ? 2.2 + lively * 3 : 0;
+    amp += (target - amp) * Math.min(1, dt * (on ? 6 : 10));
+    lively = Math.max(0, lively - dt * 1.2);
+    phase += dt * (still ? 0 : 7 + lively * 5);
+    draw();
+    if (on || p > 0) frame = requestAnimationFrame(tick);
+    else frame = 0;
+  };
+  const run = () => {
+    if (!frame) {
+      last = 0;
+      frame = requestAnimationFrame(tick);
+    }
+  };
+  return {
+    start() {
+      on = true;
+      if (still) {
+        // no morph for people who asked for less motion: straight to a still wave
+        p = 1;
+        amp = 2.2;
+        draw();
+        return;
+      }
+      run();
+    },
+    stop() {
+      on = false;
+      if (still) {
+        p = 0;
+        amp = 0;
+        draw();
+        return;
+      }
+      run();
+    },
+    /** words just came in: the wave picks up for a moment */
+    speech() {
+      lively = 1;
+    },
+  };
+}
 
 const BLOCKED = 'Microphone access is blocked. Allow it in your browser to speak your question.';
 
@@ -92,6 +182,7 @@ function addMic(form: HTMLFormElement, input: HTMLTextAreaElement): () => void {
   mic.title = 'Speak your question';
   mic.innerHTML = MIC_ICON;
   form.querySelector('.qv-ask-send')!.before(mic);
+  const morph = micMorph(mic.querySelector('svg')!);
 
   let rec: Recognizer | null = null;
   // stop keeps the last words, which arrive as it ends; cancel (on send) drops anything still on its way
@@ -102,7 +193,10 @@ function addMic(form: HTMLFormElement, input: HTMLTextAreaElement): () => void {
     rec.stop();
   };
   const set = (on: boolean) => {
+    if (on) morph.start();
+    else morph.stop();
     mic.classList.toggle('listening', on);
+    input.classList.toggle('qv-dictating', on);
     mic.setAttribute('aria-pressed', String(on));
     mic.setAttribute('aria-label', on ? 'Stop listening' : 'Speak your question');
     mic.title = mic.disabled ? BLOCKED : on ? 'Stop listening' : 'Speak your question';
@@ -116,11 +210,14 @@ function addMic(form: HTMLFormElement, input: HTMLTextAreaElement): () => void {
     r.interimResults = true;
     // what was already typed stays; the spoken words follow it
     const before = input.value.trim();
+    // the box keeps its height while the words come in (no jumping): it scrolls to show the newest ones instead
+    input.style.height = getComputedStyle(input).height;
     r.onresult = (e) => {
       let said = '';
       for (let i = 0; i < e.results.length; i++) said += e.results[i][0].transcript;
       input.value = [before, said.trim()].filter(Boolean).join(' ').slice(0, MAX_QUESTION);
-      input.dispatchEvent(new Event('input'));
+      input.scrollTop = input.scrollHeight;
+      morph.speech();
     };
     r.onerror = (e) => {
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
