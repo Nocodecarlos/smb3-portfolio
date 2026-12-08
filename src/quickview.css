@@ -680,7 +680,8 @@ html.qv-ask-open, html.qv-ask-open body { overflow: hidden; }
 }
 .qv-ask-input:focus-within { border-color: var(--qv-link); }
 .qv-ask-input textarea {
-  flex: 1; min-height: 26px; max-height: 180px; padding: 9px 0; resize: none; border: 0; outline: 0; background: none;
+  /* border-box, so the height the box grows to (its scrollHeight) counts the padding once, not twice */
+  flex: 1; box-sizing: border-box; min-height: 26px; max-height: 180px; padding: 9px 0; resize: none; border: 0; outline: 0; background: none;
   font: 400 16.5px/1.45 var(--qv-body); color: var(--qv-ink);
 }
 .qv-ask-input textarea::placeholder { color: var(--qv-muted); }
@@ -696,9 +697,8 @@ html.qv-ask-open, html.qv-ask-open body { overflow: hidden; }
   transition: color 0.2s ease, background 0.2s ease;
 }
 .qv-ask-mic svg { overflow: visible; }
-/* while dictating, the box holds its height and scrolls; the line above the newest one fades out at the top */
+/* past its tallest the box scrolls while dictating; the line above the newest one fades out at the top */
 .qv-ask-input textarea.qv-dictating { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 11px); mask-image: linear-gradient(to bottom, transparent 0, #000 11px); }
-.qv-mic-shape { transform-box: view-box; transform-origin: 12px 12px; }
 .qv-ask-mic:hover { color: var(--qv-link); background: color-mix(in srgb, var(--qv-link) 10%, transparent); }
 .qv-ask-mic:focus-visible { outline: 3px solid var(--qv-link); outline-offset: 2px; }
 .qv-ask-mic.listening { color: var(--qv-link); background: color-mix(in srgb, var(--qv-link) 14%, transparent); }

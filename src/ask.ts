@@ -76,62 +76,176 @@ type RecognizerCtor = new () => Recognizer;
 const Speech: RecognizerCtor | undefined =
   (window as unknown as { SpeechRecognition?: RecognizerCtor }).SpeechRecognition ??
   (window as unknown as { webkitSpeechRecognition?: RecognizerCtor }).webkitSpeechRecognition;
-// an outlined microphone, and the thread it turns into while listening (drawn by micMorph below)
+// an outlined microphone (capsule, cradle, stem: drawn in that order), the loose thread, and the line it becomes
 const MIC_ICON =
-  '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g class="qv-mic-shape"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></g><path class="qv-mic-wave" d=""/></svg>';
+  '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g class="qv-mic-shape"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Z"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/></g><path class="qv-mic-ply" stroke-width="1" opacity="0.55" d=""/><path class="qv-mic-thread" d=""/><path class="qv-mic-wave" d=""/></svg>';
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
-const ease = (x: number) => x * x * (3 - 2 * x);
+// the same ease and pacing as the view switch's thread (src/views.ts), so the two feel like one family
+const easeOut = (x: number) => 1 - Math.pow(1 - x, 2.5);
+const span = (t: number, start: number, length: number) => clamp01((t - start) / length);
+const steady = (u: number) => 0.55 * u + 0.45 * easeOut(u);
 
-/** The microphone's animation. Listening: the mic squashes down onto a single thread across the middle, and the
- *  thread starts to wave, livelier while words are coming in. Stopping runs it backwards: the wave calms to a flat
- *  thread, which shrinks away as the mic grows back. */
+type P = { x: number; y: number };
+const LINE = { from: 4, to: 20, y: 12 }; // the thread's resting place: a line across the middle
+const TURN = 1.05; // seconds, each way
+// the phases of one turn, as fractions of it
+const PH = { unwind: [0, 0.48], head: [0.2, 0.42], tail: [0.36, 0.42], fill: [0.46, 0.5] } as const;
+
+/** The microphone's animation, in the spirit of the view switch's thread (src/views.ts). Listening: the mic
+ *  unwinds stroke by stroke, its line pulls away as a loose twisted thread that swirls through a cursive loop,
+ *  lands on the middle and draws out into a straight line, which then waves (livelier while words come in).
+ *  Stopping: the wave calms, the line unwinds into the thread, which loops back and winds the mic in again. */
 function micMorph(svg: SVGSVGElement) {
-  const shape = svg.querySelector<SVGGElement>('.qv-mic-shape')!;
+  const mic = [...svg.querySelectorAll<SVGPathElement>('.qv-mic-shape path')];
+  const thread = svg.querySelector<SVGPathElement>('.qv-mic-thread')!;
+  const ply = svg.querySelector<SVGPathElement>('.qv-mic-ply')!;
   const wave = svg.querySelector<SVGPathElement>('.qv-mic-wave')!;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let p = 0; // 0 = microphone, 1 = thread
-  let on = false;
-  let amp = 0; // the wave's height, easing toward its target
-  let lively = 0; // a boost when speech arrives, fading out
-  let phase = 0;
-  let frame = 0;
-  let last = 0;
+  let lens: number[] = [];
+  let total = 0;
+  const measure = () => {
+    lens = mic.map((m) => m.getTotalLength());
+    total = lens.reduce((x, y) => x + y, 0);
+  };
 
-  const draw = () => {
-    // 0 to 0.45: the mic squashes flat; 0.25 to 0.7: the thread runs out from the middle; 0.6 to 1: it may wave
-    const squash = ease(clamp01(p / 0.45));
-    shape.style.transform = `scaleY(${Math.max(0.04, 1 - squash)})`;
-    shape.style.opacity = String(1 - ease(clamp01((p - 0.3) / 0.15)));
-    const half = 8 * ease(clamp01((p - 0.25) / 0.45));
-    const waving = ease(clamp01((p - 0.6) / 0.4)) * amp;
-    if (half < 0.2) {
-      wave.setAttribute('d', '');
-      return;
-    }
+  // show the stretch [a, b] of the mic's whole line (0 to 1, across capsule, cradle and stem in turn)
+  const showMic = (a: number, b: number) => {
+    if (!total) measure();
+    let at = 0;
+    mic.forEach((m, i) => {
+      const l = lens[i];
+      const s0 = Math.min(l, Math.max(0, a * total - at));
+      const s1 = Math.min(l, Math.max(0, b * total - at));
+      at += l;
+      if (s1 - s0 < 0.05) {
+        m.style.opacity = '0';
+        return;
+      }
+      m.style.opacity = '1';
+      m.style.strokeDasharray = s1 - s0 >= l - 0.01 ? '' : `${s1 - s0} ${l + 1}`;
+      m.style.strokeDashoffset = s1 - s0 >= l - 0.01 ? '' : String(-s0);
+    });
+  };
+  // the line across the middle, drawn from x0 to x1, waving by amp
+  let phase = 0;
+  const showLine = (x0: number, x1: number, amp: number) => {
+    if (x1 - x0 < 0.2) return wave.setAttribute('d', '');
     let d = '';
     for (let i = 0; i <= 24; i++) {
       const u = i / 24;
-      const x = 12 - half + u * half * 2;
-      const env = Math.sin(Math.PI * u); // calm at the ends, tallest in the middle
-      const y = 12 + waving * env * (Math.sin(u * 9 + phase) * 0.7 + Math.sin(u * 15 - phase * 1.6) * 0.3);
+      const x = x0 + u * (x1 - x0);
+      const k = (x - LINE.from) / (LINE.to - LINE.from); // where along the full line, so the wave doesn't slide
+      const env = Math.sin(Math.PI * clamp01(k)); // calm at the ends, tallest in the middle
+      const y = LINE.y + amp * env * (Math.sin(k * 9 + phase) * 0.7 + Math.sin(k * 15 - phase * 1.6) * 0.3);
       d += `${i ? 'L' : 'M'}${x.toFixed(2)} ${y.toFixed(2)}`;
     }
     wave.setAttribute('d', d);
   };
+  // the loose thread from A to B with one cursive loop, its stretch [tail, head]; t twists its plies
+  const showThread = (A: P, B: P, tail: number, head: number, up: boolean, t: number) => {
+    if (head - tail < 0.01) {
+      thread.setAttribute('d', '');
+      ply.setAttribute('d', '');
+      return;
+    }
+    const dir = B.x >= A.x ? 1 : -1;
+    const point = (s: number): P => {
+      const bx = A.x + (B.x - A.x) * s, by = A.y + (B.y - A.y) * s;
+      const arc = 3 * Math.sin(s * Math.PI);
+      const ang = span(s, 0.18, 0.5) * 2 * Math.PI;
+      const rx = 3.6, ry = 5; // a loop that swirls just past the icon, not over the words beside it
+      const lift = ry * (1 - Math.cos(ang));
+      const swing = 1.5 * rx * Math.sin(ang);
+      return { x: bx + dir * (swing + 0.25 * lift), y: by - (up ? 1 : -1) * (arc + lift) };
+    };
+    const pts: P[] = [];
+    for (let k = 0; k <= 48; k++) pts.push(point(tail + ((head - tail) * k) / 48));
+    let d = '', dp = '';
+    pts.forEach((p, k) => {
+      const prev = pts[Math.max(0, k - 1)], next = pts[Math.min(pts.length - 1, k + 1)];
+      let nx = -(next.y - prev.y), ny = next.x - prev.x;
+      const len = Math.max(0.001, Math.hypot(nx, ny));
+      nx /= len;
+      ny /= len;
+      const tw = Math.sin(k * 1.1 + t * 18) * 0.9; // a fine ply twisting around the thread
+      const c = k ? 'L' : 'M';
+      d += `${c}${p.x.toFixed(2)} ${p.y.toFixed(2)}`;
+      dp += `${c}${(p.x + nx * tw).toFixed(2)} ${(p.y + ny * tw).toFixed(2)}`;
+    });
+    thread.setAttribute('d', d);
+    ply.setAttribute('d', dp);
+  };
+  const clearThread = () => showThread({ x: 0, y: 0 }, { x: 0, y: 0 }, 0, 0, true, 0);
 
-  const tick = (t: number) => {
-    const dt = Math.min(0.05, last ? (t - last) / 1000 : 0.016);
-    last = t;
-    // in over 0.42 s; out over 0.42 s too, but only once the wave has calmed
-    if (on) p = Math.min(1, p + dt / 0.42);
-    else if (amp < 0.3) p = Math.max(0, p - dt / 0.42);
-    const target = on && p > 0.6 ? 2.2 + lively * 3 : 0;
-    amp += (target - amp) * Math.min(1, dt * (on ? 6 : 10));
+  // where things start and end: the mic's line ends at the foot of its stem and starts at the top of the capsule
+  const STEM_FOOT = { x: 12, y: 21 }, CAPSULE_TOP = { x: 12, y: 3 };
+  const LINE_START = { x: LINE.from, y: LINE.y }, LINE_END = { x: LINE.to, y: LINE.y };
+
+  type Mode = 'mic' | 'in' | 'wave' | 'calm' | 'out';
+  let mode: Mode = 'mic';
+  let on = false;
+  let t = 0; // seconds into a turn
+  let amp = 0;
+  let lively = 0;
+  let frame = 0;
+  let last = 0;
+
+  const drawIn = (u: number) => {
+    // the mic empties from its start; the thread crosses from its stem to the line; the line draws out
+    showMic(steady(span(u, ...PH.unwind)), 1);
+    const head = easeOut(span(u, ...PH.head)), tail = easeOut(span(u, ...PH.tail));
+    showThread(STEM_FOOT, LINE_START, tail, head, true, u * TURN);
+    showLine(LINE.from, LINE.from + (LINE.to - LINE.from) * steady(span(u, ...PH.fill)), 0);
+  };
+  const drawOut = (u: number) => {
+    // the line empties from its start; the thread crosses from its end back to the top of the mic; the mic fills
+    showLine(LINE.from + (LINE.to - LINE.from) * steady(span(u, ...PH.unwind)), LINE.to, 0);
+    const head = easeOut(span(u, ...PH.head)), tail = easeOut(span(u, ...PH.tail));
+    showThread(LINE_END, CAPSULE_TOP, tail, head, false, u * TURN);
+    showMic(0, steady(span(u, ...PH.fill)));
+  };
+
+  const tick = (now: number) => {
+    const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
+    last = now;
     lively = Math.max(0, lively - dt * 1.2);
-    phase += dt * (still ? 0 : 7 + lively * 5);
-    draw();
-    if (on || p > 0) frame = requestAnimationFrame(tick);
+    phase += dt * (7 + lively * 5);
+    if (mode === 'mic' && on) {
+      mode = 'in';
+      t = 0;
+    }
+    if (mode === 'in') {
+      t += dt;
+      drawIn(t / TURN);
+      if (t >= TURN) {
+        mode = 'wave';
+        clearThread();
+        amp = 0;
+      }
+    }
+    if (mode === 'wave' || mode === 'calm') {
+      if (mode === 'wave' && !on) mode = 'calm';
+      if (mode === 'calm' && on) mode = 'wave';
+      const target = mode === 'wave' ? 2.4 + lively * 3 : 0;
+      amp += (target - amp) * Math.min(1, dt * (mode === 'wave' ? 6 : 12));
+      showLine(LINE.from, LINE.to, amp);
+      if (mode === 'calm' && amp < 0.15) {
+        mode = 'out';
+        t = 0;
+      }
+    }
+    if (mode === 'out') {
+      t += dt;
+      drawOut(t / TURN);
+      if (t >= TURN) {
+        mode = 'mic';
+        clearThread();
+        showLine(0, 0, 0);
+        showMic(0, 1);
+      }
+    }
+    if (mode !== 'mic' || on) frame = requestAnimationFrame(tick);
     else frame = 0;
   };
   const run = () => {
@@ -144,10 +258,9 @@ function micMorph(svg: SVGSVGElement) {
     start() {
       on = true;
       if (still) {
-        // no morph for people who asked for less motion: straight to a still wave
-        p = 1;
-        amp = 2.2;
-        draw();
+        // for people who asked for less motion: straight to a still line with a gentle bend, and back
+        showMic(0, 0);
+        showLine(LINE.from, LINE.to, 2);
         return;
       }
       run();
@@ -155,9 +268,8 @@ function micMorph(svg: SVGSVGElement) {
     stop() {
       on = false;
       if (still) {
-        p = 0;
-        amp = 0;
-        draw();
+        showLine(0, 0, 0);
+        showMic(0, 1);
         return;
       }
       run();
@@ -196,7 +308,7 @@ function addMic(form: HTMLFormElement, input: HTMLTextAreaElement): () => void {
     if (on) morph.start();
     else morph.stop();
     mic.classList.toggle('listening', on);
-    input.classList.toggle('qv-dictating', on);
+    if (!on) input.classList.remove('qv-dictating');
     mic.setAttribute('aria-pressed', String(on));
     mic.setAttribute('aria-label', on ? 'Stop listening' : 'Speak your question');
     mic.title = mic.disabled ? BLOCKED : on ? 'Stop listening' : 'Speak your question';
@@ -210,13 +322,14 @@ function addMic(form: HTMLFormElement, input: HTMLTextAreaElement): () => void {
     r.interimResults = true;
     // what was already typed stays; the spoken words follow it
     const before = input.value.trim();
-    // the box keeps its height while the words come in (no jumping): it scrolls to show the newest ones instead
-    input.style.height = getComputedStyle(input).height;
     r.onresult = (e) => {
       let said = '';
       for (let i = 0; i < e.results.length; i++) said += e.results[i][0].transcript;
       input.value = [before, said.trim()].filter(Boolean).join(' ').slice(0, MAX_QUESTION);
+      // the box grows a line at a time as the words come in (its top stays put); past its tallest, it scrolls
+      input.dispatchEvent(new Event('input'));
       input.scrollTop = input.scrollHeight;
+      input.classList.toggle('qv-dictating', input.scrollHeight > input.clientHeight + 1);
       morph.speech();
     };
     r.onerror = (e) => {
@@ -364,6 +477,19 @@ export function setupAsk() {
     heroInput.style.height = `${Math.min(heroInput.scrollHeight, 180)}px`;
   };
   heroInput.addEventListener('input', heroGrow);
+  // the hero is centered on the screen; once laid out, its top is pinned where centering put it, so a growing
+  // question box pushes things down rather than everything sliding up. Re-pinned when the window changes size.
+  const pinHero = () => {
+    if (heroInput.value) return;
+    card.style.justifyContent = card.style.paddingTop = '';
+    const quote = card.querySelector<HTMLElement>('.qv-ask-quote')!;
+    const top = quote.getBoundingClientRect().top - card.getBoundingClientRect().top;
+    card.style.justifyContent = 'flex-start';
+    card.style.paddingTop = `${top}px`;
+  };
+  pinHero();
+  void document.fonts?.ready.then(pinHero);
+  addEventListener('resize', pinHero);
   heroInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
       e.preventDefault();
