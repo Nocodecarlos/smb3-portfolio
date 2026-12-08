@@ -184,8 +184,8 @@
 .qv-actions .qv-jump summary, .qv-actions a.qv-key, .qv-actions .qv-close { box-sizing: border-box; height: 42px; white-space: nowrap; padding: 0 16px; font-size: 14.5px; }
 .qv-actions a.qv-key { color: var(--qv-key-ink); font-weight: 600; gap: 8px; }
 .qv-key-icon { flex: none; width: 16px; height: 16px; }
-/* a filled play triangle, 14×18, its corners rounded 1px (a 2px round-joined stroke) */
-.qv-play-icon { flex: none; width: 14px; height: 18px; }
+/* a filled play triangle, 10.5×13.5, its corners rounded 1px (a 2px round-joined stroke) */
+.qv-play-icon { flex: none; width: 10.5px; height: 13.5px; }
 /* the overview's Resume: a plain link, no key around it */
 .qv-actions a.qv-plain { display: inline-flex; align-items: center; gap: 7px; padding: 0 6px; font: 600 14.5px/1 var(--qv-body); color: var(--qv-key-ink); text-decoration: none; white-space: nowrap; }
 .qv-actions a.qv-plain:hover { color: var(--qv-link); text-decoration: underline; text-underline-offset: 4px; }
