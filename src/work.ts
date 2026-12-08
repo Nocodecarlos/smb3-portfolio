@@ -110,3 +110,89 @@ const glance = document.querySelector<HTMLElement>('#qv-view-depth > .qv-summary
 if (glance) cursorTrail(glance, null);
 // so does the Listen player; the lens steps aside over its buttons and seek bar
 for (const player of document.querySelectorAll<HTMLElement>('.qv-player')) cursorTrail(player, 'button, input');
+
+// ---- The hero fills the first screen less the header, so the case studies peek in below it
+const top = document.querySelector<HTMLElement>('.qv-top');
+if (top) {
+  const setTop = () => document.documentElement.style.setProperty('--qv-top-h', `${top.offsetHeight}px`);
+  setTop();
+  new ResizeObserver(setTop).observe(top);
+}
+
+// ---- The clips in the case-study thumbnails load only near the screen, play muted on a loop, and pause off it.
+// People who asked for less motion keep the poster frame and nothing is downloaded. A clip with a light version
+// (data-src-light, data-poster-light) plays the one that matches the page's theme, and swaps when the theme does.
+const clips = document.querySelectorAll<HTMLVideoElement>('video[data-clip]');
+const darkTheme = matchMedia('(prefers-color-scheme: dark)');
+const themed = (v: HTMLVideoElement) => {
+  const light = !darkTheme.matches;
+  v.dataset.poster ??= v.getAttribute('poster') ?? '';
+  const poster = (light && v.dataset.posterLight) || v.dataset.poster;
+  if (v.getAttribute('poster') !== poster) v.setAttribute('poster', poster);
+  if (!v.dataset.loaded) return;
+  let changed = false;
+  for (const s of v.querySelectorAll<HTMLSourceElement>('source[data-src]')) {
+    const src = (light && s.dataset.srcLight) || s.dataset.src!;
+    if (s.getAttribute('src') !== src) {
+      s.src = src;
+      changed = true;
+    }
+  }
+  if (changed) {
+    v.load();
+    if (v.dataset.visible) void v.play().catch(() => {});
+  }
+};
+clips.forEach(themed);
+darkTheme.addEventListener('change', () => clips.forEach(themed));
+// a decoder hiccup (seen with WebM when the tab loads in the background) leaves the card stuck on its poster:
+// drop the WebM and play the MP4 instead, which goes through a different decoder
+clips.forEach((v) =>
+  v.addEventListener('error', () => {
+    const webm = v.querySelector('source[type="video/webm"]');
+    if (!webm) return;
+    webm.remove();
+    v.load();
+    if (v.dataset.visible) void v.play().catch(() => {});
+  }),
+);
+if (clips.length && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+  const watch = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries) {
+        const v = target as HTMLVideoElement;
+        if (isIntersecting) {
+          v.dataset.visible = '1';
+          if (!v.dataset.loaded) {
+            v.dataset.loaded = '1';
+            themed(v);
+          }
+          void v.play().catch(() => {});
+        } else {
+          delete v.dataset.visible;
+          v.pause();
+        }
+      }
+    },
+    { rootMargin: '200px 0px' },
+  );
+  clips.forEach((v) => watch.observe(v));
+}
+
+// ---- More I've built: the carousel's arrows scroll it a card at a time, and grey out at either end
+const moreRow = document.querySelector<HTMLElement>('.qv-more-row');
+const moreNav = document.querySelector<HTMLElement>('.qv-more-nav');
+if (moreRow && moreNav) {
+  const [prev, next] = moreNav.querySelectorAll<HTMLButtonElement>('button');
+  const step = () => (moreRow.querySelector('li')?.getBoundingClientRect().width ?? 230) + 14;
+  const sync = () => {
+    prev.disabled = moreRow.scrollLeft <= 2;
+    next.disabled = moreRow.scrollLeft + moreRow.clientWidth >= moreRow.scrollWidth - 2;
+    // nothing to scroll: no arrows
+    moreNav.hidden = moreRow.scrollWidth <= moreRow.clientWidth + 2;
+  };
+  for (const b of [prev, next]) b.addEventListener('click', () => moreRow.scrollBy({ left: Number(b.dataset.dir) * step() }));
+  moreRow.addEventListener('scroll', sync, { passive: true });
+  new ResizeObserver(sync).observe(moreRow);
+  sync();
+}

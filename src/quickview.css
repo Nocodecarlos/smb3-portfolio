@@ -184,6 +184,11 @@
 .qv-actions .qv-jump summary, .qv-actions a.qv-key, .qv-actions .qv-close { box-sizing: border-box; height: 42px; white-space: nowrap; padding: 0 16px; font-size: 14.5px; }
 .qv-actions a.qv-key { color: var(--qv-key-ink); font-weight: 600; gap: 8px; }
 .qv-key-icon { flex: none; width: 16px; height: 16px; }
+/* a filled play triangle, 10.5×13.5, its corners rounded 1px (a 2px round-joined stroke) */
+.qv-play-icon { flex: none; width: 10.5px; height: 13.5px; }
+/* the overview's Resume: a plain link, no key around it */
+.qv-actions a.qv-plain { display: inline-flex; align-items: center; gap: 7px; padding: 0 6px; font: 600 14.5px/1 var(--qv-body); color: var(--qv-key-ink); text-decoration: none; white-space: nowrap; }
+.qv-actions a.qv-plain:hover { color: var(--qv-link); text-decoration: underline; text-underline-offset: 4px; }
 .qv-toc.qv-jump { margin: 0; }
 /* its list opens under it, lined up with its right edge */
 .qv-jump nav { left: auto; right: 0; min-width: 240px; }
@@ -192,7 +197,59 @@
 
 /* ---------- /work: the overview ---------- */
 .qv-home { max-width: 1040px; }
-.qv-hello { margin-top: 44px !important; font-size: clamp(38px, 7vw, 56px) !important; }
+/* the claim, then its proof */
+/* the hero is the ask, centered: the quote and the question box fill the first screen, less the header and a
+   sliver of what's below (--qv-top-h is the header's height, set by src/work.ts) */
+.qv-ask-card.qv-hero {
+  min-height: calc(100svh - var(--qv-top-h, 72px));
+  justify-content: center; align-items: center; gap: 0;
+  /* it runs edge to edge of the window, so the grid lens does too; the words stay centered in the column */
+  width: 100vw; margin: 0 calc(50% - 50vw); padding: 40px 20px 96px; text-align: center;
+  background: none; border: 0; border-radius: 0; box-shadow: none;
+}
+.qv-inner .qv-hero .qv-ask-quote { max-width: 25ch; margin: 0 auto 20px; font: 500 clamp(32px, 4.6vw, 58px)/1.08 var(--qv-display); letter-spacing: -0.025em; text-wrap: balance; }
+.qv-hero .qv-ask-by { margin: 0 0 40px; }
+.qv-hero .qv-ask-by .qv-name { color: var(--qv-head); }
+/* the question box, front and center */
+.qv-hero .qv-hero-form { max-width: 760px; padding: 0; }
+.qv-hero .qv-ask-input { padding: 10px 10px 10px 22px; border-radius: 24px; text-align: left; }
+.qv-hero .qv-ask-input textarea { font-size: 18px; padding: 11px 0; }
+.qv-hero .qv-ask-send { width: 48px; height: 48px; }
+.qv-ask-card.qv-trail .qv-ask-send, .qv-ask-card.qv-trail .qv-ask-chip { cursor: pointer; }
+.qv-ask-card.qv-trail textarea { cursor: text; }
+.qv-inner .qv-hero-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: none; margin: 18px 0 0; }
+/* light as templates: no fill, a dashed outline; solid and blue on hover */
+.qv-hero-chips .qv-ask-chip {
+  padding: 8px 14px; font-size: 14px; line-height: 1.3; text-align: center; white-space: nowrap; color: var(--qv-muted);
+  background: none; border: 1px dashed var(--qv-card-edge); border-color: color-mix(in srgb, var(--qv-muted) 45%, transparent); box-shadow: none;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.qv-hero-chips .qv-ask-chip:hover { transform: none; color: var(--qv-link); border-color: var(--qv-link); border-style: solid; }
+.qv-hero-chips .qv-ask-chip:active { transform: none; background: none; box-shadow: none; }
+/* on desktop the row may run a little wider than the box, so the three sit on one line */
+@media (min-width: 1000px) { .qv-inner .qv-hero-chips { flex-wrap: nowrap; margin: 18px -80px 0; } }
+/* "or read through": the hero fills the screen, so a small bobbing chevron at its foot points down to the work */
+.qv-scroll-cue {
+  position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  font: 600 14px/1 var(--qv-body); color: var(--qv-link); text-decoration: none; cursor: pointer;
+}
+.qv-ask-card.qv-trail .qv-scroll-cue, .qv-ask-card.qv-trail .qv-scroll-cue * { cursor: pointer; }
+.qv-scroll-cue svg { animation: qv-cue 1.8s ease-in-out infinite; }
+.qv-scroll-cue:hover { filter: brightness(1.15); }
+.qv-scroll-cue:focus-visible { outline: 3px solid var(--qv-link); outline-offset: 4px; border-radius: 8px; }
+@keyframes qv-cue { 0%, 100% { transform: translateY(0); opacity: 0.75; } 50% { transform: translateY(5px); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .qv-scroll-cue svg { animation: none; } }
+.qv-pitch { scroll-margin-top: calc(var(--qv-top-h, 72px) + 24px); }
+/* the claim, then its proof */
+.qv-pitch { margin: 0 0 8px; }
+.qv-page .qv-pitch .qv-claim { max-width: 34ch; margin: 0 0 16px; font: 500 clamp(21px, 2.4vw, 26px)/1.35 var(--qv-body); color: var(--qv-ink); text-wrap: balance; }
+.qv-metrics { margin: 0 0 40px; }
+.qv-inner .qv-metrics ul { display: flex; flex-wrap: wrap; gap: 10px; list-style: none; padding: 0; margin: 0 0 10px; }
+.qv-inner .qv-metrics li { margin: 0; }
+.qv-metrics li { padding: 10px 16px; border-radius: 14px; background: var(--qv-key); border: 1px solid var(--qv-key-edge); box-shadow: var(--qv-key-shadow); font-size: 15px; color: var(--qv-muted); }
+.qv-metrics li b { font: 600 22px/1 var(--qv-display); color: var(--qv-link); margin-right: 4px; letter-spacing: -0.01em; }
+.qv-metrics p { margin: 0 !important; font: 500 12px/1.5 var(--qv-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--qv-muted); }
 .qv-page .qv-intro { font-size: 20px; line-height: 1.6; color: var(--qv-ink); margin: 0 0 40px !important; }
 .qv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 .qv-tile { padding: 12px 12px 20px; transition: transform 0.2s ease; }
@@ -210,8 +267,31 @@
 .qv-card-outcomes li { position: relative; padding-left: 18px; margin-bottom: 6px; }
 .qv-card-outcomes li::before { content: ""; position: absolute; left: 2px; top: 0.55em; width: 6px; height: 6px; border-radius: 2px; background: var(--qv-link); }
 
+/* a case study's thumbnail as a clip (Pause, Capy): same box as the pictures */
+.qv-thumb .qv-clip { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease; }
+.qv-card:hover .qv-thumb .qv-clip { transform: scale(1.03); }
+
+/* More I've built: the smaller projects, one line each */
+.qv-more { margin: 112px 0 0; }
+.qv-more-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.qv-more-head .qv-label { margin: 0 !important; }
+.qv-more-nav { display: flex; gap: 6px; }
+.qv-more-nav button { width: 34px; height: 30px; padding: 0; border-radius: 10px; font: 500 15px/1 var(--qv-body); color: var(--qv-key-ink); background: var(--qv-key); border: 1px solid var(--qv-key-edge); box-shadow: var(--qv-key-shadow); cursor: pointer; }
+.qv-more-nav button:disabled { opacity: 0.4; cursor: default; }
+.qv-more-nav button:focus-visible { outline: 3px solid var(--qv-link); outline-offset: 2px; }
+/* a carousel of small cards: smaller than the case studies, a step down in the page's hierarchy */
+.qv-inner .qv-more-row { display: grid; grid-auto-flow: column; grid-auto-columns: 230px; gap: 14px; list-style: none; padding: 0 0 8px; margin: 0; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: thin; }
+.qv-more-card { display: flex; flex-direction: column; padding: 8px 8px 12px; scroll-snap-align: start; background: var(--qv-card); border: 1px solid var(--qv-card-edge); border-radius: 14px; box-shadow: var(--qv-card-shadow); }
+.qv-more-pic { aspect-ratio: 16 / 10; overflow: hidden; border-radius: 9px; border: 1px solid var(--qv-card-edge); background: var(--qv-well); }
+.qv-more-pic img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.qv-more-pic.soon { display: grid; place-items: center; box-sizing: border-box; border: 1.5px dashed var(--qv-card-edge); box-shadow: var(--qv-well-shadow); }
+.qv-more-pic.soon span { font: 500 11px/1.5 var(--qv-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--qv-muted); }
+.qv-inner .qv-more-card h3 { font: 600 16px/1.3 var(--qv-body); letter-spacing: 0; text-shadow: none; margin: 10px 4px 3px; }
+.qv-more-card p { font-size: 13.5px; line-height: 1.45; color: var(--qv-muted); margin: 0 4px !important; }
+.qv-more-card a { margin: 8px 4px 0; font-size: 13px; }
+
 /* the resume, folded */
-.qv-cv { max-width: 740px; margin-top: 64px; }
+.qv-cv { max-width: 740px; margin-top: 112px; }
 .qv-cv > summary { list-style: none; }
 .qv-cv > summary::-webkit-details-marker { display: none; }
 .qv-cv[open] > summary { margin-bottom: 8px; }
@@ -383,7 +463,7 @@
 .qv-next span { display: block; margin-bottom: 6px; text-shadow: none; }
 
 /* ---------- Say hi ---------- */
-.qv-contact { margin-top: 72px; padding-top: 40px; border-top: 1px solid var(--qv-line); }
+.qv-contact { margin-top: 112px; padding-top: 40px; border-top: 1px solid var(--qv-line); }
 .qv-contact-links { display: flex; flex-wrap: wrap; gap: 10px; }
 .qv-foot { margin-top: 40px; font-size: 13.5px; color: var(--qv-muted); }
 .qv-foot a { color: var(--qv-muted) !important; }
@@ -413,10 +493,20 @@
   .qv-actions > * { flex: 1 1 0; min-width: 0; }
   .qv-actions > .qv-jump { flex: 1.2 1 0; }
   .qv-actions > .qv-close { flex: 1.45 1 0; }
+  .qv-actions > a.qv-plain { flex: 0 0 auto; }
+  .home .qv-actions > .qv-close { flex: 1 1 auto; }
   .qv-actions .qv-jump summary { gap: 6px; }
   .qv-actions .qv-jump summary, .qv-actions a.qv-key, .qv-actions .qv-close { width: 100%; justify-content: center; height: 40px; padding: 0 10px; font-size: 13.5px; }
   .qv-jump nav { left: 0; right: auto; }
-  .qv-hello { margin-top: 28px !important; }
+  .qv-ask-card.qv-hero { min-height: calc(100svh - var(--qv-top-h, 116px)); padding: 24px 20px 84px; }
+  .qv-hero .qv-ask-by { margin-bottom: 28px; }
+  .qv-hero .qv-ask-input { padding-left: 16px; }
+  .qv-hero .qv-ask-input textarea { font-size: 16.5px; }
+  .qv-hero-chips .qv-ask-chip { font-size: 13.5px; padding: 8px 12px; white-space: normal; }
+  .qv-inner .qv-more-row { grid-auto-columns: 72%; }
+  .qv-inner .qv-metrics ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .qv-metrics li { padding: 10px; font-size: 13px; line-height: 1.3; }
+  .qv-metrics li b { display: block; margin: 0 0 4px; font-size: 21px; }
   .qv-page .qv-intro { font-size: 16.5px; margin-bottom: 28px !important; }
   .qv-summary { padding: 16px 18px 6px; }
 }

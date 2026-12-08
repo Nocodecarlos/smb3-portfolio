@@ -1,0 +1,68 @@
+{
+  "claim": "Designing and shipping behavior change products end to end.",
+  "metricsLabel": "Results on product teams at Covenant Eyes and Sysco",
+  "metrics": [
+    {
+      "value": "+32%",
+      "label": "retention"
+    },
+    {
+      "value": "+26%",
+      "label": "feature adoption"
+    },
+    {
+      "value": "+70%",
+      "label": "B2B conversion"
+    }
+  ],
+  "more": [
+    {
+      "title": "AI Sprinkler Estimator",
+      "line": "A widget that reads satellite imagery of a yard and estimates how many sprinkler zones it needs, and what they'll cost.",
+      "image": "content/work-index/sprinkler.jpg",
+      "alt": "The estimator's result card: Estimate complete, your property will likely need 4 zones, estimated cost $2,200",
+      "href": "https://contra.com/p/sElrL2Wq-ai-powered-sprinkler-zone-estimation-widget"
+    },
+    {
+      "title": "First 2 Apply",
+      "line": "A job radar: it watches the companies you pick and alerts you the moment they post a new role.",
+      "image": "content/work-index/first2apply.jpg",
+      "alt": "First2Apply's landing page: Land your dream job, get instant alerts when your dream companies post new jobs",
+      "href": "https://contra.com/p/PZZQPkoB-first-2-apply-vibe-code-project"
+    },
+    {
+      "title": "Thankfull",
+      "line": "A gratitude journal that reminds you, on your schedule, to write down what you're thankful for.",
+      "image": "content/work-index/thankfull.jpg",
+      "alt": "Thankfull's welcome screen on a phone: Cultivate gratitude, one moment at a time",
+      "href": "https://contra.com/p/bXEFFlkF-thankfull-app-vibe-code"
+    },
+    {
+      "title": "Fitbod AI trainer prototype",
+      "line": "A prototype of an AI trainer for Fitbod. In progress; a clip goes here when it's built.",
+      "placeholder": true,
+      "hidden": true
+    }
+  ],
+  "clips": {
+    "pause": {
+      "video": "content/work-index/pause",
+      "poster": "content/work-index/pause-poster.jpg",
+      "caption": "Clip: scrolling try-pause.com. Instagram is paused, a word puzzle spells PAUSE, the app opens for a set time, and the pause comes back.",
+      "light": {
+        "video": "content/work-index/pause-light",
+        "poster": "content/work-index/pause-light-poster.jpg"
+      }
+    },
+    "capy": {
+      "video": "content/work-index/capy",
+      "poster": "content/work-index/capy-poster.jpg",
+      "caption": "Clip: 15 seconds of gameplay. Capy launches from the slingshot, flies up through the clouds collecting coins, lands on Game Over, and opens the garage of upgrades."
+    },
+    "portfolio": {
+      "video": "content/work-index/portfolio",
+      "poster": "content/work-index/portfolio-poster.jpg",
+      "caption": "Clip: the game's first 20 seconds. The curtain opens, a hero is chosen, the map leads to World 1, the hero stomps a bug and reads a billboard."
+    }
+  }
+}
