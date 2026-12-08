@@ -40,7 +40,8 @@
     {
       "title": "Fitbod AI trainer prototype",
       "line": "A prototype of an AI trainer for Fitbod. In progress; a clip goes here when it's built.",
-      "placeholder": true
+      "placeholder": true,
+      "hidden": true
     }
   ],
   "clips": {

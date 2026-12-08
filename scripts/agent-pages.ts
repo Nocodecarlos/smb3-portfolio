@@ -30,7 +30,7 @@ interface WorkIndex {
   metrics: { value: string; label: string }[];
   /** a case study's thumbnail as a short clip, by slug */
   clips: Record<string, { video: string; poster: string; caption: string; light?: { video: string; poster: string } }>;
-  more: { title: string; line: string; image?: string; alt?: string; href?: string; placeholder?: boolean }[];
+  more: { title: string; line: string; image?: string; alt?: string; href?: string; placeholder?: boolean; hidden?: boolean }[];
 }
 
 interface Content {
@@ -277,6 +277,7 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
     </div>
     <ul class="qv-more-row">
       ${index.more
+        .filter((m) => !m.hidden)
         .map(
           (m) => `<li class="qv-more-card">
         <div class="qv-more-pic${m.placeholder ? ' soon' : ''}">${m.image ? `<img loading="lazy" src="${esc(rel(m.image))}" alt="${esc(m.alt ?? '')}">` : '<span aria-hidden="true">Clip coming soon</span>'}</div>
@@ -588,7 +589,7 @@ ${worlds.map((w) => `- [${w.title}](${url}work/${w.slug}.md): ${w.tagline} Role:
 
 ## More projects
 
-${c.index.more.map((m) => `- ${m.href ? `[${m.title}](${m.href})` : m.title}: ${m.line}`).join('\n')}
+${c.index.more.filter((m) => !m.hidden).map((m) => `- ${m.href ? `[${m.title}](${m.href})` : m.title}: ${m.line}`).join('\n')}
 
 ## Optional
 
