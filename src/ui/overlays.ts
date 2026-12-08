@@ -136,8 +136,9 @@ export interface StoryCard {
   link?: { label: string; href: string; download?: string };
 }
 
-/** From this width-to-height ratio on, a reading card's picture goes across the top. */
-const WIDE_PICTURE = 1.6;
+/** From this width-to-height ratio on, a reading card's picture goes across the top (desktop only: phones always stack). Below it, the picture
+ * stands full height beside the text: the 16:9 screen is short on height, so even a 16:10 screenshot comes out bigger there. */
+const WIDE_PICTURE = 2;
 
 /**
  * Felt reading card for a story block (Figma: ui-felt/dialog-box). The game
