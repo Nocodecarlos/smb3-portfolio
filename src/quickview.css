@@ -128,7 +128,7 @@
   border-radius: 18px;
   box-shadow: var(--qv-card-shadow);
 }
-.qv-toc summary, .qv-cv > summary, .qv-top a.qv-key, .qv-contact-links a, .qv-figbtn {
+.qv-toc summary, .qv-top a.qv-key, .qv-contact-links a, .qv-figbtn {
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -144,8 +144,8 @@
   user-select: none;
   transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
-.qv-toc summary:hover, .qv-cv > summary:hover, .qv-top a.qv-key:hover, .qv-contact-links a:hover, .qv-figbtn:hover { transform: translateY(-1px); }
-.qv-toc summary:active, .qv-cv > summary:active, .qv-top a.qv-key:active, .qv-contact-links a:active, .qv-figbtn:active { transform: translateY(1px); background: var(--qv-well); box-shadow: var(--qv-well-shadow); }
+.qv-toc summary:hover, .qv-top a.qv-key:hover, .qv-contact-links a:hover, .qv-figbtn:hover { transform: translateY(-1px); }
+.qv-toc summary:active, .qv-top a.qv-key:active, .qv-contact-links a:active, .qv-figbtn:active { transform: translateY(1px); background: var(--qv-well); box-shadow: var(--qv-well-shadow); }
 .qv-toc summary:focus-visible, .qv-cv > summary:focus-visible, .qv-figbtn:focus-visible { outline: 3px solid var(--qv-link); outline-offset: 2px; }
 /* the blue call to action */
 .qv-close, .qv-contact-links a.qv-cta {
@@ -316,12 +316,16 @@ a.qv-back > .qv-i { margin: 0 0.4em 0 0; }
 .qv-more-card a { margin: 8px 4px 0; font-size: 13px; }
 
 /* the resume, folded */
-.qv-cv { max-width: 740px; margin-top: 24px; }
-.qv-cv > summary { list-style: none; }
+.qv-cv { max-width: 740px; margin-top: 12px; }
+/* plain text, like the AI links above it: it's there for LLMs, not a button for people */
+.qv-cv > summary { list-style: none; display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--qv-muted); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.qv-cv > summary:hover { color: var(--qv-ink); }
 .qv-cv > summary::-webkit-details-marker { display: none; }
-.qv-cv[open] > summary { margin-bottom: 8px; }
-.qv-cv h3 { font-size: 30px; }
-.qv-cv h3:first-of-type { margin-top: 28px; }
+.qv-cv[open] > summary { margin-bottom: 16px; }
+/* the resume inside reads like the line that opens it: small, plain, muted */
+.qv-cv > :not(summary), .qv-cv > :not(summary) * { font: 400 13.5px/1.6 var(--qv-body) !important; color: var(--qv-muted) !important; letter-spacing: normal !important; }
+.qv-cv h3 { margin: 20px 0 4px !important; }
+.qv-cv p, .qv-cv ul { margin: 0 0 8px !important; }
 
 /* ---------- A case study ---------- */
 .qv-inner article { scroll-margin-top: 150px; }
@@ -817,3 +821,5 @@ html.qv-ask-open, html.qv-ask-open body { overflow: hidden; }
   .qv-ask { animation: none; }
   .qv-ask-typing i { animation: none; opacity: 0.6; }
 }
+
+.qv-cv > summary::after { width: 5px; height: 5px; border-width: 0 1.5px 1.5px 0; }
