@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import type { OutputChunk } from 'rollup';
 import type { Plugin } from 'vite';
@@ -250,9 +250,18 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
   const pitch = pitchOf(resume);
   const rest = resume.trim().slice(pitch.length);
   // a clip in a case study's thumbnail: poster first; src/work.ts loads and plays it once it's near the screen (never for reduced motion)
-  const clip = (m: WorkIndex['clips'][string]) => `<video class="qv-clip" data-clip muted loop playsinline preload="none" poster="${esc(rel(m.poster))}" aria-hidden="true">
-          <source data-src="${esc(rel(m.video + '.webm'))}" type="video/webm">
-          <source data-src="${esc(rel(m.video + '.mp4'))}" type="video/mp4">
+  // each file's URL carries its size and date, so a re-cut clip never plays from a stale cache
+  const v = (src: string) => {
+    try {
+      const st = statSync(join(ROOT, 'public', src));
+      return `${rel(src)}?v=${(st.size + st.mtimeMs).toString(36).slice(-8)}`;
+    } catch {
+      return rel(src);
+    }
+  };
+  const clip = (m: WorkIndex['clips'][string]) => `<video class="qv-clip" data-clip muted loop playsinline preload="none" poster="${esc(v(m.poster))}" aria-hidden="true">
+          <source data-src="${esc(v(m.video + '.webm'))}" type="video/webm">
+          <source data-src="${esc(v(m.video + '.mp4'))}" type="video/mp4">
         </video><span class="qv-visually-hidden">${esc(m.caption)}</span>`;
   // the smaller projects, one line each; the ones with case studies are above
   const more = `<section class="qv-more" aria-labelledby="qv-more-label">
