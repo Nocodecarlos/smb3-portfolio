@@ -75,7 +75,7 @@ export function showDialog(title: string, body: string, kicker?: string): Promis
         ${kicker ? `<div class="dlg-kicker">${esc(kicker)}</div>` : ''}
         <div class="dlg-title">${esc(title)}</div>
         <div class="dlg-body"></div>
-        <div class="dlg-foot"><span class="dlg-page"></span><span class="dlg-next">▼</span></div>
+        <div class="dlg-foot"><span class="dlg-page"></span><span class="dlg-next"><svg viewBox="0 0 10 8" fill="currentColor" aria-hidden="true"><path d="M0 0h10L5 8Z"/></svg></span></div>
       </div>
     </div>`);
   const bodyEl = node.querySelector<HTMLElement>('.dlg-body')!;
@@ -215,7 +215,7 @@ export function showEndCard(world: World, iconUrl: string): Promise<void> {
             ${world.outcomes.length ? `<h3>What happened</h3><ul>${world.outcomes.map((o) => `<li>${esc(o)}</li>`).join('')}</ul>` : ''}
             ${world.lessons?.length ? `<h3>What I learned</h3><ul>${world.lessons.map((o) => `<li>${esc(o)}</li>`).join('')}</ul>` : ''}
           </div>
-          ${world.links.length ? `<div class="end-links">${world.links.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join('')}</div>` : ''}
+          ${world.links.length ? `<div class="end-links">${world.links.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}<svg class="ico-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8.5 7H17v8.5"/></svg></a>`).join('')}</div>` : ''}
         </div>
         <footer class="story-foot"><button class="story-btn" data-close="map">Back to map ›</button></footer>
       </article>

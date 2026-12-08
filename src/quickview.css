@@ -195,6 +195,15 @@
 /* the page you're on sits pressed in */
 .qv-toc nav a[aria-current] { background: var(--qv-well); box-shadow: var(--qv-well-shadow); font-weight: 600; }
 
+/* drawn icons, sized to the text they sit in */
+.qv-i { display: inline-block; flex: none; width: 1em; height: 1em; vertical-align: -0.14em; }
+a > .qv-i { margin-left: 0.3em; }
+.qv-contact-links a > .qv-i { margin-left: 0; }
+a.qv-back > .qv-i { margin: 0 0.4em 0 0; }
+.qv-more-nav button, .qv-ask-close, .qv-zoom-close { display: inline-grid; place-items: center; }
+.qv-more-nav .qv-i { width: 16px; height: 16px; }
+.qv-ask-close .qv-i, .qv-zoom-close .qv-i { width: 18px; height: 18px; }
+
 /* ---------- /work: the overview ---------- */
 .qv-home { max-width: 1040px; }
 /* the claim, then its proof */
@@ -256,7 +265,9 @@
 .qv-tile:has(.qv-card:hover) { transform: translateY(-2px); }
 .qv-inner a.qv-card { display: block; color: inherit; text-decoration: none; border-radius: 12px; }
 .qv-card:focus-visible { outline: 3px solid var(--qv-link); outline-offset: 4px; }
-.qv-thumb { aspect-ratio: 16 / 10; margin-bottom: 16px; overflow: hidden; border-radius: 12px; border: 1px solid var(--qv-card-edge); background: var(--qv-well); box-shadow: var(--qv-well-shadow); }
+/* the picture runs edge to edge across the top of the card (into the tile's padding); the words keep theirs */
+.qv-thumb { aspect-ratio: 16 / 10; margin: -12px -12px 16px; overflow: hidden; border-radius: 17px 17px 0 0; border-bottom: 1px solid var(--qv-card-edge); background: var(--qv-well); }
+.qv-inner a.qv-card { border-radius: 17px 17px 12px 12px; }
 .qv-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; transition: transform 0.3s ease; }
 .qv-card:hover .qv-thumb img { transform: scale(1.03); }
 .qv-card > :not(.qv-thumb), .qv-card-outcomes { margin-left: 8px !important; margin-right: 8px !important; }
@@ -270,6 +281,19 @@
 /* a case study's thumbnail as a clip (Pause, Capy): same box as the pictures */
 .qv-thumb .qv-clip { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease; }
 .qv-card:hover .qv-thumb .qv-clip { transform: scale(1.03); }
+/* Launch the Capy: its portrait recording in an iPhone mockup, standing on a soft blur of the game's own colors */
+.qv-phone-stage { position: relative; isolation: isolate; height: 100%; overflow: hidden; }
+.qv-phone-stage::before { content: ""; position: absolute; inset: -40px; z-index: -1; background: var(--stage) center / cover; filter: blur(26px) saturate(1.2); opacity: 0.7; }
+.qv-phone {
+  position: absolute; top: 6%; left: 50%; height: 88%; aspect-ratio: 524 / 1086; transform: translateX(-50%);
+  filter: drop-shadow(0 16px 22px rgba(10, 15, 30, 0.45)); transition: transform 0.3s ease;
+}
+/* the clip sits in the mockup's screen (its transparent window, public/content/work-index/iphone-frame.png),
+   a hair larger than the window so no gap shows at its edge; the frame lies on top */
+.qv-phone .qv-clip { position: absolute; left: 5.53%; top: 2.3%; width: 89.31%; height: 95.4%; border-radius: 13% / 5.9%; }
+.qv-phone-frame { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.qv-card:hover .qv-phone { transform: translate(-50%, -4px); }
+.qv-card:hover .qv-phone .qv-clip, .qv-card:hover .qv-phone-frame { transform: none; }
 
 /* More I've built: the smaller projects, one line each */
 .qv-more { margin: 112px 0 0; }
@@ -305,7 +329,7 @@
 .qv-tagline { font-size: 20px; line-height: 1.5; color: var(--qv-muted); max-width: 54ch; margin: 0 0 12px !important; }
 .qv-role { color: var(--qv-muted); font-size: 15px; }
 .qv-role b { color: var(--qv-ink); }
-.qv-inner a.qv-back { display: inline-flex; margin-bottom: 22px; font: 500 12px/1.5 var(--qv-mono); letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; }
+.qv-inner a.qv-back { display: inline-flex; align-items: center; margin-bottom: 22px; font: 500 12px/1.5 var(--qv-mono); letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; }
 
 /* the sections menu: a key that opens a card */
 .qv-toc { position: relative; display: inline-block; margin: 10px 0 8px; }
@@ -490,13 +514,18 @@
   .qv-top h1 { font-size: 21px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .qv-roles { display: none; }
   .qv-actions { gap: 8px; }
-  .qv-actions > * { flex: 1 1 0; min-width: 0; }
-  .qv-actions > .qv-jump { flex: 1.2 1 0; }
-  .qv-actions > .qv-close { flex: 1.45 1 0; }
-  .qv-actions > a.qv-plain { flex: 0 0 auto; }
-  .home .qv-actions > .qv-close { flex: 1 1 auto; }
+  /* phones: no room for Resume in the header (it's in the résumé section and Say hi), and the buttons hug
+     their labels instead of stretching across */
+  .qv-actions > * { flex: none; }
+  .qv-actions > a[download] { display: none; }
+  /* on the overview, just the name and Play the game, side by side */
+  .home .qv-top-in { flex-direction: row; align-items: center; justify-content: space-between; }
+  /* the hero fills the screen as it is with the browser's toolbars showing (svh). Safari on iPhone lets the page
+     show through behind its floating toolbar, so the headline after the hero starts further down, by the
+     toolbars' height and a little more: under "or read through" there's only background until you scroll */
+  .qv-pitch { padding-top: calc(100lvh - 100svh + 40px); scroll-margin-top: calc(var(--qv-top-h, 64px) + 24px - (100lvh - 100svh + 40px)); }
   .qv-actions .qv-jump summary { gap: 6px; }
-  .qv-actions .qv-jump summary, .qv-actions a.qv-key, .qv-actions .qv-close { width: 100%; justify-content: center; height: 40px; padding: 0 10px; font-size: 13.5px; }
+  .qv-actions .qv-jump summary, .qv-actions a.qv-key, .qv-actions .qv-close { width: auto; justify-content: center; height: 40px; padding: 0 14px; font-size: 13.5px; }
   .qv-jump nav { left: 0; right: auto; }
   .qv-ask-card.qv-hero { min-height: calc(100svh - var(--qv-top-h, 116px)); padding: 24px 20px 84px; }
   .qv-hero .qv-ask-by { margin-bottom: 28px; }

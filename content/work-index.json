@@ -55,8 +55,9 @@
       }
     },
     "capy": {
-      "video": "content/work-index/capy",
-      "poster": "content/work-index/capy-poster.jpg",
+      "video": "content/work-index/capy-phone",
+      "poster": "content/work-index/capy-phone-poster.jpg",
+      "frame": "iphone",
       "caption": "Clip: 15 seconds of gameplay. Capy launches from the slingshot, flies up through the clouds collecting coins, lands on Game Over, and opens the garage of upgrades."
     },
     "portfolio": {

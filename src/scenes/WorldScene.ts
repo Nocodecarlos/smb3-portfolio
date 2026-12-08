@@ -169,7 +169,7 @@ export class WorldScene extends Phaser.Scene {
       case 'decision': {
         const pick = a.beat.chosen === 'A' ? a.beat.optionA : a.beat.optionB;
         return this.pauseFor(() =>
-          showDialog(`Chose ${a.beat.chosen}: ${pick.label}`, `${a.beat.why}\n\nTip: stand on a pipe and press ↓ to read each option.`, a.beat.question),
+          showDialog(`Chose ${a.beat.chosen}: ${pick.label}`, `${a.beat.why}\n\nTip: stand on a pipe and press S (or the down arrow key) to read each option.`, a.beat.question),
         );
       }
       case 'metric': {
@@ -190,7 +190,7 @@ export class WorldScene extends Phaser.Scene {
     const opt = p.option === 'A' ? p.beat.optionA : p.beat.optionB;
     const won = p.beat.chosen === p.option;
     await this.pauseFor(() =>
-      showDialog(`Option ${p.option}: ${opt.label}`, opt.body + (won ? '\n\n★ This is the one I shipped.' : ''), p.beat.question),
+      showDialog(`Option ${p.option}: ${opt.label}`, opt.body + (won ? '\n\nThis is the one I shipped.' : ''), p.beat.question),
     );
   }
 

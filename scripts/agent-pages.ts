@@ -29,7 +29,7 @@ interface WorkIndex {
   metricsLabel: string;
   metrics: { value: string; label: string }[];
   /** a case study's thumbnail as a short clip, by slug */
-  clips: Record<string, { video: string; poster: string; caption: string; light?: { video: string; poster: string } }>;
+  clips: Record<string, { video: string; poster: string; caption: string; light?: { video: string; poster: string }; frame?: 'iphone' }>;
   more: { title: string; line: string; image?: string; alt?: string; href?: string; placeholder?: boolean; hidden?: boolean }[];
 }
 
@@ -172,6 +172,15 @@ interface Assets {
 const FONTS =
   'https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600&family=DM+Mono:wght@400;500&display=swap';
 
+// Icons are drawn, never typed: no arrow or emoji characters standing in for them
+const svgIcon = (d: string) =>
+  `<svg class="qv-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const ICON = {
+  out: svgIcon('M7 17 17 7M8.5 7H17v8.5'), // opens somewhere else
+  left: svgIcon('M19 12H5m6-6-6 6 6 6'),
+  right: svgIcon('M5 12h14m-6-6 6 6-6 6'),
+};
+
 /** A world's picture for its card: its own thumb, or the article's first picture. */
 const thumbOf = (w: World) => w.thumb || (w.article && /!\[.*\]\((.+)\)/.exec(w.article)?.[1]) || undefined;
 
@@ -206,7 +215,7 @@ function contactHtml(c: Content, up: string): string {
   <h2>Say hi</h2>
   <p>Thanks for reading. The best way to reach me is LinkedIn.</p>
   <p class="qv-contact-links">
-    ${k.linkedin ? `<a class="qv-cta" href="${esc(k.linkedin)}">LinkedIn ↗</a>` : ''}
+    ${k.linkedin ? `<a class="qv-cta" href="${esc(k.linkedin)}">LinkedIn${ICON.out}</a>` : ''}
     ${k.resume ? `<a href="${up}${esc(k.resume)}" download="Carlos-Velasquez-Resume.pdf">Resume (PDF)</a>` : ''}
     <a href="${up}">Play the interactive version</a>
   </p>
@@ -266,14 +275,19 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
           <source data-src="${esc(v(m.video + '.webm'))}"${lightAttr(m, '.webm')} type="video/webm">
           <source data-src="${esc(v(m.video + '.mp4'))}"${lightAttr(m, '.mp4')} type="video/mp4">
         </video><span class="qv-visually-hidden">${esc(m.caption)}</span>`;
+  // a portrait phone recording plays inside an iPhone (a mockup frame laid over it), on a soft blur of its own colors
+  const framed = (m: WorkIndex['clips'][string]) =>
+    m.frame === 'iphone'
+      ? `<div class="qv-phone-stage" style="--stage: url('${esc(v(m.poster))}')"><div class="qv-phone">${clip(m)}<img class="qv-phone-frame" src="${esc(v('content/work-index/iphone-frame.png'))}" alt=""></div></div>`
+      : clip(m);
   // the smaller projects, one line each; the ones with case studies are above
   const more = `<section class="qv-more" aria-labelledby="qv-more-label">
     <div class="qv-more-head">
       <p class="qv-label" id="qv-more-label">More I've built</p>
       <!-- the carousel's arrows (src/work.ts); without them it still scrolls sideways -->
       <div class="qv-more-nav" hidden>
-        <button type="button" data-dir="-1" aria-label="Previous projects">←</button>
-        <button type="button" data-dir="1" aria-label="Next projects">→</button>
+        <button type="button" data-dir="-1" aria-label="Previous projects">${ICON.left}</button>
+        <button type="button" data-dir="1" aria-label="Next projects">${ICON.right}</button>
       </div>
     </div>
     <ul class="qv-more-row">
@@ -284,7 +298,7 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
         <div class="qv-more-pic${m.placeholder ? ' soon' : ''}">${m.image ? `<img loading="lazy" src="${esc(rel(m.image))}" alt="${esc(m.alt ?? '')}">` : '<span aria-hidden="true">Clip coming soon</span>'}</div>
         <h3>${esc(m.title)}</h3>
         <p>${esc(m.line)}</p>
-        ${m.href ? `<a href="${esc(m.href)}">See it on Contra <span aria-hidden="true">↗</span></a>` : ''}
+        ${m.href ? `<a href="${esc(m.href)}">See it on Contra${ICON.out}</a>` : ''}
       </li>`,
         )
         .join('\n      ')}
@@ -327,7 +341,7 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
         const thumb = thumbOf(w);
         return `<div class="qv-tile">
       <a class="qv-card" href="${esc(w.slug)}/">
-        <div class="qv-thumb">${index.clips[w.slug] ? clip(index.clips[w.slug]) : thumb ? `<img loading="lazy" src="${esc(rel(thumb))}" alt="${esc(w.title)}">` : ''}</div>
+        <div class="qv-thumb${index.clips[w.slug]?.frame ? ' qv-thumb-phone' : ''}">${index.clips[w.slug] ? framed(index.clips[w.slug]) : thumb ? `<img loading="lazy" src="${esc(rel(thumb))}" alt="${esc(w.title)}">` : ''}</div>
         <p class="qv-kicker">${kicker(w)}</p>
         <h2>${esc(w.title)}</h2>
         <p class="qv-card-line">${esc(w.tagline)}</p>
@@ -467,12 +481,12 @@ function projectPage(c: Content, w: World, url: string, assets: Assets): string 
   const art = w.article ? mdHtml(w.article, rel, 'h3') : null;
   const hl = highlightsHtml(w, rel);
   const next = worlds[(worlds.indexOf(w) + 1) % worlds.length];
-  const links = w.links.map((l) => `<a href="${esc(l.url)}">${esc(l.label)} ↗</a>`).join(' ');
+  const links = w.links.map((l) => `<a href="${esc(l.url)}">${esc(l.label)}${ICON.out}</a>`).join(' ');
   const list = (xs: string[]) => `<ul>${xs.map((o) => `<li>${inline(o)}</li>`).join('')}</ul>`;
   const body = `
 <main class="qv-inner">
   <article id="qv-${esc(w.slug)}">
-    <a class="qv-back" href="../">← All projects</a>
+    <a class="qv-back" href="../">${ICON.left}All projects</a>
     <p class="qv-kicker">${kicker(w)}</p>
     <h2>${esc(w.title)}</h2>
     <p class="qv-tagline">${esc(w.tagline)}</p>
@@ -505,7 +519,7 @@ function projectPage(c: Content, w: World, url: string, assets: Assets): string 
     ${hl ? `<div class="qv-view" id="qv-view-highlights" role="tabpanel" aria-labelledby="qv-tab-highlights" hidden>${hl}</div>` : ''}
     ${hl && w.episode ? `<div class="qv-view" id="qv-view-listen" role="tabpanel" aria-labelledby="qv-tab-listen" hidden>${listenHtml(w, rel)}</div>` : ''}
   </article>
-  ${next && next !== w ? `<a class="qv-next" href="../${esc(next.slug)}/"><span>Next project</span>${esc(next.title)} →</a>` : ''}
+  ${next && next !== w ? `<a class="qv-next" href="../${esc(next.slug)}/"><span>Next project</span>${esc(next.title)}${ICON.right}</a>` : ''}
   ${contactHtml(c, up)}
 </main>`;
   return page(
