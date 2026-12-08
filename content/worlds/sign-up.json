@@ -14,6 +14,7 @@
   "outcomes": [
     "**32 pathways became 13**, a 59% reduction in journey complexity."
   ],
+  "episode": { "number": 6, "src": "content/sign-up/episode.mp3", "seconds": 536 },
   "lessons": [
     "Some design decisions aren't for the customer or the business. They're for the people who support the business.",
     "Design QA needs to cover real devices, not just the flows."

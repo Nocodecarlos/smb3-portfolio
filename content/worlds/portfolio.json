@@ -160,6 +160,7 @@
       }
     }
   ],
+  "episode": { "number": 8, "src": "content/portfolio/episode.mp3", "seconds": 650 },
   "lessons": [
     "Build what you want first, then listen to the data",
     "Meet people where they are, with more ways in",
