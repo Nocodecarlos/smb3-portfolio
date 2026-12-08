@@ -252,12 +252,13 @@ a.qv-back > .qv-i { margin: 0 0.4em 0 0; }
 .qv-pitch { scroll-margin-top: calc(var(--qv-top-h, 72px) + 24px); }
 /* the claim, then its proof */
 .qv-pitch { margin: 0 0 8px; }
-.qv-page .qv-pitch .qv-claim { max-width: 34ch; margin: 0 0 16px; font: 500 clamp(21px, 2.4vw, 26px)/1.35 var(--qv-body); color: var(--qv-ink); text-wrap: balance; }
+.qv-page .qv-pitch .qv-claim { max-width: none; margin: 0 0 16px; font: 500 clamp(21px, 2.4vw, 26px)/1.35 var(--qv-body); color: var(--qv-ink); text-wrap: balance; }
 .qv-metrics { margin: 0 0 40px; }
-.qv-inner .qv-metrics ul { display: flex; flex-wrap: wrap; gap: 10px; list-style: none; padding: 0; margin: 0 0 10px; }
+.qv-inner .qv-metrics ul { display: flex; flex-wrap: wrap; gap: 6px 32px; list-style: none; padding: 0; margin: 0 0 12px; }
 .qv-inner .qv-metrics li { margin: 0; }
-.qv-metrics li { padding: 10px 16px; border-radius: 14px; background: var(--qv-key); border: 1px solid var(--qv-key-edge); box-shadow: var(--qv-key-shadow); font-size: 15px; color: var(--qv-muted); }
-.qv-metrics li b { font: 600 22px/1 var(--qv-display); color: var(--qv-link); margin-right: 4px; letter-spacing: -0.01em; }
+/* plain text: no chips, just the numbers in blue */
+.qv-metrics li { font-size: 16px; color: var(--qv-muted); }
+.qv-metrics li b { font: 600 26px/1 var(--qv-display); color: var(--qv-link); margin-right: 6px; letter-spacing: -0.01em; }
 .qv-metrics p { margin: 0 !important; font: 500 12px/1.5 var(--qv-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--qv-muted); }
 .qv-page .qv-intro { font-size: 20px; line-height: 1.6; color: var(--qv-ink); margin: 0 0 40px !important; }
 .qv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
@@ -536,9 +537,9 @@ a.qv-back > .qv-i { margin: 0 0.4em 0 0; }
   .qv-ask-input textarea:placeholder-shown { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .qv-hero-chips .qv-ask-chip { font-size: 13.5px; padding: 8px 12px; white-space: normal; }
   .qv-inner .qv-more-row { grid-auto-columns: 72%; }
-  .qv-inner .qv-metrics ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .qv-metrics li { padding: 10px; font-size: 13px; line-height: 1.3; }
-  .qv-metrics li b { display: block; margin: 0 0 4px; font-size: 21px; }
+  .qv-inner .qv-metrics ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .qv-metrics li { font-size: 13.5px; line-height: 1.3; }
+  .qv-metrics li b { display: block; margin: 0 0 4px; font-size: 24px; }
   .qv-page .qv-intro { font-size: 16.5px; margin-bottom: 28px !important; }
   .qv-summary { padding: 16px 18px 6px; }
 }
