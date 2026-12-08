@@ -1,5 +1,5 @@
 {
-  "claim": "Designing and shipping behavior change products end to end, solo.",
+  "claim": "Designing and shipping behavior change products end to end.",
   "metricsLabel": "Results on product teams at Covenant Eyes and Sysco",
   "metrics": [
     { "value": "+32%", "label": "retention" },
