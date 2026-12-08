@@ -46,10 +46,10 @@ function load(): Content {
   const all = readdirSync(dir)
     .filter((f) => f.endsWith('.json'))
     .map((f) => JSON.parse(readFileSync(join(dir, f), 'utf8')) as World);
-  // the featured project first, then in the order the map numbers them
+  // the featured project first, then in the order the map numbers them (a world with no stop gives its own `order`)
   const mapOrder = (w: World) => {
     const n = site.map.nodes.find((n) => n.world === w.slug);
-    return n?.number ?? 50;
+    return n?.number ?? w.order ?? 50;
   };
   const worlds = all.sort((a, b) => Number(!!b.featured) - Number(!!a.featured) || mapOrder(a) - mapOrder(b));
   const resume = readFileSync(join(ROOT, 'content/resume.md'), 'utf8');
@@ -68,6 +68,219 @@ function inline(s: string): string {
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/`([^`]+)`/g, '<code>$1</code>')
     .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2">$1</a>');
+}
+
+// ---------- Pictures, and the articles' interactive pieces (see World.article) ----------
+
+interface Pic {
+  alt: string;
+  src: string;
+  caption: string;
+}
+
+/**
+ * A block of pictures: "![alt](path)", each with its caption on the line under it if it has one
+ * (otherwise the bracket is both alt and caption, as the older articles have it). Null if it isn't one.
+ */
+function picsOf(lines: string[]): Pic[] | null {
+  const pics: Pic[] = [];
+  let captioned = false;
+  for (const raw of lines) {
+    const l = raw.trim();
+    const m = /^!\[(.*)\]\((.*)\)$/.exec(l);
+    if (m) {
+      pics.push({ alt: m[1], src: m[2], caption: m[1] });
+      captioned = false;
+    } else if (pics.length && !captioned && l) {
+      pics[pics.length - 1].caption = l.replace(/^\*(.+)\*$/, '$1');
+      captioned = true;
+    } else return null;
+  }
+  return pics.length ? pics : null;
+}
+
+// an empty path is a picture that isn't added yet: the caption still says what it shows. Only Highlights
+// loads its pictures lazily: the article's have no sizes until they load, so lazy ones would shift the page
+// under "Jump to a section"
+const picHtml = (p: Pic, rel: (src: string) => string, cls = '') =>
+  p.src
+    ? `<figure${cls ? ` class="${cls}"` : ''}><img src="${esc(rel(p.src))}" alt="${esc(p.alt)}"${cls === 'qv-hl-fig' ? ' loading="lazy"' : ''} tabindex="0"><figcaption>${inline(p.caption)}</figcaption></figure>`
+    : `<figure${cls ? ` class="${cls}"` : ''}><figcaption>Image coming soon: ${inline(p.caption)}</figcaption></figure>`;
+
+/** A ":::" block's kind, what follows it on its line, and its other lines. */
+function directiveOf(block: string): { kind: string; arg: string; rest: string[] } | null {
+  const lines = block.split('\n');
+  const head = /^:::\s*(\w+)\s*(.*)$/.exec(lines[0].trim());
+  return head ? { kind: head[1], arg: head[2].trim(), rest: lines.slice(1).map((l) => l.trim()).filter(Boolean) } : null;
+}
+
+/** "Step 1: welcome to name, continued | Free trial 44.57% | Control 54.6%": a group, and each series' name and value as written. */
+function barsOf(rest: string[]) {
+  const groups = rest
+    .filter((l) => l.includes('|'))
+    .map((l) => {
+      const [name, ...series] = l.split('|').map((s) => s.trim());
+      return {
+        name,
+        series: series.map((s) => {
+          const m = /^(.*?)\s+(-?[\d.]+)%$/.exec(s);
+          if (!m) throw new Error(`agent-pages: a ::: bars value must end in a percentage: "${s}"`);
+          return { label: m[1], value: Number(m[2]), text: `${m[2]}%` };
+        }),
+      };
+    });
+  return { groups, caption: rest.find((l) => !l.includes('|')) };
+}
+
+/** "Aug | 30-35 | ~30 to 35%": a point's name, its value or range, and its label as written. */
+function chartOf(rest: string[]) {
+  const points = rest
+    .filter((l) => l.includes('|'))
+    .map((l) => {
+      const [label, v, text] = l.split('|').map((s) => s.trim());
+      const [lo, hi = lo] = v.split('-').map(Number);
+      return { label, lo, hi, mid: (lo + hi) / 2, text: text ?? `${v}%` };
+    });
+  return { points, caption: rest.find((l) => !l.includes('|')) };
+}
+
+const n1 = (x: number) => Math.round(x * 10) / 10;
+
+/**
+ * The chart, drawn twice: wide (time across) for most screens, and tall (time down the page) for a phone,
+ * where the wide one's labels would be too small to read. CSS shows one. Dots are single readings, bars are
+ * ranges, the line runs through the middle of each, and the highest single reading wears a halo.
+ */
+function chartSvgs(label: string, points: ReturnType<typeof chartOf>['points']): string {
+  const max = Math.ceil(Math.max(...points.map((p) => p.hi)) / 20) * 20;
+  const ticks = Array.from({ length: max / 20 + 1 }, (_, i) => i * 20);
+  const single = points.filter((p) => p.lo === p.hi);
+  const peak = single.reduce((a, b) => (b.hi > a.hi ? b : a), single[0]);
+  const aria = `role="img" aria-label="${esc(label)}"`;
+
+  // wide: 0% at the bottom, time left to right
+  const W = { x0: 95, x1: 570, top: 50, bottom: 250 };
+  const wx = (i: number) => n1(W.x0 + (i * (W.x1 - W.x0)) / Math.max(1, points.length - 1));
+  const wy = (v: number) => n1(W.bottom - (v / max) * (W.bottom - W.top));
+  const wide = `<svg class="qv-chart-wide" viewBox="0 0 640 300" ${aria}>
+      ${ticks.map((t) => `<line class="qv-chart-grid" x1="52" x2="620" y1="${wy(t)}" y2="${wy(t)}"/><text x="44" y="${wy(t) + 4}" text-anchor="end">${t}%</text>`).join('')}
+      <polyline class="qv-chart-line" points="${points.map((p, i) => `${wx(i)},${wy(p.mid)}`).join(' ')}"/>
+      ${points
+        .map((p, i) => {
+          const x = wx(i);
+          const mark =
+            p.lo === p.hi
+              ? `${p === peak ? `<circle class="qv-chart-halo" cx="${x}" cy="${wy(p.hi)}" r="13"/>` : ''}<circle class="qv-chart-dot" cx="${x}" cy="${wy(p.hi)}" r="${p === peak ? 7 : 6}"/>`
+              : `<rect class="qv-chart-range" x="${x - 7}" y="${wy(p.hi)}" width="14" height="${n1(wy(p.lo) - wy(p.hi))}" rx="${n1(Math.min(7, (wy(p.lo) - wy(p.hi)) / 2))}"/>`;
+          // a long name ("Nov 15 to Dec") breaks at the space nearest its middle, so neighbours don't touch
+          const spaces = [...p.label.matchAll(/ /g)].map((m) => m.index!);
+          const cut = p.label.length > 8 && spaces.length ? spaces.reduce((a, b) => (Math.abs(b - p.label.length / 2) < Math.abs(a - p.label.length / 2) ? b : a)) : -1;
+          const name = cut < 0 ? esc(p.label) : `<tspan x="${x}">${esc(p.label.slice(0, cut))}</tspan><tspan x="${x}" dy="15">${esc(p.label.slice(cut + 1))}</tspan>`;
+          return `${mark}<text class="qv-chart-v" x="${x}" y="${wy(p.hi) - (p === peak ? 20 : 14)}" text-anchor="middle">${esc(p.text)}</text><text x="${x}" y="274" text-anchor="middle">${name}</text>`;
+        })
+        .join('')}
+    </svg>`;
+
+  // tall: 0% at the left, time top to bottom, each row's name on the left and its value after its mark
+  const T = { x0: 118, x1: 290, row: 46, first: 54 };
+  const tx = (v: number) => n1(T.x0 + (v / max) * (T.x1 - T.x0));
+  const ty = (i: number) => T.first + i * T.row;
+  const H = ty(points.length - 1) + 30;
+  const tall = `<svg class="qv-chart-tall" viewBox="0 0 360 ${H}" ${aria}>
+      ${ticks.map((t) => `<line class="qv-chart-grid" x1="${tx(t)}" x2="${tx(t)}" y1="30" y2="${H - 8}"/><text x="${tx(t)}" y="20" text-anchor="middle">${t}%</text>`).join('')}
+      <polyline class="qv-chart-line" points="${points.map((p, i) => `${tx(p.mid)},${ty(i)}`).join(' ')}"/>
+      ${points
+        .map((p, i) => {
+          const y = ty(i);
+          const mark =
+            p.lo === p.hi
+              ? `${p === peak ? `<circle class="qv-chart-halo" cx="${tx(p.hi)}" cy="${y}" r="13"/>` : ''}<circle class="qv-chart-dot" cx="${tx(p.hi)}" cy="${y}" r="${p === peak ? 7 : 6}"/>`
+              : `<rect class="qv-chart-range" x="${tx(p.lo)}" y="${y - 7}" width="${n1(tx(p.hi) - tx(p.lo))}" height="14" rx="7"/>`;
+          return `<text x="106" y="${y + 4}" text-anchor="end">${esc(p.label)}</text>${mark}<text class="qv-chart-v" x="${tx(p.hi) + (p === peak ? 18 : 13)}" y="${y + 4}">${esc(p.text)}</text>`;
+        })
+        .join('')}
+    </svg>`;
+  return wide + tall;
+}
+
+/**
+ * A block that is a picture (or pictures side by side) or one of the ":::" pieces, as HTML. Null for any other
+ * block. The buttons are hidden until src/figures.ts wires them up; without it the text still reads in full.
+ */
+function figureHtml(block: string, rel: (src: string) => string): string | null {
+  const d = directiveOf(block);
+  if (!d) {
+    const pics = picsOf(block.split('\n'));
+    if (!pics) return null;
+    return pics.length > 1 ? `<div class="qv-figs">${pics.map((p) => picHtml(p, rel)).join('')}</div>` : picHtml(pics[0], rel);
+  }
+  const { kind, arg, rest } = d;
+  if (kind === 'paths') {
+    // 32 dots; the button greys out all but the first 13
+    const [total, kept] = arg.split(/\s+/).map(Number);
+    const [before, after, showAfter, showBefore] = rest;
+    return `<div class="qv-paths" data-paths data-num-before="${total}" data-num-after="${kept}" data-before="${esc(before)}" data-after="${esc(after)}" data-show-before="${esc(showBefore)}" data-show-after="${esc(showAfter)}">
+      <div class="qv-paths-grid" aria-hidden="true">${Array.from({ length: total }, (_, i) => `<span${i >= kept ? ' class="gone"' : ''}></span>`).join('')}</div>
+      <p class="qv-paths-read" aria-live="polite"><span class="qv-paths-num">${total}</span> <span class="qv-paths-label">${esc(before)}</span></p>
+      <button class="qv-figbtn" type="button" aria-pressed="false" hidden>${esc(showAfter)}</button>
+    </div>`;
+  }
+  if (kind === 'tall') {
+    // a picture taller than the page is wide: it scrolls in its box until you ask to see all of it
+    const [expand, collapse] = arg.split('|').map((s) => s.trim());
+    const p = picsOf(rest)?.[0];
+    if (!p) throw new Error('agent-pages: ::: tall needs a picture under it');
+    return `<figure class="qv-tall-fig"><div class="qv-tall" data-tall><img src="${esc(rel(p.src))}" alt="${esc(p.alt)}" tabindex="0"></div><figcaption>${inline(p.caption)} <button class="qv-figbtn qv-tall-btn" type="button" aria-expanded="false" data-expand="${esc(expand)}" data-collapse="${esc(collapse)}" hidden>${esc(expand)}</button></figcaption></figure>`;
+  }
+  if (kind === 'bars') {
+    const { groups, caption } = barsOf(rest);
+    return `<figure class="qv-bars" aria-label="${esc(arg)}">
+      <div class="qv-bars-card">${groups
+        .map(
+          (g) => `<div class="qv-bars-group"><p class="qv-bars-name">${inline(g.name)}</p>${g.series
+            .map((s, i) => `<div class="qv-bar s${i}"><span class="qv-bar-label">${esc(s.label)}</span><span class="qv-bar-track"><span class="qv-bar-fill" style="width:${s.value}%"></span><span class="qv-bar-v">${esc(s.text)}</span></span></div>`)
+            .join('')}</div>`,
+        )
+        .join('')}</div>
+      ${caption ? `<figcaption>${inline(caption)}</figcaption>` : ''}
+    </figure>`;
+  }
+  if (kind === 'chart') {
+    const { points, caption } = chartOf(rest);
+    return `<figure class="qv-chart"><div class="qv-chart-card">${chartSvgs(arg, points)}</div>${caption ? `<figcaption>${inline(caption)}</figcaption>` : ''}</figure>`;
+  }
+  throw new Error(`agent-pages: unknown block ":::${kind}"`);
+}
+
+/** The same pieces as plain Markdown, for the .md files and llms-full.txt: the words as written, no widgets. */
+function plainMd(md: string): string {
+  return md
+    .trim()
+    .split(/\n{2,}/)
+    .map((block) => {
+      const d = directiveOf(block);
+      const pics = (lines: string[]) =>
+        (picsOf(lines) ?? []).map((p) => (p.caption === p.alt ? `![${p.alt}](${p.src})` : `![${p.alt}](${p.src})\n\n*${p.caption}*`)).join('\n\n');
+      if (!d) return block.startsWith('![') ? pics(block.split('\n')) || block : block;
+      if (d.kind === 'paths') {
+        const [total, kept] = d.arg.split(/\s+/);
+        return `- **${total}** ${d.rest[0]}\n- **${kept}** ${d.rest[1]}`;
+      }
+      if (d.kind === 'tall') return pics(d.rest);
+      if (d.kind === 'bars') {
+        const { groups, caption } = barsOf(d.rest);
+        const names = groups[0]?.series.map((s) => s.label) ?? [];
+        const table = [`| | ${names.join(' | ')} |`, `| --- |${names.map(() => ' --- |').join('')}`, ...groups.map((g) => `| ${g.name} | ${g.series.map((s) => s.text).join(' | ')} |`)].join('\n');
+        return caption ? `${table}\n\n${caption}` : table;
+      }
+      if (d.kind === 'chart') {
+        const { points, caption } = chartOf(d.rest);
+        const list = points.map((p) => `- ${p.label}: ${p.text}`).join('\n');
+        return caption ? `${list}\n\n${caption}` : list;
+      }
+      return block;
+    })
+    .join('\n\n');
 }
 
 /**
@@ -92,13 +305,8 @@ function mdHtml(md: string, rel: (src: string) => string, h2 = 'h2'): { html: st
         toc.push({ id, label });
         return `<${h2} id="${esc(id)}">${inline(text)}</${h2}>`;
       }
-      const img = /^!\[(.*)\]\((.*)\)$/.exec(first);
-      if (img) {
-        // an empty path is a picture that isn't added yet: the caption still says what it shows
-        return img[2]
-          ? `<figure><img src="${esc(rel(img[2]))}" alt="${esc(img[1])}" tabindex="0"><figcaption>${inline(img[1])}</figcaption></figure>`
-          : `<figure><figcaption>Image coming soon: ${inline(img[1])}</figcaption></figure>`;
-      }
+      const fig = figureHtml(block, rel);
+      if (fig) return fig;
       if (lines.every((l) => l.startsWith('>'))) return `<blockquote>${inline(lines.map((l) => l.replace(/^>\s?/, '')).join(' '))}</blockquote>`;
       if (lines.every((l) => /^\s*[-•]\s+/.test(l))) return `<ul>${lines.map((l) => `<li>${inline(l.replace(/^\s*[-•]\s+/, ''))}</li>`).join('')}</ul>`;
       if (lines.every((l) => /^\d+\.\s+/.test(l))) return `<ol>${lines.map((l) => `<li>${inline(l.replace(/^\d+\.\s+/, ''))}</li>`).join('')}</ol>`;
@@ -118,7 +326,8 @@ function mdHtml(md: string, rel: (src: string) => string, h2 = 'h2'): { html: st
 /** The first paragraph of the resume: the one-paragraph pitch. */
 const pitchOf = (resume: string) => resume.trim().split(/\n{2,}/)[0];
 /** The first n sentences of a paragraph (the page's opening line; the full pitch stays in the meta description and the AI files). */
-const firstSentences = (text: string, n: number) => (text.match(/[^.!?]+[.!?]+(\s|$)/g) ?? [text]).slice(0, n).join('').trim();
+// a sentence can end inside a quote: said "Get started." is one sentence, not a break before the quote mark
+const firstSentences = (text: string, n: number) => (text.match(/[^.!?]+[.!?]+["'”’)]*(\s|$)/g) ?? [text]).slice(0, n).join('').trim();
 const plain = (md: string) => md.replace(/\*\*(.+?)\*\*/g, '$1');
 
 // ---------- structured data ----------
@@ -391,8 +600,10 @@ function highlightsHtml(w: World, rel: (src: string) => string): string {
     title?: string;
     lede?: string;
     points: string[];
-    images: { src: string; caption: string }[];
+    /** its pictures and charts, as HTML */
+    images: string[];
   }
+  const figure = (p: Pic) => picHtml(p, rel, 'qv-hl-fig');
   const parts: Part[] = [{ points: [], images: [] }];
   for (const block of w.article.trim().split(/\n{2,}/)) {
     const lines = block.split('\n');
@@ -402,22 +613,22 @@ function highlightsHtml(w: World, rel: (src: string) => string): string {
       parts.push({ title: first.slice(3).replace(/^\d+\.\s*/, ''), points: [], images: [] });
       continue;
     }
-    const img = /^!\[(.*)\]\((.+)\)$/.exec(first);
-    if (img) part.images.push({ src: img[2], caption: img[1] });
+    const d = directiveOf(block);
+    // pictures one under another, each with its caption; a tall one shown whole; the charts and the dots as they are
+    if (d?.kind === 'tall') part.images.push(...(picsOf(d.rest) ?? []).filter((p) => p.src).map(figure));
+    else if (d) part.images.push(figureHtml(block, rel)!);
+    else if (picsOf(lines)) part.images.push(...picsOf(lines)!.filter((p) => p.src).map(figure));
     else if (first.startsWith('### ')) continue; // a sub-heading: the lede comes from the paragraph under it
     else if (lines.every((l) => /^\s*[-•]\s+/.test(l))) {
-      // a list of lessons: just their bold leads
-      if (part.lede === undefined && !part.points.length)
-        for (const l of lines) {
-          const lead = /\*\*(.+?)\*\*/.exec(l)?.[1];
-          if (lead) part.points.push(lead);
-        }
+      // a list of lessons: just their bold leads, or the whole lines when none of them has one
+      if (part.lede === undefined && !part.points.length) {
+        const leads = lines.map((l) => /\*\*(.+?)\*\*/.exec(l)?.[1]).filter((l): l is string => !!l);
+        part.points.push(...(leads.length ? leads : lines.map((l) => l.replace(/^\s*[-•]\s+/, ''))));
+      }
     } else if (part.lede === undefined && !first.startsWith('|') && !first.startsWith('>') && !/^\*\*[^*]+:\*\*/.test(first)) {
       part.lede = firstSentences(lines.join(' '), 1);
     }
   }
-  const figure = (i: { src: string; caption: string }) =>
-    `<figure class="qv-hl-fig"><img src="${esc(rel(i.src))}" alt="${esc(i.caption)}" loading="lazy" tabindex="0"><figcaption>${inline(i.caption)}</figcaption></figure>`;
   const [intro, ...sections] = parts;
   const shown = sections.filter((p) => p.title && !/^deep dives?$/i.test(p.title));
   // what he learned: the case study's own lessons say it best, so they stand in for the section's first line
@@ -428,7 +639,7 @@ function highlightsHtml(w: World, rel: (src: string) => string): string {
     }
   return `<div class="qv-hl">
     ${w.outcomes.length ? `<ul class="qv-hl-outcomes">${w.outcomes.map((o) => `<li>${inline(o)}</li>`).join('')}</ul>` : ''}
-    ${intro.images.map(figure).join('\n')}
+    ${intro.images.join('\n')}
     ${shown
       .map(
         (p, i) => `<section class="qv-hl-part">
@@ -436,7 +647,7 @@ function highlightsHtml(w: World, rel: (src: string) => string): string {
       <h3>${inline(p.title!)}</h3>
       ${p.lede ? `<p class="qv-hl-lede">${inline(p.lede)}</p>` : ''}
       ${p.points.length ? `<ul class="qv-hl-points">${p.points.map((t) => `<li>${inline(t)}</li>`).join('')}</ul>` : ''}
-      ${p.images.map(figure).join('\n')}
+      ${p.images.join('\n')}
     </section>`,
       )
       .join('\n')}
@@ -490,7 +701,7 @@ function projectPage(c: Content, w: World, url: string, assets: Assets): string 
     <p class="qv-kicker">${kicker(w)}</p>
     <h2>${esc(w.title)}</h2>
     <p class="qv-tagline">${esc(w.tagline)}</p>
-    <p class="qv-role"><b>Role:</b> ${esc(w.role)}</p>
+    <p class="qv-role"><b>Role:</b> ${esc(w.role)}${w.products ? `<br><b>Products:</b> ${esc(w.products)}` : ''}</p>
     <!-- the sections menu on the left; on the right, three ways to take in the case study (src/views.ts) -->
     <div class="qv-viewbar">
       ${art && art.toc.length ? `<details class="qv-toc"><summary>Jump to a section</summary><nav aria-label="${esc(w.title)} sections">${art.toc.map((t) => `<a href="#${esc(t.id)}">${esc(t.label)}</a>`).join('')}</nav></details>` : ''}
@@ -558,6 +769,7 @@ function projectMd(c: Content, w: World, url: string): string {
     [
       `- **Designer:** ${c.site.name}`,
       `- **Role:** ${w.role}`,
+      ...(w.products ? [`- **Products:** ${w.products}`] : []),
       `- **Timeline:** ${w.timeline}`,
       `- **Platform:** ${w.platform}`,
       ...w.links.map((l) => `- **Link:** [${l.label}](${l.url})`),
@@ -567,7 +779,7 @@ function projectMd(c: Content, w: World, url: string): string {
   ];
   if (w.outcomes.length) parts.push(`## Outcomes\n\n${w.outcomes.map((o) => `- ${o}`).join('\n')}`);
   if (w.lessons?.length) parts.push(`## Lessons\n\n${w.lessons.map((o) => `- ${o}`).join('\n')}`);
-  if (w.article) parts.push(`## Full case study\n\n${absImages(w.article, url).replace(/^(#{2,3}) /gm, '#$1 ')}`);
+  if (w.article) parts.push(`## Full case study\n\n${absImages(plainMd(w.article), url).replace(/^(#{2,3}) /gm, '#$1 ')}`);
   return parts.join('\n\n') + '\n';
 }
 

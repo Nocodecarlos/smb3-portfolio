@@ -128,7 +128,7 @@
   border-radius: 18px;
   box-shadow: var(--qv-card-shadow);
 }
-.qv-toc summary, .qv-cv > summary, .qv-top a.qv-key, .qv-contact-links a {
+.qv-toc summary, .qv-cv > summary, .qv-top a.qv-key, .qv-contact-links a, .qv-figbtn {
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -144,9 +144,9 @@
   user-select: none;
   transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
-.qv-toc summary:hover, .qv-cv > summary:hover, .qv-top a.qv-key:hover, .qv-contact-links a:hover { transform: translateY(-1px); }
-.qv-toc summary:active, .qv-cv > summary:active, .qv-top a.qv-key:active, .qv-contact-links a:active { transform: translateY(1px); background: var(--qv-well); box-shadow: var(--qv-well-shadow); }
-.qv-toc summary:focus-visible, .qv-cv > summary:focus-visible { outline: 3px solid var(--qv-link); outline-offset: 2px; }
+.qv-toc summary:hover, .qv-cv > summary:hover, .qv-top a.qv-key:hover, .qv-contact-links a:hover, .qv-figbtn:hover { transform: translateY(-1px); }
+.qv-toc summary:active, .qv-cv > summary:active, .qv-top a.qv-key:active, .qv-contact-links a:active, .qv-figbtn:active { transform: translateY(1px); background: var(--qv-well); box-shadow: var(--qv-well-shadow); }
+.qv-toc summary:focus-visible, .qv-cv > summary:focus-visible, .qv-figbtn:focus-visible { outline: 3px solid var(--qv-link); outline-offset: 2px; }
 /* the blue call to action */
 .qv-close, .qv-contact-links a.qv-cta {
   display: inline-flex;
@@ -376,6 +376,71 @@ a.qv-back > .qv-i { margin: 0 0.4em 0 0; }
 .qv-table th, .qv-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--qv-line); }
 .qv-table tr:last-child td { border-bottom: 0; }
 .qv-article .img-placeholder { border-radius: 14px; }
+
+/* ---------- An article's pictures side by side, and its interactive pieces (":::" blocks; src/figures.ts) ---------- */
+.qv-figbtn[hidden] { display: none; }
+.qv-figbtn { font-weight: 600; color: var(--qv-key-ink); }
+/* pictures side by side (a before and after, two phone screens); one column on a phone */
+.qv-figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin: 28px 0; align-items: start; }
+.qv-inner .qv-figs figure { margin: 0; }
+
+/* ::: paths: the dots, the count, and the key that takes it from 32 to 13 */
+.qv-paths, .qv-bars-card, .qv-chart-card {
+  background: var(--qv-card);
+  border: 1px solid var(--qv-card-edge);
+  border-radius: 18px;
+  box-shadow: var(--qv-card-shadow);
+}
+.qv-paths { margin: 32px 0 8px; padding: 24px 24px 22px; }
+.qv-paths-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; max-width: 480px; }
+.qv-paths-grid span { aspect-ratio: 1; border-radius: 6px; background: var(--qv-accent); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 1px 1px rgba(27, 69, 155, 0.3); transition: background 0.35s ease, box-shadow 0.35s ease, opacity 0.35s ease, transform 0.35s ease; }
+/* the paths that went away: pressed-in, empty wells */
+.qv-paths.after .qv-paths-grid .gone { background: var(--qv-well); box-shadow: var(--qv-well-shadow); opacity: 0.8; transform: scale(0.82); }
+.qv-inner .qv-paths-read { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 20px 0 14px; }
+.qv-paths-num { font: 600 52px/1 var(--qv-display); letter-spacing: -0.02em; color: var(--qv-link); font-variant-numeric: tabular-nums; }
+.qv-paths-label { color: var(--qv-muted); font-size: 17px; }
+
+/* ::: tall: the long board scrolls in its box until it's opened */
+.qv-tall { max-height: 560px; overflow: auto; overscroll-behavior: contain; border-radius: 14px; border: 1px solid var(--qv-card-edge); background: var(--qv-card-solid); box-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.16), 0 1px 2px rgba(0, 0, 0, 0.08); }
+.qv-tall.open { max-height: none; }
+.qv-inner .qv-tall img { width: 100%; max-height: none; border: 0; border-radius: 0; box-shadow: none; }
+.qv-tall-fig figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.qv-tall-btn { padding: 7px 13px; font-size: 14px; border-radius: 12px; }
+
+/* ::: bars: each step's two results, free trial in the accent and control muted */
+.qv-bars-card { padding: 20px 22px; }
+.qv-bars-group + .qv-bars-group { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--qv-line); }
+.qv-inner .qv-bars-name { margin: 0 0 8px; font-weight: 600; font-size: 16px; line-height: 1.4; }
+.qv-bar { display: grid; grid-template-columns: 90px minmax(0, 1fr); align-items: center; gap: 12px; margin: 6px 0; font-size: 15px; }
+.qv-bar-label { font: 500 12px/1.4 var(--qv-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--qv-muted); }
+.qv-bar-track { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.qv-bar-fill { flex: none; height: 16px; border-radius: 5px; background: var(--qv-accent); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28); }
+.qv-bar.s1 .qv-bar-fill { background: color-mix(in srgb, var(--qv-muted) 45%, transparent); box-shadow: none; }
+.qv-bar-v { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.qv-bar.s1 .qv-bar-v { color: var(--qv-muted); font-weight: 500; }
+
+/* ::: chart: drawn wide, and again tall for a phone; one shows */
+.qv-chart-card { padding: 14px 12px 8px; }
+.qv-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.qv-chart-tall { display: none !important; }
+.qv-chart text { fill: var(--qv-muted); font: 500 12px var(--qv-mono); }
+.qv-chart .qv-chart-v { fill: var(--qv-ink); font: 600 13.5px var(--qv-body); }
+.qv-chart-grid { stroke: var(--qv-line); stroke-width: 1; }
+.qv-chart-line { fill: none; stroke: var(--qv-link); stroke-width: 2; stroke-opacity: 0.55; stroke-linejoin: round; }
+.qv-chart-dot { fill: var(--qv-link); }
+.qv-chart-range { fill: color-mix(in srgb, var(--qv-link) 18%, var(--qv-card-solid)); stroke: var(--qv-link); stroke-width: 1.5; }
+.qv-chart-halo { fill: var(--qv-link); opacity: 0.18; }
+@media (max-width: 520px) {
+  .qv-chart-wide { display: none !important; }
+  .qv-chart-tall { display: block !important; }
+  .qv-paths { padding: 18px 18px 16px; }
+  .qv-paths-grid { gap: 7px; }
+  .qv-paths-num { font-size: 44px; }
+  .qv-bars-card { padding: 16px 16px; }
+  .qv-bar { gap: 8px; }
+  .qv-bar-label { white-space: nowrap; letter-spacing: 0.03em; }
+}
+@media (prefers-reduced-motion: reduce) { .qv-paths-grid span { transition: none; } }
 
 /* ---------- A case study three ways: In depth, Highlights, Listen (src/views.ts) ---------- */
 /* the sections menu on the left, the three-way switch on the right, just above At a glance */

@@ -2,6 +2,7 @@ import './quickview.css';
 import { initAnalytics, setContext, track } from './analytics';
 import { setupAsk } from './ask';
 import { setupViews } from './views';
+import { setupFigures } from './figures';
 import { cursorTrail } from './trail';
 
 // The plain /work pages (written at build time by scripts/agent-pages.ts) load
@@ -105,6 +106,7 @@ if (name) {
 // ---- "what this candidate can do for you": the ask overlay
 setupAsk();
 setupViews();
+setupFigures();
 // the At a glance box (the first summary of the In depth view) gets the ask card's grid lens
 const glance = document.querySelector<HTMLElement>('#qv-view-depth > .qv-summary');
 if (glance) cursorTrail(glance, null);

@@ -84,8 +84,15 @@ export interface World {
   /** App icon (path in /public) shown next to the headline. */
   icon?: string;
   role: string;
+  /** The products the work was for, shown beside the role on /work (e.g. "Victory and Shield"). */
+  products?: string;
   timeline: string;
   platform: string;
+  /**
+   * Where a world with no stop on the map sits among the case studies on /work, in map numbers
+   * (1.5 lands between World 1 and World 2). Worlds on the map go by their stop's number.
+   */
+  order?: number;
   theme: ThemeName;
   /** Icon shown in the status-bar card slot once the world is cleared. */
   card: 'star' | 'heart' | 'pencil' | 'seed';
@@ -109,6 +116,20 @@ export interface World {
    * (the game tells the short version). A Markdown subset: ## headings,
    * "- " lists, "> " quotes, | tables |, ![caption](path) images (an empty
    * path shows "image coming soon"), **bold**.
+   *
+   * An image can take its own caption on the line under it, so the bracket is only its alt text:
+   * "![alt](path)\nCaption". Two or more images in one block sit side by side.
+   *
+   * Blocks that start with ":::" are the /work pages' interactive pieces (scripts/agent-pages.ts):
+   *   ::: paths 32 13      a grid of 32 dots and a button that leaves 13. Then four lines: the label
+   *                        before, the label after, the button before, the button after.
+   *   ::: tall Expand | Collapse   a tall image in a scrolling box, with a button to show all of it.
+   *                        Then the image and its caption, as above.
+   *   ::: bars Label       grouped bars. One line per group: "Name | Series 44.57% | Series 54.6%";
+   *                        a last line without "|" is the caption. Label is for screen readers.
+   *   ::: chart Label      a line chart of percentages. One line per point: "Jul 12 | 24.6 | 24.6%",
+   *                        a range as "30-35" (drawn as a bar); the highest single reading is marked.
+   *                        A last line without "|" is the caption. Label is for screen readers.
    */
   article?: string;
   /** Picture on this world's card in the case studies grid; the article's first picture if unset. */
