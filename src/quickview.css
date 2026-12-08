@@ -198,7 +198,8 @@
 .qv-ask-card.qv-hero {
   min-height: calc(100svh - var(--qv-top-h, 72px) - 56px);
   justify-content: center; align-items: center; gap: 0;
-  margin: 0; padding: 40px 0 56px; text-align: center;
+  /* it runs edge to edge of the window, so the grid lens does too; the words stay centered in the column */
+  width: 100vw; margin: 0 calc(50% - 50vw); padding: 40px 20px 56px; text-align: center;
   background: none; border: 0; border-radius: 0; box-shadow: none;
 }
 .qv-inner .qv-hero .qv-ask-quote { max-width: 25ch; margin: 0 auto 20px; font: 500 clamp(32px, 4.6vw, 58px)/1.08 var(--qv-display); letter-spacing: -0.025em; text-wrap: balance; }
@@ -468,7 +469,7 @@
   .qv-actions .qv-jump summary { gap: 6px; }
   .qv-actions .qv-jump summary, .qv-actions a.qv-key, .qv-actions .qv-close { width: 100%; justify-content: center; height: 40px; padding: 0 10px; font-size: 13.5px; }
   .qv-jump nav { left: 0; right: auto; }
-  .qv-ask-card.qv-hero { min-height: calc(100svh - var(--qv-top-h, 116px) - 40px); padding: 24px 0 40px; }
+  .qv-ask-card.qv-hero { min-height: calc(100svh - var(--qv-top-h, 116px) - 40px); padding: 24px 20px 40px; }
   .qv-hero .qv-ask-by { margin-bottom: 28px; }
   .qv-hero .qv-ask-input { padding-left: 16px; }
   .qv-hero .qv-ask-input textarea { font-size: 16.5px; }
