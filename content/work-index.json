@@ -45,6 +45,16 @@
     }
   ],
   "clips": {
+    "covenant-eyes": {
+      "video": "content/work-index/covenant-eyes",
+      "poster": "content/work-index/covenant-eyes-poster.jpg",
+      "caption": "Clip: the Victory app's journey, one screen at a time. The early home, the path, the pledge, Commit and Reflect, the daily check-in, and the version that shipped."
+    },
+    "sign-up": {
+      "video": "content/work-index/sign-up",
+      "poster": "content/work-index/sign-up-poster.jpg",
+      "caption": "Clip: the old map of 32 sign-up paths, then the single flow that replaced it, ending on the new success screen."
+    },
     "pause": {
       "video": "content/work-index/pause",
       "poster": "content/work-index/pause-poster.jpg",
@@ -54,16 +64,16 @@
         "poster": "content/work-index/pause-light-poster.jpg"
       }
     },
+    "portfolio": {
+      "video": "content/work-index/portfolio",
+      "poster": "content/work-index/portfolio-poster.jpg",
+      "caption": "Clip: the game's first 20 seconds. The curtain opens, a hero is chosen, the map leads to World 1, the hero stomps a bug and reads a billboard."
+    },
     "capy": {
       "video": "content/work-index/capy-phone",
       "poster": "content/work-index/capy-phone-poster.jpg",
       "frame": "iphone",
       "caption": "Clip: 15 seconds of gameplay. Capy launches from the slingshot, flies up through the clouds collecting coins, lands on Game Over, and opens the garage of upgrades."
-    },
-    "portfolio": {
-      "video": "content/work-index/portfolio",
-      "poster": "content/work-index/portfolio-poster.jpg",
-      "caption": "Clip: the game's first 20 seconds. The curtain opens, a hero is chosen, the map leads to World 1, the hero stomps a bug and reads a billboard."
     }
   }
 }
