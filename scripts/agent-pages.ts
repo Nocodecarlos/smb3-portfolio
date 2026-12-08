@@ -175,7 +175,7 @@ const FONTS =
 /** A world's picture for its card: its own thumb, or the article's first picture. */
 const thumbOf = (w: World) => w.thumb || (w.article && /!\[.*\]\((.+)\)/.exec(w.article)?.[1]) || undefined;
 
-function topBar(c: Content, up: string, current?: string): string {
+function topBar(c: Content, up: string, current?: string, home = false): string {
   const { site, worlds } = c;
   const k = site.contact;
   return `<header class="qv-top">
@@ -185,15 +185,16 @@ function topBar(c: Content, up: string, current?: string): string {
       <p class="qv-roles">${esc(site.title || site.roles.join(' · '))} · ${LOCATION}</p>
     </div>
     <div class="qv-actions">
-      <details class="qv-toc qv-jump">
+      <!-- the overview keeps its header quiet: no Jump to (the projects are right below), and Resume is a plain link -->
+      ${home ? '' : `<details class="qv-toc qv-jump">
         <summary>Jump to</summary>
         <nav aria-label="Projects">
           <a href="${up}work/"${current ? '' : ' aria-current="page"'}>All projects</a>
           ${worlds.map((w) => `<a href="${up}work/${esc(w.slug)}/"${w.slug === current ? ' aria-current="page"' : ''}>${esc(w.title)}</a>`).join('\n          ')}
         </nav>
-      </details>
-      ${k.resume ? `<a class="qv-key" href="${up}${esc(k.resume)}" download="Carlos-Velasquez-Resume.pdf"><svg class="qv-key-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M4.75 7 8 10.25 11.25 7M3 13.25h10"/></svg>Resume</a>` : ''}
-      <a class="qv-close" href="${up}">▶ Play the game</a>
+      </details>`}
+      ${k.resume ? `<a class="${home ? 'qv-plain' : 'qv-key'}" href="${up}${esc(k.resume)}" download="Carlos-Velasquez-Resume.pdf"><svg class="qv-key-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M4.75 7 8 10.25 11.25 7M3 13.25h10"/></svg>Resume</a>` : ''}
+      <a class="qv-close" href="${up}"><svg class="qv-play-icon" viewBox="0 0 16 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3.1v13.8a1 1 0 0 0 1.55.83l10.2-6.9a1 1 0 0 0 0-1.66L4.05 2.27A1 1 0 0 0 2.5 3.1Z"/></svg>Play the game</a>
     </div>
   </div>
 </header>`;
@@ -233,7 +234,7 @@ ${o.assets.css.map((h) => `<link rel="stylesheet" href="${esc(h)}">`).join('\n')
 ${ldScript(o.ld)}
 </head>
 <body class="qv-page${o.home ? ' home' : ''}">
-${topBar(c, o.up, o.current)}
+${topBar(c, o.up, o.current, o.home)}
 ${o.body}
 <script type="module" src="${esc(o.assets.script)}"></script>
 </body>

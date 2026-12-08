@@ -184,6 +184,11 @@
 .qv-actions .qv-jump summary, .qv-actions a.qv-key, .qv-actions .qv-close { box-sizing: border-box; height: 42px; white-space: nowrap; padding: 0 16px; font-size: 14.5px; }
 .qv-actions a.qv-key { color: var(--qv-key-ink); font-weight: 600; gap: 8px; }
 .qv-key-icon { flex: none; width: 16px; height: 16px; }
+/* a rounded, outlined play triangle (14×18 with a 2px stroke) */
+.qv-play-icon { flex: none; width: 14px; height: 18px; }
+/* the overview's Resume: a plain link, no key around it */
+.qv-actions a.qv-plain { display: inline-flex; align-items: center; gap: 7px; padding: 0 6px; font: 600 14.5px/1 var(--qv-body); color: var(--qv-key-ink); text-decoration: none; white-space: nowrap; }
+.qv-actions a.qv-plain:hover { color: var(--qv-link); text-decoration: underline; text-underline-offset: 4px; }
 .qv-toc.qv-jump { margin: 0; }
 /* its list opens under it, lined up with its right edge */
 .qv-jump nav { left: auto; right: 0; min-width: 240px; }
@@ -479,6 +484,8 @@
   .qv-actions > * { flex: 1 1 0; min-width: 0; }
   .qv-actions > .qv-jump { flex: 1.2 1 0; }
   .qv-actions > .qv-close { flex: 1.45 1 0; }
+  .qv-actions > a.qv-plain { flex: 0 0 auto; }
+  .home .qv-actions > .qv-close { flex: 1 1 auto; }
   .qv-actions .qv-jump summary { gap: 6px; }
   .qv-actions .qv-jump summary, .qv-actions a.qv-key, .qv-actions .qv-close { width: 100%; justify-content: center; height: 40px; padding: 0 10px; font-size: 13.5px; }
   .qv-jump nav { left: 0; right: auto; }
