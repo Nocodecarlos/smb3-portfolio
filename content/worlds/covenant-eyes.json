@@ -16,7 +16,7 @@
     "Commit and Reflect drove a 26% increase in adoption",
     "The Lessons widget boosted retention by 32%"
   ],
-  "episode": { "number": 2, "src": "content/covenant-eyes/episode.mp3", "seconds": 365 },
+  "episode": { "number": 2, "src": "content/covenant-eyes/episode.mp3", "seconds": 355 },
   "lessons": [
     "Before a feature launches, ask how you'll learn it's working besides the data",
     "Every launch is an opportunity to receive feedback"
