@@ -46,9 +46,14 @@
   ],
   "clips": {
     "sign-up": {
-      "video": "content/work-index/sign-up",
-      "poster": "content/work-index/sign-up-poster.jpg",
-      "caption": "Clip: the old map of 32 sign-up paths, then the single flow that replaced it, ending on the new success screen."
+      "paths": {
+        "total": 32,
+        "kept": 13,
+        "title": "From 32 to 13 sign-up paths",
+        "unit": "paths",
+        "cut": "59% fewer"
+      },
+      "caption": "Animation: 32 sign-up paths, one by one, reduced to the 13 that remain, 59% fewer."
     },
     "covenant-eyes": {
       "video": "content/work-index/covenant-eyes",
@@ -75,5 +80,11 @@
       "frame": "iphone",
       "caption": "Clip: 15 seconds of gameplay. Capy launches from the slingshot, flies up through the clouds collecting coins, lands on Game Over, and opens the garage of upgrades."
     }
-  }
+  },
+  "featured": [
+    "sign-up",
+    "pause"
+  ],
+  "moreLabel": "Other projects (building makes me happy)",
+  "restLabel": "Additional work"
 }

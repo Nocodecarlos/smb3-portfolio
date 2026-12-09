@@ -198,3 +198,53 @@ if (moreRow && moreNav) {
   new ResizeObserver(sync).observe(moreRow);
   sync();
 }
+
+// ---- Sign-up's thumbnail: the dots go away one by one, the count falls from all of them to the ones that remain, then it starts over.
+// Runs only while it is on screen; people who asked for less motion keep the result.
+const dotBoxes = document.querySelectorAll<HTMLElement>('[data-pt]');
+if (dotBoxes.length && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+  const run = (box: HTMLElement) => {
+    const dots = [...box.querySelectorAll<HTMLElement>('.qv-pt-grid span')];
+    const num = box.querySelector<HTMLElement>('.qv-pt-num')!;
+    const total = dots.length;
+    const kept = Number(box.dataset.kept) || 0;
+    let timer = 0;
+    const later = (ms: number, fn: () => void) => (timer = window.setTimeout(fn, ms));
+    const reset = () => {
+      box.classList.add('running');
+      box.classList.remove('done');
+      dots.forEach((d) => d.classList.remove('gone'));
+      num.textContent = String(total);
+    };
+    const cut = (i: number) => {
+      // from the last dot back to the first one that stays
+      dots[i].classList.add('gone');
+      num.textContent = String(i);
+      if (i > kept) return later(120, () => cut(i - 1));
+      box.classList.add('done');
+      later(3200, () => {
+        reset();
+        later(1100, () => cut(total - 1));
+      });
+    };
+    reset();
+    later(1100, () => cut(total - 1));
+    return () => {
+      clearTimeout(timer);
+      box.classList.remove('running', 'done');
+      dots.forEach((d, i) => d.classList.toggle('gone', i >= kept));
+      num.textContent = String(kept);
+    };
+  };
+  const stops = new Map<Element, () => void>();
+  const seen = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      if (isIntersecting && !stops.has(target)) stops.set(target, run(target as HTMLElement));
+      else if (!isIntersecting && stops.has(target)) {
+        stops.get(target)!();
+        stops.delete(target);
+      }
+    }
+  });
+  dotBoxes.forEach((b) => seen.observe(b));
+}

@@ -29,7 +29,12 @@ interface WorkIndex {
   metricsLabel: string;
   metrics: { value: string; label: string }[];
   /** a case study's thumbnail as a short clip, by slug */
-  clips: Record<string, { video: string; poster: string; caption: string; light?: { video: string; poster: string }; frame?: 'iphone' }>;
+  clips: Record<string, { video?: string; poster?: string; caption: string; light?: { video: string; poster: string }; frame?: 'iphone'; paths?: { total: number; kept: number; title: string; unit: string; cut: string } }>;
+  /** the case studies that lead the page, wide, by slug */
+  featured: string[];
+  /** the labels over the rest of the case studies and over the smaller projects */
+  restLabel: string;
+  moreLabel: string;
   more: { title: string; line: string; image?: string; alt?: string; href?: string; placeholder?: boolean; hidden?: boolean }[];
 }
 
@@ -480,19 +485,27 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
   };
   // a clip with a light version plays the one that matches the page's theme (src/work.ts picks)
   const lightAttr = (m: { light?: { video: string } }, ext: string) => (m.light ? ` data-src-light="${esc(v(m.light.video + ext))}"` : '');
-  const clip = (m: WorkIndex['clips'][string]) => `<video class="qv-clip" data-clip muted loop playsinline preload="none" poster="${esc(v(m.poster))}"${m.light ? ` data-poster-light="${esc(v(m.light.poster))}"` : ''} aria-hidden="true">
-          <source data-src="${esc(v(m.video + '.webm'))}"${lightAttr(m, '.webm')} type="video/webm">
-          <source data-src="${esc(v(m.video + '.mp4'))}"${lightAttr(m, '.mp4')} type="video/mp4">
+  const clip = (m: WorkIndex['clips'][string]) => `<video class="qv-clip" data-clip muted loop playsinline preload="none" poster="${esc(v(m.poster!))}"${m.light ? ` data-poster-light="${esc(v(m.light.poster))}"` : ''} aria-hidden="true">
+          <source data-src="${esc(v(m.video! + '.webm'))}"${lightAttr(m, '.webm')} type="video/webm">
+          <source data-src="${esc(v(m.video! + '.mp4'))}"${lightAttr(m, '.mp4')} type="video/mp4">
         </video><span class="qv-visually-hidden">${esc(m.caption)}</span>`;
   // a portrait phone recording plays inside an iPhone (a mockup frame laid over it), on a soft blur of its own colors
+  // the sign-up case study's thumbnail: the dots of its hero, cut down one by one (src/work.ts runs it; without that it rests on the result)
+  const pathsThumb = (m: NonNullable<WorkIndex['clips'][string]['paths']>, caption: string) => `<div class="qv-pt" data-pt data-total="${m.total}" data-kept="${m.kept}">
+          <p class="qv-pt-title">${esc(m.title)}</p>
+          <div class="qv-pt-grid" aria-hidden="true">${Array.from({ length: m.total }, (_, i) => `<span${i >= m.kept ? ' class="gone"' : ''}></span>`).join('')}</div>
+          <p class="qv-pt-read" aria-hidden="true"><span class="qv-pt-num">${m.kept}</span><span class="qv-pt-unit">${esc(m.unit)}</span><span class="qv-pt-cut">${esc(m.cut)}</span></p>
+        </div><span class="qv-visually-hidden">${esc(caption)}</span>`;
   const framed = (m: WorkIndex['clips'][string]) =>
-    m.frame === 'iphone'
-      ? `<div class="qv-phone-stage" style="--stage: url('${esc(v(m.poster))}')"><div class="qv-phone">${clip(m)}<img class="qv-phone-frame" src="${esc(v('content/work-index/iphone-frame.png'))}" alt=""></div></div>`
+    m.paths
+      ? pathsThumb(m.paths, m.caption)
+      : m.frame === 'iphone'
+      ? `<div class="qv-phone-stage" style="--stage: url('${esc(v(m.poster!))}')"><div class="qv-phone">${clip(m)}<img class="qv-phone-frame" src="${esc(v('content/work-index/iphone-frame.png'))}" alt=""></div></div>`
       : clip(m);
   // the smaller projects, one line each; the ones with case studies are above
   const more = `<section class="qv-more" aria-labelledby="qv-more-label">
     <div class="qv-more-head">
-      <p class="qv-label" id="qv-more-label">More I've built</p>
+      <p class="qv-label" id="qv-more-label">${esc(index.moreLabel)}</p>
       <!-- the carousel's arrows (src/work.ts); without them it still scrolls sideways -->
       <div class="qv-more-nav" hidden>
         <button type="button" data-dir="-1" aria-label="Previous projects">${ICON.left}</button>
@@ -513,6 +526,35 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
         .join('\n      ')}
     </ul>
   </section>`;
+  // the case studies: the featured ones lead, wide; the rest keep the grid, the ones with a clip first
+  const clipOrder = (w: World) => Object.keys(index.clips).indexOf(w.slug);
+  const featured = index.featured.map((slug) => worlds.find((w) => w.slug === slug)).filter((w): w is World => !!w);
+  const others = worlds.filter((w) => !index.featured.includes(w.slug));
+  const restWork = [...others.filter((w) => index.clips[w.slug]).sort((a, b) => clipOrder(a) - clipOrder(b)), ...others.filter((w) => !index.clips[w.slug])];
+  const tile = (w: World, wide: boolean) => {
+    const thumb = thumbOf(w);
+    const outcomes = w.outcomes.length ? `<ul class="qv-card-outcomes">${w.outcomes.map((o) => `<li>${inline(o)}</li>`).join('')}</ul>` : '';
+    const text = `<p class="qv-kicker">${kicker(w)}</p>
+        <h2>${esc(w.title)}</h2>
+        <p class="qv-card-line">${esc(w.tagline)}</p>
+        <p class="qv-card-role">${esc(w.role)}</p>`;
+    const pic = `<div class="qv-thumb${index.clips[w.slug]?.frame ? ' qv-thumb-phone' : ''}${index.clips[w.slug]?.paths ? ' qv-thumb-paths' : ''}">${index.clips[w.slug] ? framed(index.clips[w.slug]) : thumb ? `<img loading="lazy" src="${esc(rel(thumb))}" alt="${esc(w.title)}">` : ''}</div>`;
+    // wide: the picture beside the words, outcomes under them, all one link; narrow: picture on top, outcomes below the link
+    return wide
+      ? `<div class="qv-tile qv-tile-wide">
+      <a class="qv-card" href="${esc(w.slug)}/">
+        ${pic}
+        <div class="qv-card-body">${text}${outcomes}</div>
+      </a>
+    </div>`
+      : `<div class="qv-tile">
+      <a class="qv-card" href="${esc(w.slug)}/">
+        ${pic}
+        ${text}
+      </a>
+      ${outcomes}
+    </div>`;
+  };
   const body = `
 <main class="qv-inner qv-home">
   <!-- the hero is the ask, centered on the first screen: the quote, then the question box itself, ready to type in.
@@ -544,23 +586,15 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
     </div>
   </section>
   <p class="qv-label">Case studies</p>
-  <div class="qv-grid">
-    ${[...worlds.filter((w) => index.clips[w.slug]).sort((a, b) => Object.keys(index.clips).indexOf(a.slug) - Object.keys(index.clips).indexOf(b.slug)), ...worlds.filter((w) => !index.clips[w.slug])]
-      .map((w) => {
-        const thumb = thumbOf(w);
-        return `<div class="qv-tile">
-      <a class="qv-card" href="${esc(w.slug)}/">
-        <div class="qv-thumb${index.clips[w.slug]?.frame ? ' qv-thumb-phone' : ''}">${index.clips[w.slug] ? framed(index.clips[w.slug]) : thumb ? `<img loading="lazy" src="${esc(rel(thumb))}" alt="${esc(w.title)}">` : ''}</div>
-        <p class="qv-kicker">${kicker(w)}</p>
-        <h2>${esc(w.title)}</h2>
-        <p class="qv-card-line">${esc(w.tagline)}</p>
-        <p class="qv-card-role">${esc(w.role)}</p>
-      </a>
-      ${w.outcomes.length ? `<ul class="qv-card-outcomes">${w.outcomes.map((o) => `<li>${inline(o)}</li>`).join('')}</ul>` : ''}
-    </div>`;
-      })
-      .join('\n    ')}
+  <div class="qv-feature">
+    ${featured.map((w) => tile(w, true)).join('\n    ')}
   </div>
+  <section class="qv-rest" aria-labelledby="qv-rest-label">
+    <p class="qv-label" id="qv-rest-label">${esc(index.restLabel)}</p>
+    <div class="qv-grid">
+    ${restWork.map((w) => tile(w, false)).join('\n    ')}
+    </div>
+  </section>
   ${more}
   ${contactHtml(c, up)}
   <!-- the resume, folded, at the bottom next to the files for AI assistants: it's there mainly for them, which read it either way -->
