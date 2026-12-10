@@ -437,6 +437,10 @@ function contactHtml(c: Content, up: string): string {
 </section>`;
 }
 
+/** The picture a shared /work link shows (public/share-work.jpg, 1200x630): the name, the claim, the results and three case studies. Absolute, from the page's own address. The game's own page has its own (public/share.jpg). */
+const SHARE_ALT = 'Carlos Velasquez, Lead Product Designer. Designing and shipping behavior change products end to end: +32% retention, +26% feature adoption, +70% B2B conversion.';
+const shareImage = (canonical: string) => `${canonical.slice(0, Math.max(0, canonical.indexOf('/work/')) + 1) || canonical}share-work.jpg`;
+
 function page(o: PageOpts, c: Content): string {
   return `<!doctype html>
 <html lang="en">
@@ -450,6 +454,16 @@ function page(o: PageOpts, c: Content): string {
 <meta property="og:title" content="${esc(o.title)}">
 <meta property="og:description" content="${esc(o.description)}">
 <meta property="og:type" content="profile">
+<meta property="og:url" content="${esc(o.canonical)}">
+<meta property="og:site_name" content="Carlos Velasquez">
+<meta property="og:image" content="${esc(shareImage(o.canonical))}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(SHARE_ALT)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(o.title)}">
+<meta name="twitter:description" content="${esc(o.description)}">
+<meta name="twitter:image" content="${esc(shareImage(o.canonical))}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="${FONTS}">
