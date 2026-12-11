@@ -30,6 +30,8 @@ interface WorkIndex {
   metrics: { value: string; label: string }[];
   /** a case study's thumbnail as a short clip, by slug */
   clips: Record<string, { video?: string; poster?: string; caption: string; light?: { video: string; poster: string }; frame?: 'iphone'; paths?: { total: number; kept: number; title: string; unit: string; cut: string } }>;
+  /** a case study's whiteboard explainer video, by slug: `src` is the path without -light/-dark and the extension (.mp4 and .jpg poster) */
+  explainers?: Record<string, { src: string; seconds: number }>;
   /** the case studies that lead the page, wide, by slug */
   featured: string[];
   /** case studies that sit with the smaller projects, at the start of their row, instead of in the grid, by slug */
@@ -51,6 +53,8 @@ interface Locked {
   /** the line over the title and the role under it, both optional: the card can say as little as it likes */
   kicker?: string;
   role?: string;
+  /** a soft, wordless crop the card's hover lens uncovers instead of the grid (a public file: nothing readable in it) */
+  peek?: string;
   /** the sealed copy under public/, from `npm run seal <slug>` */
   sealed: string;
 }
@@ -412,7 +416,12 @@ const ICON = {
   out: svgIcon('M7 17 17 7M8.5 7H17v8.5'), // opens somewhere else
   left: svgIcon('M19 12H5m6-6-6 6 6 6'),
   right: svgIcon('M5 12h14m-6-6 6 6-6 6'),
+  close: svgIcon('M6 6l12 12M18 6 6 18'),
+  play: '<svg class="qv-i" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11.2-6.8a1 1 0 0 0 0-1.72L9.5 4.34A1 1 0 0 0 8 5.2z"/></svg>',
 };
+/** The attributes src/explainer.ts reads to open the video; `href` is where the end screen sends people (none: they're already there). */
+const watchAttrs = (w: { slug: string; title: string }, ex: { src: string; seconds: number }, src: string, href: string) =>
+  `data-explainer="${esc(src)}" data-slug="${esc(w.slug)}" data-title="${esc(w.title)}" data-href="${esc(href)}" aria-label="Watch the ${ex.seconds}-second explainer: ${esc(w.title)}"`;
 
 /** A world's picture for its card: its own thumb, or the article's first picture. */
 const thumbOf = (w: World) => w.thumb || (w.article && /!\[.*\]\((.+)\)/.exec(w.article)?.[1]) || undefined;
@@ -427,7 +436,7 @@ function topBar(c: Content, up: string, current?: string, home = false): string 
       <p class="qv-roles">${esc(site.title || site.roles.join(' · '))} · ${LOCATION}</p>
     </div>
     <div class="qv-actions">
-      <!-- the overview keeps its header quiet: no Jump to (the projects are right below), and Resume is a plain link -->
+      <!-- every page keeps the header quiet, as the overview's always was: no Jump to (the projects are right below), and Resume is a plain link -->
       ${home ? '' : `<details class="qv-toc qv-jump">
         <summary>Jump to</summary>
         <nav aria-label="Projects">
@@ -451,19 +460,70 @@ function topBar(c: Content, up: string, current?: string, home = false): string 
 /** the small padlock beside a locked case study's name in menus */
 const LOCK_ICON = `<svg class="qv-i qv-lock-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>`;
 
-/** The big padlock: its shackle lifts and its keyhole turns when the password is right (src/lock.ts, quickview.css). */
-const padlock = (id: string) => `<svg class="qv-padlock" viewBox="0 0 120 150" aria-hidden="true">
+/**
+ * The big padlock: a round combination lock made to look like a thing: a bright blue body lit from the top left (an SVG
+ * lighting filter gives it a soft dome and a specular edge, with a fine grain), a chrome bezel, a recessed dial, a metal
+ * shackle shaded like a tube. Colors come from --lk-* (src/quickview.css), one set per color scheme.
+ * When the password is right its dial turns (right, a full circle left, a quarter right), then the shackle lifts and swings open (src/lock.ts).
+ */
+const padlock = (id: string) => {
+  // the dial's ticks: 24 around its rim, every sixth a longer one
+  const ticks = Array.from({ length: 24 }, (_, i) => {
+    const long = i % 6 === 0;
+    return `<path d="M60 ${long ? 60 : 61}v${long ? 8 : 4.5}" transform="rotate(${i * 15} 60 96)" stroke-width="${long ? 2.2 : 1.4}" stroke-linecap="round"/>`;
+  }).join('');
+  const stop = (o: number, v: string) => `<stop offset="${o}" style="stop-color:var(${v})"/>`;
+  const tube = 'M34 66V42a26 26 0 0 1 52 0v24';
+  return `<svg class="qv-padlock" viewBox="0 0 120 150" aria-hidden="true">
   <defs>
-    <linearGradient id="lkb-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b91f0"/><stop offset="1" stop-color="#2459c4"/></linearGradient>
-    <linearGradient id="lks-${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a9afba"/><stop offset=".45" stop-color="#f3f4f6"/><stop offset="1" stop-color="#8d94a1"/></linearGradient>
+    <linearGradient id="lkb-${id}" x1=".2" y1="0" x2=".8" y2="1">${stop(0, '--lk-b1')}${stop(1, '--lk-b2')}</linearGradient>
+    <linearGradient id="lkd-${id}" x1="0" y1="0" x2="0" y2="1">${stop(0, '--lk-d1')}${stop(1, '--lk-d2')}</linearGradient>
+    <linearGradient id="lkz-${id}" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#9aa6bb"/><stop offset=".62" stop-color="#e9edf4"/><stop offset="1" stop-color="#6f7b91"/></linearGradient>
+    <radialGradient id="lkh-${id}" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#d3d9e4"/><stop offset="1" stop-color="#8f9bb0"/></radialGradient>
+    <filter id="lkf-${id}" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="5.5" result="bl"/>
+      <feSpecularLighting in="bl" surfaceScale="7" specularConstant=".85" specularExponent="26" lighting-color="#fff" result="sp"><fePointLight x="26" y="46" z="95"/></feSpecularLighting>
+      <feComposite in="sp" in2="SourceAlpha" operator="in" result="sp2"/>
+      <feComposite in="SourceGraphic" in2="sp2" operator="arithmetic" k1="0" k2="1" k3=".6" k4="0" result="lit"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="nz"/>
+      <feColorMatrix in="nz" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .26 -.07" result="gr"/>
+      <feComposite in="gr" in2="SourceAlpha" operator="in" result="gr2"/>
+      <feMerge><feMergeNode in="lit"/><feMergeNode in="gr2"/></feMerge>
+    </filter>
+    <filter id="lki-${id}" x="-10%" y="-10%" width="120%" height="120%">
+      <feFlood flood-color="#000" flood-opacity=".6"/>
+      <feComposite in2="SourceAlpha" operator="out"/>
+      <feGaussianBlur stdDeviation="2.6"/>
+      <feOffset dx="0" dy="3"/>
+      <feComposite in2="SourceAlpha" operator="in" result="sh"/>
+      <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="sh"/></feMerge>
+    </filter>
   </defs>
-  <g class="lk-shackle"><path d="M37 72V45a23 23 0 0 1 46 0v27" fill="none" stroke="url(#lks-${id})" stroke-width="11" stroke-linecap="round"/></g>
+  <g class="lk-shackle">
+    <path d="${tube}" fill="none" stroke="var(--lk-sh2)" stroke-width="11.5" stroke-linecap="round"/>
+    <path d="${tube}" fill="none" stroke="var(--lk-shm)" stroke-width="9" stroke-linecap="round"/>
+    <path d="${tube}" fill="none" stroke="var(--lk-sh1)" stroke-width="5.2" stroke-linecap="round" transform="translate(-1.1 -1.4)"/>
+    <path d="${tube}" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.7" stroke-linecap="round" transform="translate(-2.5 -2.6)"/>
+  </g>
   <g class="lk-body">
-    <rect x="17" y="64" width="86" height="74" rx="17" fill="url(#lkb-${id})" stroke="#1b459b" stroke-width="1.5"/>
-    <path d="M30 72.5h60" stroke="#fff" stroke-opacity=".38" stroke-width="2.5" stroke-linecap="round"/>
-    <g class="lk-hole"><circle cx="60" cy="96" r="9" fill="#0d275e"/><path d="M60 100v15" stroke="#0d275e" stroke-width="7.5" stroke-linecap="round"/></g>
+    <circle cx="60" cy="96" r="52" fill="url(#lkb-${id})" filter="url(#lkf-${id})"/>
+    <circle cx="60" cy="96" r="51.4" fill="none" stroke="var(--lk-rim)" stroke-width="1.2"/>
+    <circle cx="60" cy="96" r="52" fill="none" stroke="var(--lk-edge)" stroke-width=".9"/>
+    <circle cx="60" cy="96" r="43.6" fill="none" stroke="var(--lk-edge)" stroke-width="5.6" opacity=".55"/>
+    <circle cx="60" cy="96" r="42" fill="none" stroke="url(#lkz-${id})" stroke-width="4.2"/>
+    <circle cx="60" cy="96" r="39.6" fill="url(#lkd-${id})" filter="url(#lki-${id})"/>
+    <g class="lk-dial">
+      <g class="lk-ticks" fill="none" stroke="var(--lk-tick)">${ticks}</g>
+      <circle cx="60" cy="96" r="15.5" fill="#000" opacity=".28" transform="translate(0 1.8)"/>
+      <circle cx="60" cy="96" r="15" fill="url(#lkh-${id})" stroke="var(--lk-edge)" stroke-width=".8"/>
+      <circle cx="60" cy="96" r="6.8" fill="var(--lk-d2)" stroke="var(--lk-edge)" stroke-width=".8"/>
+      <ellipse cx="55.6" cy="90.2" rx="4.6" ry="2.4" fill="#fff" opacity=".7" transform="rotate(-30 55.6 90.2)"/>
+      <path d="M60 80V69.5" stroke="var(--lk-mark)" stroke-width="3.2" stroke-linecap="round"/>
+    </g>
+    <path d="M55.2 43.4h9.6L60 51z" fill="url(#lkz-${id})" stroke="var(--lk-edge)" stroke-width=".6" stroke-linejoin="round"/>
   </g>
 </svg>`;
+};
 
 /** The password, right on the card: type, Enter, in. Wrong answers get a line from src/lock.ts. */
 function lockForm(l: Locked, up: string, linkedin: string | undefined, id: string, go: string): string {
@@ -480,7 +540,7 @@ function lockForm(l: Locked, up: string, linkedin: string | undefined, id: strin
 
 /** A locked case study's card on the overview: wide, the padlock where the picture would be. */
 function lockedTile(c: Content, l: Locked, up: string): string {
-  return `<div class="qv-tile qv-tile-wide qv-lock-tile" data-lock-tile="${esc(l.slug)}">
+  return `<div class="qv-tile qv-tile-wide qv-lock-tile" data-lock-tile="${esc(l.slug)}"${l.peek ? ` data-peek="${esc(up + l.peek)}"` : ''}>
       <div class="qv-card">
         <div class="qv-thumb qv-lock-pic">${padlock(`t-${l.slug}`)}<span class="qv-lock-badge">${LOCK_ICON}Password protected</span></div>
         <div class="qv-card-body">
@@ -585,7 +645,7 @@ ${o.assets.css.map((h) => `<link rel="stylesheet" href="${esc(h)}">`).join('\n')
 ${ldScript(o.ld)}
 </head>
 <body class="qv-page${o.home ? ' home' : ''}">
-${topBar(c, o.up, o.current, o.home)}
+${topBar(c, o.up, o.current, true)}
 ${o.body}
 <script type="module" src="${esc(o.assets.script)}"></script>
 </body>
@@ -681,20 +741,26 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
         <h2>${esc(w.title)}</h2>
         <p class="qv-card-line">${esc(w.tagline)}</p>
         <p class="qv-card-role">${esc(w.role)}</p>`;
-    const pic = `<div class="qv-thumb${index.clips[w.slug]?.frame ? ' qv-thumb-phone' : ''}${index.clips[w.slug]?.paths ? ' qv-thumb-paths' : ''}">${index.clips[w.slug] ? framed(index.clips[w.slug]) : thumb ? `<img loading="lazy" src="${esc(rel(thumb))}" alt="${esc(w.title)}">` : ''}</div>`;
+    // a case study with an explainer: a "Watch" chip on its picture opens the video (src/explainer.ts); the rest of the card
+    // is still one link to the case study, laid over the card so the chip, a button, can sit above it
+    const ex = index.explainers?.[w.slug];
+    const chip = ex ? `<button class="qv-watch" type="button" ${watchAttrs(w, ex, rel(ex.src), `${w.slug}/`)}>${ICON.play}<span>Watch</span><span class="qv-watch-time">${clock(ex.seconds)}</span></button>` : '';
+    const pic = `<div class="qv-thumb${index.clips[w.slug]?.frame ? ' qv-thumb-phone' : ''}${index.clips[w.slug]?.paths ? ' qv-thumb-paths' : ''}">${index.clips[w.slug] ? framed(index.clips[w.slug]) : thumb ? `<img loading="lazy" src="${esc(rel(thumb))}" alt="${esc(w.title)}">` : ''}${chip}</div>`;
+    const open = ex ? `<div class="qv-card qv-card-split"><a class="qv-card-hit" href="${esc(w.slug)}/" aria-label="${esc(w.title)}: read the case study"></a>` : `<a class="qv-card" href="${esc(w.slug)}/">`;
+    const shut = ex ? '</div>' : '</a>';
     // wide: the picture beside the words, outcomes under them, all one link; narrow: picture on top, outcomes below the link
     return wide
       ? `<div class="qv-tile qv-tile-wide">
-      <a class="qv-card" href="${esc(w.slug)}/">
+      ${open}
         ${pic}
         <div class="qv-card-body">${text}${outcomes}</div>
-      </a>
+      ${shut}
     </div>`
       : `<div class="qv-tile">
-      <a class="qv-card" href="${esc(w.slug)}/">
+      ${open}
         ${pic}
         ${text}
-      </a>
+      ${shut}
       ${outcomes}
     </div>`;
   };
@@ -883,6 +949,18 @@ export function viewbarHtml(title: string, toc: { id: string; label: string }[],
     </div>`;
 }
 
+/** The explainer's poster at the top of a case study: a 16:9 picture, in the page's theme, that opens the video. */
+function explainerPoster(w: World, rel: (s: string) => string): string {
+  const ex = (JSON.parse(readFileSync(join(ROOT, 'content/work-index.json'), 'utf8')) as WorkIndex).explainers?.[w.slug];
+  if (!ex) return '';
+  const src = rel(ex.src);
+  return `<button class="qv-explainer" type="button" ${watchAttrs(w, ex, src, '')}>
+      <picture><source media="(prefers-color-scheme: dark)" srcset="${esc(src)}-dark.jpg"><img src="${esc(src)}-light.jpg" alt="" width="1280" height="720" loading="lazy"></picture>
+      <span class="qv-explainer-play">${ICON.play}</span>
+      <span class="qv-explainer-label">Watch the short version<span class="qv-watch-time">${clock(ex.seconds)}</span></span>
+    </button>`;
+}
+
 function projectPage(c: Content, w: World, url: string, assets: Assets): string {
   const { site, worlds } = c;
   const up = '../../';
@@ -900,6 +978,7 @@ function projectPage(c: Content, w: World, url: string, assets: Assets): string 
     <h2>${esc(w.title)}</h2>
     <p class="qv-tagline">${esc(w.tagline)}</p>
     <p class="qv-role"><b>Role:</b> ${esc(w.role)}${w.products ? `<br><b>Products:</b> ${esc(w.products)}` : ''}</p>
+    ${explainerPoster(w, rel)}
     <!-- the sections menu on the left; on the right, three ways to take in the case study (src/views.ts) -->
     ${viewbarHtml(w.title, art?.toc ?? [], !!hl, !!w.episode)}
     <div class="qv-view" id="qv-view-depth" role="tabpanel" aria-labelledby="qv-tab-depth">

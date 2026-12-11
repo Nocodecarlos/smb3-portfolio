@@ -23,7 +23,7 @@ const NOPE = [
 ];
 const EMPTY = 'Type something first. The padlock can’t read minds. Yet.';
 
-type Sealed = { html: string; toc: { id: string; label: string }[]; images: Record<string, string>; audio: string | null; seconds: number };
+type Sealed = { head?: { title: string; tagline: string; kicker: string; bullets?: string[] }; html: string; toc: { id: string; label: string }[]; images: Record<string, string>; audio: string | null; seconds: number };
 
 const fetched = new Map<string, Promise<ArrayBuffer>>();
 const fetchSealed = (src: string) => {
@@ -107,6 +107,20 @@ function show(article: HTMLElement, sealed: Sealed, arriving: boolean, src: stri
   const content = article.querySelector<HTMLElement>('.qv-lock-content')!;
   // the pictures travel once in the sealed copy; the page refers to them as lk:<file>
   content.innerHTML = sealed.html.replace(/lk:([\w.\-]+)/g, (m, name: string) => sealed.images[name] ?? m);
+  // the name was kept off the page until now: it appears with the case study
+  if (sealed.head) {
+    const h2 = article.querySelector('h2')!;
+    h2.textContent = sealed.head.title;
+    const tag = article.querySelector('.qv-tagline');
+    if (tag) tag.textContent = sealed.head.tagline;
+    if (!article.querySelector('.qv-kicker')) {
+      const k = document.createElement('p');
+      k.className = 'qv-kicker';
+      k.textContent = sealed.head.kicker;
+      h2.before(k);
+    }
+    document.title = `${sealed.head.title} · ${document.title.split(' · ').slice(1).join(' · ')}`;
+  }
   article.querySelector('.qv-lock-stage')?.remove();
   content.hidden = false;
   document.documentElement.classList.remove('qv-swooshing');
@@ -149,9 +163,33 @@ export function setupLocks() {
   // on the overview: a card already opened in this tab skips straight to a link
   for (const tile of document.querySelectorAll<HTMLElement>('[data-lock-tile]')) {
     if (!remembered(tile.dataset.lockTile!)) continue;
-    tile.classList.add('is-open');
+    tile.classList.add('is-held-open'); // the padlock stays, open, and the lens still works; no replay of the unlock
     tile.querySelector<HTMLElement>('form[data-lock]')!.hidden = true;
     tile.querySelector<HTMLElement>('.qv-lock-read')!.hidden = false;
+    // and the card says what it is: the name and the line (the padlock stays, open)
+    const slug = tile.dataset.lockTile!;
+    const src = tile.querySelector<HTMLElement>('form[data-lock]')!.dataset.src!;
+    void unseal(src, remembered(slug)!).then((s) => {
+      if (!s?.head) return;
+      const card = tile.querySelector<HTMLElement>('.qv-card-body')!;
+      card.querySelector('h2')!.textContent = s.head.title;
+      card.querySelector('.qv-card-line')!.textContent = s.head.tagline;
+      let k = card.querySelector('.qv-kicker');
+      if (!k) {
+        k = document.createElement('p');
+        k.className = 'qv-kicker';
+        card.prepend(k);
+      }
+      k.textContent = s.head.kicker;
+      // the short list, like the other cards'
+      if (s.head.bullets?.length && !card.querySelector('.qv-card-outcomes')) {
+        const ul = document.createElement('ul');
+        ul.className = 'qv-card-outcomes';
+        for (const b of s.head.bullets) ul.append(Object.assign(document.createElement('li'), { textContent: b }));
+        card.querySelector('.qv-card-line')!.after(ul);
+      }
+      tile.classList.add('is-revealed');
+    });
   }
 
   // on its own page: opened from the card (or earlier in this tab), it reads at once
@@ -239,7 +277,7 @@ export function setupLocks() {
       input.blur();
       msg.textContent = 'You’re in.';
       holder.classList.add('is-open');
-      await wait(760); // the keyhole turns, the shackle lifts
+      await wait(2650); // the dial turns right, left, right; then the shackle lifts
 
       if (page) {
         show(page, sealed, false, form.dataset.src!, password);

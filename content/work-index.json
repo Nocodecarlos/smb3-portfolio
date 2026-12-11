@@ -100,7 +100,14 @@
       "title": "Covenant Eyes Work",
       "tagline": "Shared on request.",
       "sealed": "content/locked/covenant-eyes-work.bin",
-      "episode": 9
+      "episode": 9,
+      "peek": "content/work-index/peek.jpg"
     }
-  ]
+  ],
+  "explainers": {
+    "pause": {
+      "src": "content/explainers/pause",
+      "seconds": 40
+    }
+  }
 }

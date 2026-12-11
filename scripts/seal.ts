@@ -39,6 +39,14 @@ md = md
 
 // pictures are written as "lk:<file>" and travel once, beside the HTML; src/lock.ts swaps in the real ones
 const images: Record<string, string> = {};
+// "The short version" comes first, right under the status line and before the picture: it says what the reader is about to see
+const SHORT = /## The short version\n\n[\s\S]*?\n(?=\n## |$)/;
+const shortVersion = SHORT.exec(md)?.[0];
+if (shortVersion) {
+  md = md.replace(shortVersion, '');
+  md = md.replace(/^\*\*(.+ · .+)\*\*$/m, (line) => `${line}\n\n${shortVersion.trim()}`);
+}
+
 const picture = (src: string) => {
   const name = basename(src);
   if (!images[name]) {
@@ -62,7 +70,15 @@ const RAW_HTML = /^<(p|div)[\s>]/;
 
 const raw: string[] = [];
 const hold = (html: string) => `@@RAW${raw.push(html) - 1}@@`;
-let depth = md
+// the in-depth version opens with the facts card, then an Overview (the short version is for Highlights)
+const FACTS_BLOCK = /^\| \| \|\n\|---\|---\|\n(?:\|.*\|\n?)+/m;
+let depthMd = md.replace('## The short version', '## Overview');
+const factsBlock = FACTS_BLOCK.exec(depthMd)?.[0];
+if (factsBlock) {
+  depthMd = depthMd.replace(factsBlock, '');
+  depthMd = depthMd.replace(STATUS, (line) => `${line}\n\n${factsBlock.trimEnd()}\n`);
+}
+let depth = depthMd
   // pictures side by side with one caption under them all
   .replace(ROW, (_, pics: string, caption: string) => {
     const figs = [...pics.matchAll(/!\[(.*?)\]\((.+?)\)/g)].map((m) => fig(m[1], m[2])).join('');
@@ -174,9 +190,9 @@ async function seal(data: Uint8Array, to: string) {
   return sealed.length;
 }
 
-const size = await seal(new TextEncoder().encode(JSON.stringify({ v: 2, html, toc, images, audio: audioPath, seconds })), entry.sealed);
+const size = await seal(new TextEncoder().encode(JSON.stringify({ v: 2, head: { title, tagline: 'Unreleased work, shared on request.', kicker: 'Covenant Eyes · Mobile app and web · 2025–2026', bullets: ['A five-day sprint prototype became a production feature'] }, html, toc, images, audio: audioPath, seconds })), entry.sealed);
 console.log(`Sealed ${slug}: ${toc.length} sections, ${Object.keys(images).length} pictures, ${(size / 1024 / 1024).toFixed(2)} MB -> public/${entry.sealed}`);
-if (audioPath) {
+if (audioPath && !process.env.SKIP_AUDIO) {
   const n = await seal(readFileSync(mp3), audioPath);
   console.log(`Sealed the episode (${clock(seconds)}): ${(n / 1024 / 1024).toFixed(1)} MB -> public/${audioPath}`);
 }

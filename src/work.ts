@@ -5,6 +5,7 @@ import { setupViews } from './views';
 import { setupFigures } from './figures';
 import { cursorTrail } from './trail';
 import { setupLocks } from './lock';
+import { setupExplainers } from './explainer';
 
 // The plain /work pages (written at build time by scripts/agent-pages.ts) load
 // only this: the case studies' look, a picture zoom like the game's, and the same
@@ -109,9 +110,16 @@ setupAsk();
 setupViews();
 setupFigures();
 setupLocks();
+setupExplainers();
 // the At a glance box (the first summary of the In depth view) gets the ask card's grid lens
 const glance = document.querySelector<HTMLElement>('#qv-view-depth > .qv-summary');
 if (glance) cursorTrail(glance, null);
+// a locked case study's card: the same lens, uncovering a sneak peek (a soft, wordless crop) instead of the grid
+// (only over the picture panel with the padlock, not the words beside it)
+for (const tile of document.querySelectorAll<HTMLElement>('.qv-lock-tile[data-peek]')) {
+  const pic = tile.querySelector<HTMLElement>('.qv-lock-pic');
+  if (pic) cursorTrail(pic, null, tile.dataset.peek);
+}
 // so does the Listen player; the lens steps aside over its buttons and seek bar
 for (const player of document.querySelectorAll<HTMLElement>('.qv-player')) cursorTrail(player, 'button, input');
 

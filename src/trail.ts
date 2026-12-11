@@ -75,8 +75,12 @@ function softBlob(g: CanvasRenderingContext2D, x: number, y: number, r: number, 
   softDisc(g, x + Math.cos(a2) * r * 0.3, y + Math.sin(a2) * r * 0.3, r * 0.52, c, alpha * 0.32);
 }
 
-/** `skip`: what the lens steps aside for (it closes while the pointer is over one of these), if anything. */
-export function cursorTrail(host: HTMLElement, skip: string | null = '.qv-ask-go') {
+/**
+ * `skip`: what the lens steps aside for (it closes while the pointer is over one of these), if anything.
+ * `peek`: a picture to uncover instead of the grid: the same colored lens and wake, with the picture showing through
+ * them (cover-fitted to the host, and tinted a little by the lens' color). A locked case study's card uses it.
+ */
+export function cursorTrail(host: HTMLElement, skip: string | null = '.qv-ask-go', peek?: string) {
   // a mouse or pen only, and never for people who asked for less motion
   if (!matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
@@ -87,6 +91,14 @@ export function cursorTrail(host: HTMLElement, skip: string | null = '.qv-ask-go
   const ctx = canvas.getContext('2d')!;
   const grid = document.createElement('canvas');
   const gg = grid.getContext('2d')!;
+  // the picture, when there is one, painted through the lens on its own canvas
+  const shown = document.createElement('canvas');
+  const sg = shown.getContext('2d')!;
+  let img: HTMLImageElement | null = null;
+  if (peek) {
+    img = new Image();
+    img.src = peek;
+  }
 
   let dpr = 1;
   let w = 0;
@@ -97,7 +109,7 @@ export function cursorTrail(host: HTMLElement, skip: string | null = '.qv-ask-go
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     w = host.clientWidth;
     h = host.clientHeight;
-    for (const c of [canvas, grid]) {
+    for (const c of [canvas, grid, shown]) {
       c.width = Math.round(w * dpr);
       c.height = Math.round(h * dpr);
     }
@@ -153,18 +165,38 @@ export function cursorTrail(host: HTMLElement, skip: string | null = '.qv-ask-go
       if (life > 0) softDisc(gg, p.x, p.y, r * (0.55 + 0.45 * life), p.c, 0.35 * life * life);
     }
     if (open > 0.01) softBlob(gg, lx, ly, r, hue, open, now);
-    // ...kept only where the grid lines and grains are
-    gg.setTransform(1, 0, 0, 1, 0, 0);
-    gg.globalCompositeOperation = 'destination-in';
-    gg.fillStyle = (darkScheme.matches ? patternDark : patternLight)!;
-    gg.fillRect(0, 0, grid.width, grid.height);
-    gg.globalCompositeOperation = 'source-over';
-
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.globalAlpha = darkScheme.matches ? GRID_ALPHA.dark : GRID_ALPHA.light;
-    ctx.drawImage(grid, 0, 0);
-    ctx.globalAlpha = 1;
+    if (img) {
+      // ...with the picture showing where the lens is, and its color washed over it
+      if (img.complete && img.naturalWidth) {
+        sg.setTransform(1, 0, 0, 1, 0, 0);
+        sg.globalCompositeOperation = 'source-over';
+        sg.clearRect(0, 0, shown.width, shown.height);
+        sg.drawImage(grid, 0, 0);
+        sg.globalCompositeOperation = 'source-in';
+        const k = Math.max(shown.width / img.naturalWidth, shown.height / img.naturalHeight);
+        const iw = img.naturalWidth * k;
+        const ih = img.naturalHeight * k;
+        sg.drawImage(img, (shown.width - iw) / 2, (shown.height - ih) / 2, iw, ih);
+        sg.globalCompositeOperation = 'source-atop';
+        sg.globalAlpha = 0.28;
+        sg.drawImage(grid, 0, 0);
+        sg.globalAlpha = 1;
+        sg.globalCompositeOperation = 'source-over';
+        ctx.drawImage(shown, 0, 0);
+      }
+    } else {
+      // ...kept only where the grid lines and grains are
+      gg.setTransform(1, 0, 0, 1, 0, 0);
+      gg.globalCompositeOperation = 'destination-in';
+      gg.fillStyle = (darkScheme.matches ? patternDark : patternLight)!;
+      gg.fillRect(0, 0, grid.width, grid.height);
+      gg.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = darkScheme.matches ? GRID_ALPHA.dark : GRID_ALPHA.light;
+      ctx.drawImage(grid, 0, 0);
+      ctx.globalAlpha = 1;
+    }
 
     // keep going while there's a wake, a lens on the card, or one still closing
     if (points.length || inside || open > 0.01) {

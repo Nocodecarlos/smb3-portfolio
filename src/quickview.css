@@ -262,13 +262,14 @@ a.qv-back > .qv-i { margin: 0 0.4em 0 0; }
 .qv-metrics p { margin: 0 !important; font: 500 12px/1.5 var(--qv-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--qv-muted); }
 .qv-page .qv-intro { font-size: 20px; line-height: 1.6; color: var(--qv-ink); margin: 0 0 40px !important; }
 .qv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+@media (min-width: 900px) { .qv-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; } .qv-inner .qv-card h2 { font-size: 25px; } }
 .qv-tile { padding: 12px 12px 20px; transition: transform 0.2s ease; }
 .qv-tile:has(.qv-card:hover) { transform: translateY(-2px); }
-.qv-inner a.qv-card { display: block; color: inherit; text-decoration: none; border-radius: 12px; }
+.qv-inner :is(a, div).qv-card { display: block; color: inherit; text-decoration: none; border-radius: 12px; }
 .qv-card:focus-visible { outline: 3px solid var(--qv-link); outline-offset: 4px; }
 /* the picture runs edge to edge across the top of the card (into the tile's padding); the words keep theirs */
 .qv-thumb { aspect-ratio: 16 / 10; margin: -12px -12px 16px; overflow: hidden; border-radius: 17px 17px 0 0; border-bottom: 1px solid var(--qv-card-edge); background: var(--qv-well); }
-.qv-inner a.qv-card { border-radius: 17px 17px 12px 12px; }
+.qv-inner :is(a, div).qv-card { border-radius: 17px 17px 12px 12px; }
 .qv-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; transition: transform 0.3s ease; }
 .qv-card:hover .qv-thumb img { transform: scale(1.03); }
 .qv-card > :not(.qv-thumb), .qv-card-outcomes { margin-left: 8px !important; margin-right: 8px !important; }
@@ -299,14 +300,14 @@ a.qv-back > .qv-i { margin: 0 0.4em 0 0; }
 /* The two case studies that lead the page go wide: the picture beside the words */
 .qv-feature { display: grid; gap: 24px; }
 .qv-tile-wide { padding: 12px; }
-.qv-inner .qv-tile-wide a.qv-card { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: stretch; }
+.qv-inner .qv-tile-wide :is(a, div).qv-card { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: stretch; }
 .qv-tile-wide .qv-thumb { aspect-ratio: auto; min-height: 320px; margin: -12px 0 -12px -12px; border-radius: 17px 0 0 17px; border-bottom: 0; border-right: 1px solid var(--qv-card-edge); }
 .qv-tile-wide .qv-card > .qv-card-body { display: flex; flex-direction: column; justify-content: center; margin: 0 !important; padding: 22px 16px 22px 32px; }
 .qv-tile-wide .qv-card h2 { font-size: 34px; line-height: 1.12; margin: 6px 0 10px; }
 .qv-tile-wide .qv-card-line { font-size: 17px; }
 .qv-tile-wide .qv-card-body .qv-card-outcomes { margin: 18px 0 0 !important; }
 @media (max-width: 700px) {
-  .qv-inner .qv-tile-wide a.qv-card { grid-template-columns: minmax(0, 1fr); }
+  .qv-inner .qv-tile-wide :is(a, div).qv-card { grid-template-columns: minmax(0, 1fr); }
   .qv-tile-wide .qv-thumb { aspect-ratio: 16 / 10; min-height: 0; margin: -12px -12px 16px; border-radius: 17px 17px 0 0; border-right: 0; border-bottom: 1px solid var(--qv-card-edge); }
   .qv-tile-wide .qv-card > .qv-card-body { padding: 4px 8px 8px; }
   .qv-tile-wide .qv-card h2 { font-size: 28px; }
@@ -866,12 +867,13 @@ html.qv-ask-open, html.qv-ask-open body { overflow: hidden; }
     var(--qv-well);
   box-shadow: var(--qv-well-shadow);
 }
-.qv-lock-pic .qv-padlock { width: min(34%, 150px); }
+.qv-lock-pic .qv-padlock { width: min(25.5%, 112px); position: relative; z-index: 4; }
 .qv-lock-badge {
   position: absolute; left: 16px; top: 16px; display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px 6px 9px;
   font: 500 11px/1 var(--qv-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--qv-muted);
   background: var(--qv-card-solid); border: 1px solid var(--qv-card-edge); border-radius: 999px;
 }
+.qv-lock-pic .qv-lock-badge { z-index: 4; }
 .qv-lock-badge .qv-i, .qv-lock-i { width: 13px; height: 13px; margin: 0; }
 .qv-toc nav a .qv-lock-i { margin-left: 7px; vertical-align: -1px; opacity: 0.6; }
 @media (max-width: 700px) {
@@ -879,7 +881,7 @@ html.qv-ask-open, html.qv-ask-open body { overflow: hidden; }
   .qv-lock-tile .qv-lock-pic { aspect-ratio: auto; width: calc(100% + 24px); height: clamp(190px, 56vw, 300px); min-height: 0; box-sizing: border-box; margin: -12px -12px 16px; border-radius: 17px 17px 0 0; border-right: 0; border-bottom: 1px solid var(--qv-card-edge); }
   .qv-lock-tile .qv-card > .qv-card-body { padding: 4px 8px 8px; }
   .qv-lock-tile .qv-card h2 { font-size: 28px; }
-  .qv-lock-pic .qv-padlock { width: 23%; margin-top: 22px; }
+  .qv-lock-pic .qv-padlock { width: 17.5%; margin-top: 22px; }
 }
 
 /* the field: label above, the input and its button in one pressed well, a line under it for hints and comebacks */
@@ -910,30 +912,61 @@ html.qv-ask-open, html.qv-ask-open body { overflow: hidden; }
 .is-checking .qv-lock-send { opacity: 0.7; cursor: progress; }
 .is-open .qv-lock-field { border-color: #2f9d62; }
 .qv-inner a.qv-lock-read {
-  display: inline-flex; align-items: center; gap: 8px; margin-top: 20px; padding: 11px 18px; border-radius: 12px;
+  display: inline-flex; align-items: center; align-self: flex-start; width: fit-content; gap: 8px; margin-top: 20px; padding: 11px 18px; border-radius: 12px;
   color: #fff; text-decoration: none; font-weight: 500; background: var(--qv-accent); border: 1px solid var(--qv-accent-edge); box-shadow: var(--qv-accent-shadow);
 }
 .qv-lock-read .qv-i { margin: 0; }
 .qv-inner a.qv-lock-read[hidden] { display: none; }
 
-/* the padlock: the keyhole jiggles while it checks, the whole lock shakes its head at a wrong one, and when it's
-   right the keyhole turns and the shackle lifts and swings open */
-.qv-padlock { display: block; overflow: visible; filter: drop-shadow(0 14px 18px rgba(20, 50, 120, 0.22)); }
-.qv-padlock .lk-shackle, .qv-padlock .lk-hole, .qv-padlock .lk-body { transform-box: view-box; }
-.qv-padlock .lk-shackle { transform-origin: 83px 72px; transition: transform 0.2s ease; }
-.qv-padlock .lk-hole { transform-origin: 60px 100px; }
-.is-checking .qv-padlock .lk-hole { animation: qv-lock-jiggle 0.38s ease-in-out infinite; }
+/* the padlock: the dial jiggles while it checks, the whole lock shakes its head at a wrong one, and when it's right the
+   dial turns (right a full circle, left a full circle, right a quarter, like a combination), then the shackle lifts and swings open */
+.qv-padlock {
+  --lk-b1: #9ec6ff; --lk-b2: #3b79e8; --lk-rim: rgba(255, 255, 255, 0.8); --lk-edge: rgba(15, 45, 125, 0.5);
+  --lk-d1: #2c61c8; --lk-d2: #66a0f6; --lk-tick: rgba(255, 255, 255, 0.92); --lk-mark: #ffae3c;
+  --lk-sh1: #eef1f6; --lk-shm: #aab3c3; --lk-sh2: #6f7a8d;
+  display: block; overflow: visible; filter: drop-shadow(0 14px 12px rgba(40, 80, 170, 0.32)) drop-shadow(0 3px 3px rgba(30, 60, 140, 0.28));
+}
+@media (prefers-color-scheme: dark) {
+  .qv-padlock {
+    --lk-b1: #5f98ff; --lk-b2: #2358cb; --lk-rim: rgba(255, 255, 255, 0.45); --lk-edge: rgba(3, 9, 32, 0.7);
+    --lk-d1: #12275f; --lk-d2: #2f58bd; --lk-tick: rgba(255, 255, 255, 0.72); --lk-mark: #ffb54a;
+    --lk-sh1: #cfd5e0; --lk-shm: #7e8798; --lk-sh2: #444c5c;
+    filter: drop-shadow(0 14px 12px rgba(0, 0, 0, 0.55)) drop-shadow(0 3px 3px rgba(0, 0, 0, 0.4));
+  }
+}
+.qv-padlock .lk-shackle, .qv-padlock .lk-dial, .qv-padlock .lk-body { transform-box: view-box; }
+.qv-padlock .lk-shackle { transform-origin: 86px 62px; }
+.qv-padlock .lk-dial { transform-origin: 60px 96px; }
+.is-checking .qv-padlock .lk-dial { animation: qv-lock-jiggle 0.38s ease-in-out infinite; }
 .qv-padlock.lk-no { animation: qv-lock-shake 0.5s ease; }
 .qv-padlock.lk-no .lk-shackle { animation: qv-lock-rattle 0.5s ease; }
-.is-open .qv-padlock .lk-hole { animation: qv-lock-turn 0.3s ease forwards; }
-.is-open .qv-padlock .lk-shackle { animation: qv-lock-open 0.55s cubic-bezier(.3, 1.5, .5, 1) 0.22s forwards; }
-.is-open .qv-padlock { animation: qv-lock-pop 0.5s ease 0.25s; }
-@keyframes qv-lock-jiggle { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-14deg); } 70% { transform: rotate(14deg); } }
-@keyframes qv-lock-turn { to { transform: rotate(90deg); } }
+.is-open .qv-padlock .lk-dial { animation: qv-lock-dial 1.9s linear forwards; }
+.is-open .qv-padlock .lk-shackle { animation: qv-lock-open 0.55s cubic-bezier(.3, 1.5, .5, 1) 1.95s forwards; }
+.is-open .qv-padlock { animation: qv-lock-pop 0.5s ease 2s; }
+@keyframes qv-lock-jiggle { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-9deg); } 70% { transform: rotate(9deg); } }
+/* 0-38%: a full circle right; 42-80%: a full circle left; 84-100%: a quarter right. Each leg eases in and out. */
+@keyframes qv-lock-dial {
+  0% { transform: rotate(0); animation-timing-function: cubic-bezier(.45, 0, .3, 1); }
+  38% { transform: rotate(360deg); }
+  42% { transform: rotate(360deg); animation-timing-function: cubic-bezier(.45, 0, .3, 1); }
+  80% { transform: rotate(0deg); }
+  84% { transform: rotate(0deg); animation-timing-function: cubic-bezier(.4, 0, .3, 1); }
+  100% { transform: rotate(90deg); }
+}
 @keyframes qv-lock-open { 0% { transform: none; } 45% { transform: translateY(-17px); } 100% { transform: translateY(-17px) rotate(-26deg); } }
 @keyframes qv-lock-rattle { 20%, 60% { transform: translateY(-4px); } 40%, 80% { transform: translateY(0); } }
 @keyframes qv-lock-pop { 50% { transform: scale(1.05); } }
 @keyframes qv-lock-shake { 15% { transform: translateX(-7px); } 30% { transform: translateX(6px); } 45% { transform: translateX(-5px); } 60% { transform: translateX(4px); } 75% { transform: translateX(-2px); } }
+
+/* the card's hover lens (src/trail.ts) paints over the card and lets the pointer through */
+.qv-lock-tile { position: relative; overflow: hidden; isolation: isolate; }
+.qv-lock-pic { isolation: isolate; overflow: hidden; }
+/* opened in this tab: the card says what it is, and the padlock stays, open */
+.is-held-open .qv-padlock .lk-dial { transform: rotate(90deg); }
+.is-held-open .qv-padlock .lk-shackle { transform: translateY(-17px) rotate(-26deg); }
+.qv-lock-tile.is-revealed .qv-card-body > * { animation: qv-lock-reveal 0.5s ease; }
+@keyframes qv-lock-reveal { from { opacity: 0; } }
+.qv-lock-pic > canvas { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; border-radius: inherit; }
 
 /* the locked page: the padlock and the field in one card, centered, until it opens */
 .qv-lock-stage { margin: 34px 0 10px; }
@@ -941,7 +974,7 @@ html.qv-ask-open, html.qv-ask-open body { overflow: hidden; }
   max-width: 460px; margin: 0 auto; padding: 34px 30px 26px; text-align: center;
   background: var(--qv-card); border: 1px solid var(--qv-card-edge); border-radius: 22px; box-shadow: var(--qv-card-shadow);
 }
-.qv-lock-card .qv-padlock { width: 92px; margin: 0 auto 14px; }
+.qv-lock-card .qv-padlock { width: 69px; margin: 0 auto 14px; }
 .qv-lock-why { margin: 0 0 4px !important; color: var(--qv-muted); font-size: 15.5px; }
 .qv-lock-card .qv-lock { text-align: left; }
 
@@ -975,4 +1008,77 @@ html.qv-ask-open, html.qv-ask-open body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .qv-padlock, .qv-padlock *, .qv-lock-field, .qv-lock-content { animation: none !important; }
   .is-open .qv-padlock .lk-shackle { transform: translateY(-17px) rotate(-26deg); }
+  .is-open .qv-padlock .lk-dial { transform: rotate(90deg); }
 }
+
+/* ---------- A case study's explainer video (src/explainer.ts) ---------- */
+/* on a card: the card is one link laid over it, and a "Watch" chip on the picture sits above that link */
+.qv-card-split { position: relative; }
+.qv-card-hit { position: absolute; inset: 0; z-index: 2; border-radius: inherit; }
+.qv-card.qv-card-split > .qv-card-hit { margin: 0 !important; }
+.qv-card-hit:focus-visible { outline: 3px solid var(--qv-link); outline-offset: 4px; }
+.qv-thumb { position: relative; }
+.qv-watch {
+  --chip-bg: rgba(238, 230, 214, 0.95); --chip-ink: #4a4030; --chip-edge: rgba(120, 100, 66, 0.22); --chip-shadow: rgba(80, 62, 32, 0.16);
+  position: absolute; left: 14px; top: 14px; z-index: 3; display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 15px 0 12px;
+  font: 500 12.5px/1 var(--qv-mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--chip-ink); cursor: pointer;
+  background: var(--chip-bg); border: 1px solid var(--chip-edge); border-radius: 999px;
+  /* no backdrop blur here: it sits over the card's video, and blurring what's behind it makes the browser draw the video another way */
+  box-shadow: 0 6px 16px var(--chip-shadow); transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+/* a little past the chip counts as pressing it, so a smaller one is still easy to hit */
+.qv-watch::after { content: ''; position: absolute; inset: -6px; }
+@media (prefers-color-scheme: dark) {
+  .qv-watch, .qv-explainer { --chip-bg: rgba(14, 18, 34, 0.86); --chip-ink: #fff; --chip-edge: rgba(255, 255, 255, 0.28); --chip-shadow: rgba(0, 0, 0, 0.3); }
+}
+.qv-watch .qv-i { width: 15px; height: 15px; margin: 0; }
+.qv-watch-time { margin-left: 2px; opacity: 0.68; }
+.qv-watch:hover, .qv-watch:focus-visible { background: var(--qv-accent, #2f6fe4); color: #fff; transform: translateY(-1px); }
+.qv-watch:focus-visible, .qv-explainer:focus-visible { outline: 3px solid var(--qv-link); outline-offset: 3px; }
+/* on its own page: a 16:9 poster under the title */
+.qv-explainer {
+  --chip-bg: rgba(238, 230, 214, 0.95); --chip-ink: #4a4030; --chip-edge: rgba(120, 100, 66, 0.22); --chip-shadow: rgba(80, 62, 32, 0.2);
+  position: relative; display: block; width: 100%; margin: 26px 0 6px; padding: 0; overflow: hidden; cursor: pointer; aspect-ratio: 16 / 9;
+  background: var(--qv-well); border: 1px solid var(--qv-card-edge); border-radius: 16px; box-shadow: var(--qv-card-shadow);
+}
+.qv-explainer img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.35s ease; }
+.qv-explainer:hover img { transform: scale(1.02); }
+.qv-explainer-play {
+  position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; display: grid; place-items: center; color: var(--chip-ink); transform: translate(-50%, -50%);
+  background: var(--chip-bg); border: 1px solid var(--chip-edge); border-radius: 50%; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  box-shadow: 0 10px 28px var(--chip-shadow); transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+.qv-explainer-play .qv-i { width: 30px; height: 30px; margin: 0 0 0 4px; }
+.qv-explainer:hover .qv-explainer-play { background: var(--qv-accent, #2f6fe4); color: #fff; transform: translate(-50%, -50%) scale(1.06); }
+.qv-explainer-label {
+  position: absolute; left: 16px; bottom: 14px; display: inline-flex; gap: 10px; align-items: center; padding: 9px 14px; color: var(--chip-ink);
+  font: 500 12px/1 var(--qv-mono); letter-spacing: 0.06em; text-transform: uppercase; background: var(--chip-bg); border: 1px solid var(--chip-edge); border-radius: 999px;
+}
+/* the overlay */
+.qv-vid-open { overflow: hidden; }
+.qv-vid { position: fixed; inset: 0; z-index: 3000; display: grid; place-items: center; padding: 24px; background: rgba(5, 8, 20, 0.84); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: qv-vid-in 0.2s ease; }
+.qv-vid-box {
+  position: relative; width: min(1120px, 100%, calc((100vh - 48px) * 16 / 9)); width: min(1120px, 100%, calc((100dvh - 48px) * 16 / 9)); aspect-ratio: 16 / 9;
+  overflow: hidden; background: #000; border-radius: 16px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+}
+.qv-vid-box video { display: block; width: 100%; height: 100%; background: #000; }
+.qv-vid-x {
+  position: absolute; top: 12px; right: 12px; z-index: 3; width: 44px; height: 44px; display: grid; place-items: center; color: #fff; cursor: pointer;
+  background: rgba(14, 18, 34, 0.7); border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 50%;
+}
+.qv-vid-x:hover { background: rgba(14, 18, 34, 0.95); }
+.qv-vid-end { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: rgba(8, 12, 26, 0.88); }
+.qv-vid-end[hidden] { display: none; }
+.qv-vid-go {
+  display: inline-flex; align-items: center; gap: 10px; padding: 14px 24px; color: #fff; font: 500 17px/1 var(--qv-sans, system-ui, sans-serif); text-decoration: none; cursor: pointer;
+  background: var(--qv-accent, #2f6fe4); border: 1px solid var(--qv-accent-edge, rgba(255, 255, 255, 0.25)); border-radius: 14px; box-shadow: var(--qv-accent-shadow, 0 8px 22px rgba(30, 80, 200, 0.4));
+}
+.qv-vid-again { padding: 10px 16px; color: rgba(255, 255, 255, 0.8); font: 500 14px/1 var(--qv-sans, system-ui, sans-serif); cursor: pointer; background: none; border: 0; text-decoration: underline; text-underline-offset: 4px; }
+.qv-vid-again:hover { color: #fff; }
+@keyframes qv-vid-in { from { opacity: 0; } }
+@media (max-width: 640px) {
+  .qv-vid { padding: 12px; } .qv-explainer-play { width: 64px; height: 64px; } .qv-explainer-label { left: 12px; bottom: 12px; }
+  .qv-watch { left: 10px; top: 10px; gap: 6px; min-height: 30px; padding: 0 11px 0 9px; font-size: 10.5px; }
+  .qv-watch .qv-i { width: 12px; height: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .qv-vid { animation: none; } .qv-explainer img, .qv-watch { transition: none; } }
