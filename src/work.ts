@@ -5,6 +5,7 @@ import { setupViews } from './views';
 import { setupFigures } from './figures';
 import { cursorTrail } from './trail';
 import { setupLocks } from './lock';
+import { setupPadlockPlay } from './padlock';
 import { setupExplainers } from './explainer';
 
 // The plain /work pages (written at build time by scripts/agent-pages.ts) load
@@ -110,6 +111,7 @@ setupAsk();
 setupViews();
 setupFigures();
 setupLocks();
+setupPadlockPlay();
 setupExplainers();
 // the At a glance box (the first summary of the In depth view) gets the ask card's grid lens
 const glance = document.querySelector<HTMLElement>('#qv-view-depth > .qv-summary');

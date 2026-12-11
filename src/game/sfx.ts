@@ -67,6 +67,36 @@ export const sfx = {
   secret: () => tone([[392, 0.08], [523, 0.08], [659, 0.08], [784, 0.08], [1047, 0.08], [1319, 0.25]]),
 };
 
+/** A small metal click, like a combination dial ticking over (a short filtered noise burst and a faint knock). `pitch` ~0.8-1.3. */
+export function lockClick(pitch = 1, vol = 1) {
+  const a = ac();
+  if (!a) return;
+  const t = a.currentTime;
+  const n = Math.floor(a.sampleRate * 0.03);
+  const buf = a.createBuffer(1, n, a.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+  const src = a.createBufferSource();
+  src.buffer = buf;
+  const f = a.createBiquadFilter();
+  f.type = 'bandpass';
+  f.frequency.value = 2600 * pitch;
+  f.Q.value = 1.4;
+  const g = a.createGain();
+  g.gain.value = 0.5 * vol * gain;
+  src.connect(f).connect(g).connect(a.destination);
+  src.start(t);
+  const o = a.createOscillator();
+  const og = a.createGain();
+  o.type = 'triangle';
+  o.frequency.setValueAtTime(190 * pitch, t);
+  og.gain.setValueAtTime(0.05 * vol * gain, t);
+  og.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+  o.connect(og).connect(a.destination);
+  o.start(t);
+  o.stop(t + 0.06);
+}
+
 export function toggleMute(): boolean {
   muted = !muted;
   try {
