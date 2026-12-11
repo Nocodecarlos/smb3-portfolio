@@ -1,4 +1,4 @@
-// Seals a locked case study: `npm run seal accountability-groups`
+// Seals a locked case study: `npm run seal covenant-eyes-work`
 //
 // Reads private/<slug>/case-study.md and its pictures (private/ never enters the repo, which is public),
 // turns them into the same HTML the other case studies use (scripts/agent-pages.ts), pictures inside,
@@ -18,7 +18,7 @@ const ITERATIONS = 600_000;
 const MAGIC = 'LCK1';
 
 const slug = process.argv[2];
-if (!slug) throw new Error('Usage: npm run seal <slug>   (e.g. accountability-groups)');
+if (!slug) throw new Error('Usage: npm run seal <slug>   (e.g. covenant-eyes-work)');
 const index = JSON.parse(readFileSync(join(ROOT, 'content/work-index.json'), 'utf8')) as { locked?: { slug: string; sealed: string }[] };
 const entry = index.locked?.find((l) => l.slug === slug);
 if (!entry) throw new Error(`No "${slug}" under "locked" in content/work-index.json`);

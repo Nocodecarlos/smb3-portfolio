@@ -45,8 +45,9 @@ interface Locked {
   slug: string;
   title: string;
   tagline: string;
-  kicker: string;
-  role: string;
+  /** the line over the title and the role under it, both optional: the card can say as little as it likes */
+  kicker?: string;
+  role?: string;
   /** the sealed copy under public/, from `npm run seal <slug>` */
   sealed: string;
 }
@@ -480,10 +481,10 @@ function lockedTile(c: Content, l: Locked, up: string): string {
       <div class="qv-card">
         <div class="qv-thumb qv-lock-pic">${padlock(`t-${l.slug}`)}<span class="qv-lock-badge">${LOCK_ICON}Password protected</span></div>
         <div class="qv-card-body">
-          <p class="qv-kicker">${esc(l.kicker)}</p>
+          ${l.kicker ? `<p class="qv-kicker">${esc(l.kicker)}</p>` : ''}
           <h2>${esc(l.title)}</h2>
           <p class="qv-card-line">${esc(l.tagline)}</p>
-          <p class="qv-card-role">${esc(l.role)}</p>
+          ${l.role ? `<p class="qv-card-role">${esc(l.role)}</p>` : ''}
           ${lockForm(l, up, c.site.contact.linkedin, `t-${l.slug}`, `${l.slug}/`)}
         </div>
       </div>
@@ -498,7 +499,7 @@ function lockedPage(c: Content, l: Locked, url: string, assets: Assets): string 
 <main class="qv-inner">
   <article id="qv-${esc(l.slug)}" class="qv-locked">
     <a class="qv-back" href="../">${ICON.left}All projects</a>
-    <p class="qv-kicker">${esc(l.kicker)}</p>
+    ${l.kicker ? `<p class="qv-kicker">${esc(l.kicker)}</p>` : ''}
     <h2>${esc(l.title)}</h2>
     <p class="qv-tagline">${esc(l.tagline)}</p>
     <div class="qv-lock-stage">

@@ -89,12 +89,10 @@
   "restLabel": "Additional work",
   "locked": [
     {
-      "slug": "accountability-groups",
-      "title": "Accountability Groups",
-      "tagline": "Designing a first taste of being known.",
-      "kicker": "Covenant Eyes · Mobile app and web · 2025–2026",
-      "role": "Design sprint lead, then product designer from concept through handoff",
-      "sealed": "content/locked/accountability-groups.bin"
+      "slug": "covenant-eyes-work",
+      "title": "Covenant Eyes Work",
+      "tagline": "Shared on request.",
+      "sealed": "content/locked/covenant-eyes-work.bin"
     }
   ]
 }
