@@ -8,9 +8,16 @@ import { track } from './analytics';
 
 const dark = () => matchMedia('(prefers-color-scheme: dark)').matches;
 
-function open(from: HTMLElement) {
+/** `urls` stands in for the public files: a sealed video (src/lock.ts) is opened with the password and handed over as a blob. */
+export function openExplainer(from: HTMLElement, urls?: { video: string; poster: string }) {
+  open(from, urls);
+}
+
+function open(from: HTMLElement, urls?: { video: string; poster: string }) {
   const { explainer: base = '', slug = '', title = '', href = '', cta = 'Read the case study' } = from.dataset;
   const theme = dark() ? 'dark' : 'light';
+  const poster = urls?.poster ?? `${base}-${theme}.jpg`;
+  const videoSrc = urls?.video ?? `${base}-${theme}.mp4`;
   const root = document.createElement('div');
   root.className = 'qv-vid';
   root.setAttribute('role', 'dialog');
@@ -18,7 +25,7 @@ function open(from: HTMLElement) {
   root.setAttribute('aria-label', `${title}: the short version, a video`);
   root.innerHTML = `
     <div class="qv-vid-box">
-      <video playsinline controls controlslist="nodownload" preload="auto" poster="${base}-${theme}.jpg" src="${base}-${theme}.mp4"></video>
+      <video playsinline controls controlslist="nodownload" preload="auto"></video>
       <button class="qv-vid-x" type="button" aria-label="Close the video"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       <div class="qv-vid-end" hidden>
         ${href ? `<a class="qv-vid-go" href="${href}">${cta}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>` : `<button class="qv-vid-go" type="button" data-close>Keep reading</button>`}
@@ -29,6 +36,8 @@ function open(from: HTMLElement) {
   document.documentElement.classList.add('qv-vid-open');
 
   const video = root.querySelector('video')!;
+  video.poster = poster;
+  video.src = videoSrc;
   const end = root.querySelector<HTMLElement>('.qv-vid-end')!;
   const x = root.querySelector<HTMLButtonElement>('.qv-vid-x')!;
 

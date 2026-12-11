@@ -155,5 +155,8 @@ const VIDEOS = {
   ],
 };
 
+// videos that stay off the public repo live in videos.private.mjs (gitignored), merged in here
+import { existsSync } from 'fs';
+if (existsSync(new URL('./videos.private.mjs', import.meta.url))) Object.assign(VIDEOS, (await import('./videos.private.mjs')).default);
 if (!VIDEOS[slug]) throw new Error(`videos.mjs <${Object.keys(VIDEOS).join('|')}>`);
 video(slug, VIDEOS[slug]);

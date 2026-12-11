@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import type { OutputChunk } from 'rollup';
 import type { Plugin } from 'vite';
 import type { Site, World } from '../src/content/types';
-import { END, FLOW_H, FLOW_W, makeFlow, pathD, shapeAt, START_X } from '../src/flow';
+import { END, FLOW_H, FLOW_W, makeFlow, pathD, shapeAt, START_X } from '../src/flow.ts';
 
 // The portfolio as plain, fast, text-first pages, written at build time from the
 // same /content files the game reads. The game draws everything with JavaScript,

@@ -14,3 +14,9 @@ private/
 # Explainer videos: the renders and scratch files stay local; the finished videos live in public/content/explainers
 explainers/out/
 explainers/build/
+
+# The overview video for the password-protected case study: its script, scenes and voice stay local (it plays only inside the sealed case study)
+explainers/videos.private.mjs
+explainers/scripts-groups.json
+explainers/groups.html
+explainers/audio/groups/

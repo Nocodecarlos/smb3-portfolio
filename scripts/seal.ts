@@ -129,9 +129,26 @@ const listen = audioPath
   ? listenHtml({ title, episode: { number: entry.episode ?? 1, src: 'lk:audio', seconds } } as unknown as World, (s) => s)
   : '';
 
+// ---- The overview video (private/<slug>/overview-light.mp4 and -dark.mp4, with a poster .jpg each): the poster travels
+// inside the seal, the videos are sealed on their own and only download when someone presses play. It lives nowhere else.
+
+const themes = ['light', 'dark'] as const;
+const hasVideo = themes.every((t) => existsSync(join(dir, `overview-${t}.mp4`)) && existsSync(join(dir, `overview-${t}.jpg`)));
+const videoPath = (t: string) => entry.sealed.replace(/\.bin$/, `-overview-${t}.bin`);
+const videoSeconds = hasVideo ? Math.round(Number(/estimated duration: ([\d.]+)/.exec(execFileSync('afinfo', [join(dir, 'overview-light.mp4')], { encoding: 'utf8' }))?.[1] ?? 0)) : 0;
+if (hasVideo) for (const t of themes) images[`overview-${t}.jpg`] = `data:image/jpeg;base64,${readFileSync(join(dir, `overview-${t}.jpg`)).toString('base64')}`;
+const PLAY = '<svg class="qv-i" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11.2-6.8a1 1 0 0 0 0-1.72L9.5 4.34A1 1 0 0 0 8 5.2z"/></svg>';
+const overviewHtml = hasVideo
+  ? `<button class="qv-explainer" type="button" data-sealed-video data-slug="${esc(slug)}-overview" data-title="${esc(title)}" aria-label="Watch the ${videoSeconds}-second overview: ${esc(title)}">
+      <picture><source media="(prefers-color-scheme: dark)" srcset="lk:overview-dark.jpg"><img src="lk:overview-light.jpg" alt="" width="1280" height="720"></picture>
+      <span class="qv-explainer-play">${PLAY}</span>
+      <span class="qv-explainer-label">Watch the short version<span class="qv-watch-time">${clock(videoSeconds)}</span></span>
+    </button>`
+  : '';
+
 // ---- the three views, as on any case study page
 
-const html = `${viewbarHtml(title, toc, true, !!audioPath)}
+const html = `${overviewHtml}${viewbarHtml(title, toc, true, !!audioPath)}
     <div class="qv-view" id="qv-view-depth" role="tabpanel" aria-labelledby="qv-tab-depth"><div class="qv-article">${depthHtml}</div></div>
     <div class="qv-view" id="qv-view-highlights" role="tabpanel" aria-labelledby="qv-tab-highlights" hidden>${hlHtml}</div>
     ${audioPath ? `<div class="qv-view" id="qv-view-listen" role="tabpanel" aria-labelledby="qv-tab-listen" hidden>${listen}</div>` : ''}`;
@@ -190,9 +207,15 @@ async function seal(data: Uint8Array, to: string) {
   return sealed.length;
 }
 
-const size = await seal(new TextEncoder().encode(JSON.stringify({ v: 2, head: { title, tagline: 'Unreleased work, shared on request.', kicker: 'Covenant Eyes · Mobile app and web · 2025–2026', bullets: ['A five-day sprint prototype became a production feature'] }, html, toc, images, audio: audioPath, seconds })), entry.sealed);
+const size = await seal(new TextEncoder().encode(JSON.stringify({ v: 2, head: { title, tagline: 'Unreleased work, shared on request.', kicker: 'Covenant Eyes · Mobile app and web · 2025–2026', bullets: ['A five-day sprint prototype became a production feature'] }, html, toc, images, audio: audioPath, seconds, video: hasVideo ? { light: videoPath('light'), dark: videoPath('dark') } : null })), entry.sealed);
 console.log(`Sealed ${slug}: ${toc.length} sections, ${Object.keys(images).length} pictures, ${(size / 1024 / 1024).toFixed(2)} MB -> public/${entry.sealed}`);
 if (audioPath && !process.env.SKIP_AUDIO) {
   const n = await seal(readFileSync(mp3), audioPath);
   console.log(`Sealed the episode (${clock(seconds)}): ${(n / 1024 / 1024).toFixed(1)} MB -> public/${audioPath}`);
+}
+if (hasVideo) {
+  for (const t of themes) {
+    const n = await seal(readFileSync(join(dir, `overview-${t}.mp4`)), videoPath(t));
+    console.log(`Sealed the ${t} overview video (${clock(videoSeconds)}): ${(n / 1024 / 1024).toFixed(1)} MB -> public/${videoPath(t)}`);
+  }
 }

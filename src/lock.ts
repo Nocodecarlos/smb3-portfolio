@@ -1,6 +1,7 @@
 import { track } from './analytics';
 import { setupViews } from './views';
 import { cursorTrail } from './trail';
+import { openExplainer } from './explainer';
 
 // Case studies behind a password (scripts/agent-pages.ts writes the card and the page, scripts/seal.ts the sealed copy).
 // The password field sits right on the card: type it, press Enter. Right, and the padlock's keyhole turns, its shackle
@@ -23,7 +24,7 @@ const NOPE = [
 ];
 const EMPTY = 'Type something first. The padlock can’t read minds. Yet.';
 
-type Sealed = { head?: { title: string; tagline: string; kicker: string; bullets?: string[] }; html: string; toc: { id: string; label: string }[]; images: Record<string, string>; audio: string | null; seconds: number };
+type Sealed = { head?: { title: string; tagline: string; kicker: string; bullets?: string[] }; html: string; toc: { id: string; label: string }[]; images: Record<string, string>; audio: string | null; seconds: number; video?: { light: string; dark: string } | null };
 
 const fetched = new Map<string, Promise<ArrayBuffer>>();
 const fetchSealed = (src: string) => {
@@ -122,7 +123,31 @@ function show(article: HTMLElement, sealed: Sealed, arriving: boolean, src: stri
     document.title = `${sealed.head.title} · ${document.title.split(' · ').slice(1).join(' · ')}`;
   }
   article.querySelector('.qv-lock-stage')?.remove();
+  // the wordless video that anyone can watch gives way to the overview, which lives only in here, sealed
+  const overview = content.querySelector<HTMLElement>('[data-sealed-video]');
+  if (overview && sealed.video) article.querySelector(':scope > .qv-explainer')?.remove();
   content.hidden = false;
+  if (overview && sealed.video) {
+    const blobs = new Map<string, string>();
+    overview.addEventListener('click', async () => {
+      if (overview.classList.contains('is-loading')) return;
+      const theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      const poster = overview.querySelector('img')!.currentSrc;
+      let video = blobs.get(theme);
+      if (!video) {
+        overview.classList.add('is-loading');
+        try {
+          const bytes = await open(src.replace(/[^/]*$/, sealed.video![theme].split('/').pop()!), password);
+          if (!bytes) return;
+          video = URL.createObjectURL(new Blob([bytes], { type: 'video/mp4' }));
+          blobs.set(theme, video);
+        } finally {
+          overview.classList.remove('is-loading');
+        }
+      }
+      openExplainer(overview, { video, poster });
+    });
+  }
   document.documentElement.classList.remove('qv-swooshing');
   setupViews();
   for (const player of content.querySelectorAll<HTMLElement>('.qv-player')) cursorTrail(player, 'button, input');
