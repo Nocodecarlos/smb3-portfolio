@@ -7,6 +7,7 @@ import { cursorTrail } from './trail';
 import { setupLocks } from './lock';
 import { setupPadlockPlay } from './padlock';
 import { setupExplainers } from './explainer';
+import { makeFlow, pathD, shapeAt, START_X } from './flow';
 
 // The plain /work pages (written at build time by scripts/agent-pages.ts) load
 // only this: the case studies' look, a picture zoom like the game's, and the same
@@ -211,41 +212,83 @@ if (moreRow && moreNav) {
   sync();
 }
 
-// ---- Sign-up's thumbnail: the dots go away one by one, the count falls from all of them to the ones that remain, then it starts over.
-// Runs only while it is on screen; people who asked for less motion keep the result.
+// ---- Sign-up's thumbnail: a tangle of paths into one place; the ones to cut turn red and go, and the rest smooth out into a
+// clear flow, then it starts over. Runs only while it is on screen; people who asked for less motion keep the tidy picture.
 const dotBoxes = document.querySelectorAll<HTMLElement>('[data-pt]');
 if (dotBoxes.length && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+  const NS = 'http://www.w3.org/2000/svg';
   const run = (box: HTMLElement) => {
-    const dots = [...box.querySelectorAll<HTMLElement>('.qv-pt-grid span')];
-    const num = box.querySelector<HTMLElement>('.qv-pt-num')!;
-    const total = dots.length;
+    const total = Number(box.dataset.total) || 32;
     const kept = Number(box.dataset.kept) || 0;
-    let timer = 0;
+    const flow = makeFlow(total, kept);
+    const g = box.querySelector<SVGGElement>('.qv-pt-lines')!;
+    const dg = box.querySelector<SVGGElement>('.qv-pt-dots')!;
+    const num = box.querySelector<HTMLElement>('.qv-pt-num')!;
+    const rest = { lines: g.innerHTML, dots: dg.innerHTML, num: num.textContent };
+    let timer = 0, raf = 0;
     const later = (ms: number, fn: () => void) => (timer = window.setTimeout(fn, ms));
-    const reset = () => {
-      box.classList.add('running');
-      box.classList.remove('done');
-      dots.forEach((d) => d.classList.remove('gone'));
-      num.textContent = String(total);
-    };
-    const cut = (i: number) => {
-      // from the last dot back to the first one that stays
-      dots[i].classList.add('gone');
-      num.textContent = String(i);
-      if (i > kept) return later(120, () => cut(i - 1));
-      box.classList.add('done');
-      later(3200, () => {
-        reset();
-        later(1100, () => cut(total - 1));
+    const lines: SVGPathElement[] = [], dots: SVGCircleElement[] = [];
+    const build = () => {
+      g.replaceChildren(); dg.replaceChildren(); lines.length = dots.length = 0;
+      flow.forEach((p, i) => {
+        const l = document.createElementNS(NS, 'path');
+        l.setAttribute('d', pathD(p.a));
+        l.setAttribute('pathLength', '1');
+        l.classList.add('fresh');
+        l.style.transitionDelay = `${(i * 0.012).toFixed(3)}s, 0s, 0s`;
+        const d = document.createElementNS(NS, 'circle');
+        d.setAttribute('cx', String(START_X));
+        d.setAttribute('cy', p.a.y0.toFixed(2));
+        d.setAttribute('r', '1.1');
+        g.append(l); dg.append(d); lines.push(l); dots.push(d);
       });
     };
-    reset();
-    later(1100, () => cut(total - 1));
+    const start = () => {
+      box.classList.add('running');
+      box.classList.remove('done');
+      build();
+      num.textContent = String(total);
+      void g.getBoundingClientRect();
+      lines.forEach((l) => l.classList.remove('fresh')); // draws in
+      later(3000, cutNext); // the tangle gets a moment to be seen
+    };
+    // the ones to cut, one after another, from the bottom of the count up
+    const doomed = flow.map((p, i) => (p.keep ? -1 : i)).filter((i) => i >= 0);
+    let left = total;
+    const cutNext = () => {
+      const i = doomed.pop();
+      if (i === undefined) return tidy();
+      lines[i].classList.add('gone'); dots[i].classList.add('gone');
+      num.textContent = String(--left);
+      later(i % 2 ? 70 : 110, cutNext);
+    };
+    const tidy = () => {
+      later(500, () => {
+        const t0 = performance.now(), D = 1100;
+        const step = (now: number) => {
+          const k = Math.min(1, (now - t0) / D);
+          const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+          flow.forEach((p, i) => {
+            if (!p.keep) return;
+            const s = shapeAt(p, e);
+            lines[i].setAttribute('d', pathD(s));
+            dots[i].setAttribute('cy', s.y0.toFixed(2));
+          });
+          if (k < 1) raf = requestAnimationFrame(step);
+          else {
+            box.classList.add('done');
+            later(3400, () => { doomed.push(...flow.map((p, i) => (p.keep ? -1 : i)).filter((j) => j >= 0)); left = total; start(); });
+          }
+        };
+        raf = requestAnimationFrame(step);
+      });
+    };
+    later(900, () => { doomed.length = 0; doomed.push(...flow.map((p, i) => (p.keep ? -1 : i)).filter((j) => j >= 0).reverse()); start(); });
     return () => {
       clearTimeout(timer);
+      cancelAnimationFrame(raf);
       box.classList.remove('running', 'done');
-      dots.forEach((d, i) => d.classList.toggle('gone', i >= kept));
-      num.textContent = String(kept);
+      g.innerHTML = rest.lines; dg.innerHTML = rest.dots; num.textContent = rest.num;
     };
   };
   const stops = new Map<Element, () => void>();

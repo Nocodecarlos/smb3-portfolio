@@ -319,16 +319,27 @@ a.qv-back > .qv-i { margin: 0 0.4em 0 0; }
 .qv-thumb-paths { container-type: size; display: grid; place-items: center; background: var(--qv-card-solid); }
 .qv-pt { --u: min(1cqw, 1.3cqh); width: calc(78 * var(--u)); display: grid; gap: calc(3 * var(--u)); justify-items: start; }
 .qv-pt-title { margin: 0 !important; font: 600 calc(5.4 * var(--u))/1.15 var(--qv-display); letter-spacing: -0.01em; color: var(--qv-ink); }
-.qv-pt-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: calc(1.5 * var(--u)); width: 100%; }
-.qv-pt-grid span { aspect-ratio: 1; border-radius: calc(1.2 * var(--u)); background: var(--qv-accent); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 1px 1px rgba(27, 69, 155, 0.3); transition: background 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease, transform 0.3s ease; }
-.qv-pt-grid span.gone { background: var(--qv-well); box-shadow: var(--qv-well-shadow); opacity: 0.8; transform: scale(0.82); }
+.qv-pt-flow { display: block; width: 100%; height: auto; overflow: visible; }
+.qv-pt-flow path { fill: none; stroke: var(--qv-link); stroke-width: 0.9; stroke-linecap: round; }
+.qv-pt-dots circle { fill: var(--qv-link); }
+.qv-pt-end { fill: var(--qv-link); }
+.qv-pt-tick { fill: none; stroke: #fff; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+/* the animation: the tangle draws in, the ones to cut go red and fade, the rest smooth out */
+.qv-pt.running .qv-pt-lines path { opacity: 0.5; stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke-dashoffset 0.9s ease, opacity 0.45s ease 0.15s, stroke 0.2s ease; }
+.qv-pt.running .qv-pt-lines path.fresh { stroke-dashoffset: 1; }
+.qv-pt.running .qv-pt-lines path.gone { stroke: #e0533d; opacity: 0; }
+.qv-pt.running.done .qv-pt-lines path:not(.gone) { opacity: 1; stroke-width: 1.1; }
+.qv-pt.running .qv-pt-dots circle { transition: opacity 0.45s ease; }
+.qv-pt.running .qv-pt-dots circle.gone { opacity: 0; }
+.qv-pt.running .qv-pt-tick { opacity: 0; transition: opacity 0.4s ease; }
+.qv-pt.running.done .qv-pt-tick { opacity: 1; }
 .qv-pt-read { margin: 0 !important; display: flex; align-items: baseline; gap: calc(2.2 * var(--u)); }
 .qv-pt-num { font: 600 calc(11 * var(--u))/1 var(--qv-display); letter-spacing: -0.02em; color: var(--qv-link); font-variant-numeric: tabular-nums; min-width: 2ch; }
 .qv-pt-unit { font-size: calc(3.8 * var(--u)); color: var(--qv-muted); }
 .qv-pt-cut { margin-left: calc(1 * var(--u)); padding: calc(0.6 * var(--u)) calc(2 * var(--u)); border-radius: 99px; font: 600 calc(3.2 * var(--u))/1.4 var(--qv-body); color: var(--qv-link); background: color-mix(in srgb, var(--qv-link) 14%, transparent); transition: opacity 0.4s ease; }
 .qv-pt.running .qv-pt-cut { opacity: 0; }
 .qv-pt.running.done .qv-pt-cut { opacity: 1; }
-@media (prefers-reduced-motion: reduce) { .qv-pt-grid span, .qv-pt-cut { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .qv-pt-cut { transition: none; } }
 
 /* More I've built: the smaller projects, one line each */
 .qv-more-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
@@ -1027,8 +1038,10 @@ html.qv-ask-open, html.qv-ask-open body { overflow: hidden; }
 .qv-card.qv-card-split > .qv-card-hit { margin: 0 !important; }
 .qv-card-hit:focus-visible { outline: 3px solid var(--qv-link); outline-offset: 4px; }
 .qv-thumb, .qv-more-pic { position: relative; }
-.qv-lock-pic .qv-watch { top: auto; bottom: 16px; z-index: 4; }
-.qv-lock-pic .qv-lock-scold { bottom: 62px; }
+.qv-lock-pic .qv-watch { z-index: 4; }
+/* on the locked card the Watch chip is on top and the Password protected badge below; the warning sits right of the badge */
+.qv-lock-pic .qv-lock-badge { top: auto; bottom: 16px; }
+.qv-lock-pic .qv-lock-scold { left: 212px; right: 14px; bottom: 14px; font-size: 12px; line-height: 1.3; text-align: left; }
 .qv-watch {
   --chip-bg: rgba(238, 230, 214, 0.95); --chip-ink: #4a4030; --chip-edge: rgba(120, 100, 66, 0.22); --chip-shadow: rgba(80, 62, 32, 0.16);
   position: absolute; left: 14px; top: 14px; z-index: 3; display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 15px 0 12px;
@@ -1059,7 +1072,7 @@ html.qv-ask-open, html.qv-ask-open body { overflow: hidden; }
   background: var(--chip-bg); border: 1px solid var(--chip-edge); border-radius: 50%; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
   box-shadow: 0 10px 28px var(--chip-shadow); transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
 }
-.qv-explainer-play .qv-i { width: 30px; height: 30px; margin: 0 0 0 4px; }
+.qv-explainer-play .qv-i { display: block; width: 30px; height: 30px; margin: 0; } /* the triangle's own weight sits a touch right of its box, so no extra nudge */
 .qv-explainer:hover .qv-explainer-play { background: var(--qv-accent, #2f6fe4); color: #fff; transform: translate(-50%, -50%) scale(1.06); }
 .qv-explainer-label {
   position: absolute; left: 16px; bottom: 14px; display: inline-flex; gap: 10px; align-items: center; padding: 9px 14px; color: var(--chip-ink);
@@ -1089,8 +1102,8 @@ html.qv-ask-open, html.qv-ask-open body { overflow: hidden; }
 @keyframes qv-vid-in { from { opacity: 0; } }
 @media (max-width: 640px) {
   .qv-vid { padding: 12px; } .qv-explainer-play { width: 64px; height: 64px; } .qv-explainer-label { left: 12px; bottom: 12px; }
-  .qv-lock-pic .qv-watch { top: auto; bottom: 10px; }
-  .qv-lock-pic .qv-lock-scold { bottom: 50px; }
+  .qv-lock-pic .qv-lock-badge { bottom: 10px; left: 10px; }
+  .qv-lock-pic .qv-lock-scold { left: 10px; right: 10px; bottom: 46px; text-align: center; }
   .qv-watch { left: 10px; top: 10px; gap: 6px; min-height: 30px; padding: 0 11px 0 9px; font-size: 10.5px; }
   .qv-watch .qv-i { width: 12px; height: 12px; }
 }

@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import type { OutputChunk } from 'rollup';
 import type { Plugin } from 'vite';
 import type { Site, World } from '../src/content/types';
+import { END, FLOW_H, FLOW_W, makeFlow, pathD, shapeAt, START_X } from '../src/flow';
 
 // The portfolio as plain, fast, text-first pages, written at build time from the
 // same /content files the game reads. The game draws everything with JavaScript,
@@ -687,11 +688,17 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
         </video><span class="qv-visually-hidden">${esc(m.caption)}</span>`;
   // a portrait phone recording plays inside an iPhone (a mockup frame laid over it), on a soft blur of its own colors
   // the sign-up case study's thumbnail: the dots of its hero, cut down one by one (src/work.ts runs it; without that it rests on the result)
-  const pathsThumb = (m: NonNullable<WorkIndex['clips'][string]['paths']>, caption: string) => `<div class="qv-pt" data-pt data-total="${m.total}" data-kept="${m.kept}">
+  const pathsThumb = (m: NonNullable<WorkIndex['clips'][string]['paths']>, caption: string) => {
+    // at rest (and without the animation): the tidy flow, only the paths that remain
+    const stay = makeFlow(m.total, m.kept).filter((p) => p.keep);
+    const lines = stay.map((p) => `<path d="${pathD(shapeAt(p, 1))}"/>`).join('');
+    const dots = stay.map((p) => `<circle cx="${START_X}" cy="${shapeAt(p, 1).y0.toFixed(2)}" r="1.1"/>`).join('');
+    return `<div class="qv-pt" data-pt data-total="${m.total}" data-kept="${m.kept}">
           <p class="qv-pt-title">${esc(m.title)}</p>
-          <div class="qv-pt-grid" aria-hidden="true">${Array.from({ length: m.total }, (_, i) => `<span${i >= m.kept ? ' class="gone"' : ''}></span>`).join('')}</div>
+          <svg class="qv-pt-flow" viewBox="0 0 ${FLOW_W} ${FLOW_H}" aria-hidden="true"><g class="qv-pt-lines">${lines}</g><g class="qv-pt-dots">${dots}</g><circle class="qv-pt-end" cx="${END[0]}" cy="${END[1]}" r="6"/><path class="qv-pt-tick" d="M${END[0] - 2.6} ${END[1]}l1.9 2l3.4 -4"/></svg>
           <p class="qv-pt-read" aria-hidden="true"><span class="qv-pt-num">${m.kept}</span><span class="qv-pt-unit">${esc(m.unit)}</span><span class="qv-pt-cut">${esc(m.cut)}</span></p>
         </div><span class="qv-visually-hidden">${esc(caption)}</span>`;
+  };
   const framed = (m: WorkIndex['clips'][string]) =>
     m.paths
       ? pathsThumb(m.paths, m.caption)

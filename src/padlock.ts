@@ -9,12 +9,12 @@ const HEAT_LIMIT = 16; // how much rattling in HEAT_WINDOW counts as brute force
 const HEAT_WINDOW = 5000;
 const SCOLD = [
   'Hey, watch it. You can’t brute-force your way in. Just message me.',
-  'Rattling it harder won’t help. Just message me.',
-  'That’s a lot of effort for a padlock that isn’t going to open. Message me instead.',
-  'Easy, safecracker. There’s a faster way in: message me.',
-  'I can hear you jiggling it. Message me and I’ll hand over the key.',
-  'Nice try. It’s not that kind of lock. Message me.',
-  'This padlock has a black belt in not opening. Message me.',
+  'Rattling it won’t help. Just message me.',
+  'Not that kind of lock. Message me instead.',
+  'Easy, safecracker. Message me for the key.',
+  'I can hear you jiggling it. Message me.',
+  'Nice try. It won’t open. Message me.',
+  'This lock has a black belt. Message me.',
 ];
 
 export function setupPadlockPlay() {
