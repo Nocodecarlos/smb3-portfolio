@@ -9,7 +9,7 @@ import { track } from './analytics';
 const dark = () => matchMedia('(prefers-color-scheme: dark)').matches;
 
 function open(from: HTMLElement) {
-  const { explainer: base = '', slug = '', title = '', href = '' } = from.dataset;
+  const { explainer: base = '', slug = '', title = '', href = '', cta = 'Read the case study' } = from.dataset;
   const theme = dark() ? 'dark' : 'light';
   const root = document.createElement('div');
   root.className = 'qv-vid';
@@ -21,7 +21,7 @@ function open(from: HTMLElement) {
       <video playsinline controls controlslist="nodownload" preload="auto" poster="${base}-${theme}.jpg" src="${base}-${theme}.mp4"></video>
       <button class="qv-vid-x" type="button" aria-label="Close the video"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       <div class="qv-vid-end" hidden>
-        ${href ? `<a class="qv-vid-go" href="${href}">Read the case study<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>` : `<button class="qv-vid-go" type="button" data-close>Keep reading</button>`}
+        ${href ? `<a class="qv-vid-go" href="${href}">${cta}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>` : `<button class="qv-vid-go" type="button" data-close>Keep reading</button>`}
         <button class="qv-vid-again" type="button">Watch again</button>
       </div>
     </div>`;

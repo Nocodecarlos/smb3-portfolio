@@ -1026,7 +1026,9 @@ html.qv-ask-open, html.qv-ask-open body { overflow: hidden; }
 .qv-card-hit { position: absolute; inset: 0; z-index: 2; border-radius: inherit; }
 .qv-card.qv-card-split > .qv-card-hit { margin: 0 !important; }
 .qv-card-hit:focus-visible { outline: 3px solid var(--qv-link); outline-offset: 4px; }
-.qv-thumb { position: relative; }
+.qv-thumb, .qv-more-pic { position: relative; }
+.qv-lock-pic .qv-watch { top: auto; bottom: 16px; z-index: 4; }
+.qv-lock-pic .qv-lock-scold { bottom: 62px; }
 .qv-watch {
   --chip-bg: rgba(238, 230, 214, 0.95); --chip-ink: #4a4030; --chip-edge: rgba(120, 100, 66, 0.22); --chip-shadow: rgba(80, 62, 32, 0.16);
   position: absolute; left: 14px; top: 14px; z-index: 3; display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 15px 0 12px;
@@ -1087,6 +1089,8 @@ html.qv-ask-open, html.qv-ask-open body { overflow: hidden; }
 @keyframes qv-vid-in { from { opacity: 0; } }
 @media (max-width: 640px) {
   .qv-vid { padding: 12px; } .qv-explainer-play { width: 64px; height: 64px; } .qv-explainer-label { left: 12px; bottom: 12px; }
+  .qv-lock-pic .qv-watch { top: auto; bottom: 10px; }
+  .qv-lock-pic .qv-lock-scold { bottom: 50px; }
   .qv-watch { left: 10px; top: 10px; gap: 6px; min-height: 30px; padding: 0 11px 0 9px; font-size: 10.5px; }
   .qv-watch .qv-i { width: 12px; height: 12px; }
 }

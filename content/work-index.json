@@ -108,6 +108,30 @@
     "pause": {
       "src": "content/explainers/pause",
       "seconds": 40
+    },
+    "sign-up": {
+      "src": "content/explainers/sign-up",
+      "seconds": 34
+    },
+    "covenant-eyes": {
+      "src": "content/explainers/covenant-eyes",
+      "seconds": 33
+    },
+    "portfolio": {
+      "src": "content/explainers/portfolio",
+      "seconds": 33
+    },
+    "capy": {
+      "src": "content/explainers/capy",
+      "seconds": 27
+    },
+    "pause-christmas": {
+      "src": "content/explainers/pause-christmas",
+      "seconds": 32
+    },
+    "covenant-eyes-work": {
+      "src": "content/explainers/covenant-eyes-work",
+      "seconds": 17
     }
   }
 }

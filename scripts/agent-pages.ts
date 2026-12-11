@@ -423,6 +423,11 @@ const ICON = {
 const watchAttrs = (w: { slug: string; title: string }, ex: { src: string; seconds: number }, src: string, href: string) =>
   `data-explainer="${esc(src)}" data-slug="${esc(w.slug)}" data-title="${esc(w.title)}" data-href="${esc(href)}" aria-label="Watch the ${ex.seconds}-second explainer: ${esc(w.title)}"`;
 
+/** The "Watch" chip that sits on a card's picture and opens the video. */
+const chipOf = (w: { slug: string; title: string }, ex: { src: string; seconds: number }, src: string, href: string, cta = '') =>
+  `<button class="qv-watch" type="button" ${watchAttrs(w, ex, src, href)}${cta ? ` data-cta="${esc(cta)}"` : ''}>${ICON.play}<span>Watch</span><span class="qv-watch-time">${clock(ex.seconds)}</span></button>`;
+const explainerOf = (slug: string) => (JSON.parse(readFileSync(join(ROOT, 'content/work-index.json'), 'utf8')) as WorkIndex).explainers?.[slug];
+
 /** A world's picture for its card: its own thumb, or the article's first picture. */
 const thumbOf = (w: World) => w.thumb || (w.article && /!\[.*\]\((.+)\)/.exec(w.article)?.[1]) || undefined;
 
@@ -540,9 +545,11 @@ function lockForm(l: Locked, up: string, linkedin: string | undefined, id: strin
 
 /** A locked case study's card on the overview: wide, the padlock where the picture would be. */
 function lockedTile(c: Content, l: Locked, up: string): string {
+  const ex = explainerOf(l.slug);
+  const chip = ex ? chipOf({ slug: l.slug, title: l.title }, ex, up + ex.src, `${l.slug}/`, 'Go to the case study') : '';
   return `<div class="qv-tile qv-tile-wide qv-lock-tile" data-lock-tile="${esc(l.slug)}"${l.peek ? ` data-peek="${esc(up + l.peek)}"` : ''}>
       <div class="qv-card">
-        <div class="qv-thumb qv-lock-pic">${padlock(`t-${l.slug}`)}<span class="qv-lock-badge">${LOCK_ICON}Password protected</span></div>
+        <div class="qv-thumb qv-lock-pic">${padlock(`t-${l.slug}`)}<span class="qv-lock-badge">${LOCK_ICON}Password protected</span>${chip}</div>
         <div class="qv-card-body">
           ${l.kicker ? `<p class="qv-kicker">${esc(l.kicker)}</p>` : ''}
           <h2>${esc(l.title)}</h2>
@@ -565,6 +572,7 @@ function lockedPage(c: Content, l: Locked, url: string, assets: Assets): string 
     ${l.kicker ? `<p class="qv-kicker">${esc(l.kicker)}</p>` : ''}
     <h2>${esc(l.title)}</h2>
     <p class="qv-tagline">${esc(l.tagline)}</p>
+    ${explainerPoster(l, (f) => up + f)}
     <div class="qv-lock-stage">
       <div class="qv-lock-card">
         ${padlock(`p-${l.slug}`)}
@@ -697,8 +705,9 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
     .filter((w): w is World => !!w)
     .map((w) => {
       const thumb = thumbOf(w);
+      const ex = index.explainers?.[w.slug];
       return `<li class="qv-more-card">
-        <div class="qv-more-pic">${thumb ? `<img loading="lazy" src="${esc(rel(thumb))}" alt="${esc(w.title)}">` : ''}</div>
+        <div class="qv-more-pic">${thumb ? `<img loading="lazy" src="${esc(rel(thumb))}" alt="${esc(w.title)}">` : ''}${ex ? chipOf(w, ex, rel(ex.src), `${w.slug}/`) : ''}</div>
         <h3>${esc(w.title)}</h3>
         <p>${esc(w.tagline)}</p>
         <a href="${esc(w.slug)}/">Read the case study${ICON.right}</a>
@@ -744,7 +753,7 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
     // a case study with an explainer: a "Watch" chip on its picture opens the video (src/explainer.ts); the rest of the card
     // is still one link to the case study, laid over the card so the chip, a button, can sit above it
     const ex = index.explainers?.[w.slug];
-    const chip = ex ? `<button class="qv-watch" type="button" ${watchAttrs(w, ex, rel(ex.src), `${w.slug}/`)}>${ICON.play}<span>Watch</span><span class="qv-watch-time">${clock(ex.seconds)}</span></button>` : '';
+    const chip = ex ? chipOf(w, ex, rel(ex.src), `${w.slug}/`) : '';
     const pic = `<div class="qv-thumb${index.clips[w.slug]?.frame ? ' qv-thumb-phone' : ''}${index.clips[w.slug]?.paths ? ' qv-thumb-paths' : ''}">${index.clips[w.slug] ? framed(index.clips[w.slug]) : thumb ? `<img loading="lazy" src="${esc(rel(thumb))}" alt="${esc(w.title)}">` : ''}${chip}</div>`;
     const open = ex ? `<div class="qv-card qv-card-split"><a class="qv-card-hit" href="${esc(w.slug)}/" aria-label="${esc(w.title)}: read the case study"></a>` : `<a class="qv-card" href="${esc(w.slug)}/">`;
     const shut = ex ? '</div>' : '</a>';
@@ -950,8 +959,8 @@ export function viewbarHtml(title: string, toc: { id: string; label: string }[],
 }
 
 /** The explainer's poster at the top of a case study: a 16:9 picture, in the page's theme, that opens the video. */
-function explainerPoster(w: World, rel: (s: string) => string): string {
-  const ex = (JSON.parse(readFileSync(join(ROOT, 'content/work-index.json'), 'utf8')) as WorkIndex).explainers?.[w.slug];
+function explainerPoster(w: { slug: string; title: string }, rel: (s: string) => string): string {
+  const ex = explainerOf(w.slug);
   if (!ex) return '';
   const src = rel(ex.src);
   return `<button class="qv-explainer" type="button" ${watchAttrs(w, ex, src, '')}>
