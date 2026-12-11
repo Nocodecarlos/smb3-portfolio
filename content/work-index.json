@@ -17,6 +17,14 @@
   ],
   "more": [
     {
+      "title": "Fitbod AI trainer prototype",
+      "line": "An unofficial concept: an AI trainer inside Fitbod you can talk to between sets, even out of breath.",
+      "image": "content/work-index/fitbod-ai-trainer.jpg",
+      "alt": "The prototype's intro screen: Trained to hear you between sets, over a pink voice wave",
+      "href": "https://claude.ai/artifact/VTZJb3gujqVdKmm2xXtaVB",
+      "linkLabel": "Try the prototype"
+    },
+    {
       "title": "AI Sprinkler Estimator",
       "line": "A widget that reads satellite imagery of a yard and estimates how many sprinkler zones it needs, and what they'll cost.",
       "image": "content/work-index/sprinkler.jpg",
@@ -36,12 +44,6 @@
       "image": "content/work-index/thankfull.jpg",
       "alt": "Thankfull's welcome screen on a phone: Cultivate gratitude, one moment at a time",
       "href": "https://contra.com/p/bXEFFlkF-thankfull-app-vibe-code"
-    },
-    {
-      "title": "Fitbod AI trainer prototype",
-      "line": "A prototype of an AI trainer for Fitbod. In progress; a clip goes here when it's built.",
-      "placeholder": true,
-      "hidden": true
     }
   ],
   "clips": {

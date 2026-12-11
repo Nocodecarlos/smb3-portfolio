@@ -35,7 +35,8 @@ interface WorkIndex {
   /** the labels over the rest of the case studies and over the smaller projects */
   restLabel: string;
   moreLabel: string;
-  more: { title: string; line: string; image?: string; alt?: string; href?: string; placeholder?: boolean; hidden?: boolean }[];
+  /** linkLabel: the link's words, "See it on Contra" unless set */
+  more: { title: string; line: string; image?: string; alt?: string; href?: string; linkLabel?: string; placeholder?: boolean; hidden?: boolean }[];
   /** case studies behind a password, after the featured ones: their card and page are public, their text is sealed (scripts/seal.ts) */
   locked?: Locked[];
 }
@@ -645,7 +646,7 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
         <div class="qv-more-pic${m.placeholder ? ' soon' : ''}">${m.image ? `<img loading="lazy" src="${esc(rel(m.image))}" alt="${esc(m.alt ?? '')}">` : '<span aria-hidden="true">Clip coming soon</span>'}</div>
         <h3>${esc(m.title)}</h3>
         <p>${esc(m.line)}</p>
-        ${m.href ? `<a href="${esc(m.href)}">See it on Contra${ICON.out}</a>` : ''}
+        ${m.href ? `<a href="${esc(m.href)}">${esc(m.linkLabel ?? 'See it on Contra')}${ICON.out}</a>` : ''}
       </li>`,
         )
         .join('\n      ')}
