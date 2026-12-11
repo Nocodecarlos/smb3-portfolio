@@ -884,6 +884,15 @@ html.qv-ask-open, html.qv-ask-open body { overflow: hidden; }
   .qv-lock-pic .qv-padlock { width: 17.5%; margin-top: 22px; }
 }
 
+/* the snarky line under the padlock when someone tries to force it: red, like an error */
+.qv-lock-scold { margin: 0; font: 500 13px/1.45 var(--qv-sans, inherit); text-align: center; color: #c23b2f; opacity: 0; transform: translateY(-4px); pointer-events: none; transition: opacity 0.25s, transform 0.25s; }
+.qv-lock-scold a { color: inherit; text-decoration: underline; pointer-events: auto; }
+.qv-lock-scold.is-on { opacity: 1; transform: none; pointer-events: auto; }
+.qv-lock-pic .qv-lock-scold { position: absolute; left: 14px; right: 14px; bottom: 14px; z-index: 4; }
+.qv-lock-card .qv-lock-scold { margin: -4px 0 12px; min-height: 0; }
+.qv-lock-card .qv-lock-scold:not(.is-on) { height: 0; margin: 0; overflow: hidden; }
+@media (prefers-color-scheme: dark) { .qv-lock-scold { color: #ff8a7e; } }
+
 /* the field: label above, the input and its button in one pressed well, a line under it for hints and comebacks */
 .qv-lock { margin: 20px 0 0; padding-top: 18px; border-top: 1px solid var(--qv-line); }
 .qv-lock-label { display: block; margin: 0 0 8px; font: 500 12px/1.5 var(--qv-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--qv-muted); }
