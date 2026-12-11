@@ -11,8 +11,6 @@
   "card": "star",
   "summary": "A Super Mario Bros. 3 inspired game with a felt texture, built with Claude Code. When the data showed people would rather read than play, I built a plain website next to it: an AI you can ask about my work, and different ways to take in each case study: in depth, highlights, or a podcast-style episode where hosts interview me about the project.",
   "outcomes": [
-    "Before the reading section, 20 visitors opened the case studies, and only 6 cleared a level",
-    "Since it went up, 12 of 13 new visitors read the case studies",
     "An Ask box that answers from my own case studies, in my voice",
     "Every case study, told three ways: in depth, highlights, and an episode read in my cloned voice",
     "Five worlds in felt, with secrets and a cheat-code editor that saves to the site"
