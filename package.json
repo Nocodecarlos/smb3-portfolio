@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "seal": "node scripts/seal.ts"
   },
   "dependencies": {
     "phaser": "^3.90.0",

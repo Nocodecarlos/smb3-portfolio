@@ -36,6 +36,19 @@ interface WorkIndex {
   restLabel: string;
   moreLabel: string;
   more: { title: string; line: string; image?: string; alt?: string; href?: string; placeholder?: boolean; hidden?: boolean }[];
+  /** case studies behind a password, after the featured ones: their card and page are public, their text is sealed (scripts/seal.ts) */
+  locked?: Locked[];
+}
+
+/** A case study behind a password. Its words and pictures live in private/<slug>/ (never in the repo); only the sealed copy ships. */
+interface Locked {
+  slug: string;
+  title: string;
+  tagline: string;
+  kicker: string;
+  role: string;
+  /** the sealed copy under public/, from `npm run seal <slug>` */
+  sealed: string;
 }
 
 interface Content {
@@ -68,7 +81,7 @@ const esc = (s: string) =>
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 /** **bold**, `code` and [links](https://…) inside a line. */
-function inline(s: string): string {
+export function inline(s: string): string {
   return esc(s)
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/`([^`]+)`/g, '<code>$1</code>')
@@ -293,7 +306,7 @@ function plainMd(md: string): string {
  * "> " quotes, "- " and "1. " lists, | tables |, ![caption](path) images, **bold**.
  * `rel` turns a content path into a link from the page being written.
  */
-function mdHtml(md: string, rel: (src: string) => string, h2 = 'h2'): { html: string; toc: { id: string; label: string }[] } {
+export function mdHtml(md: string, rel: (src: string) => string, h2 = 'h2'): { html: string; toc: { id: string; label: string }[] } {
   const h3 = h2 === 'h2' ? 'h3' : 'h4';
   const toc: { id: string; label: string }[] = [];
   const html = md
@@ -374,6 +387,8 @@ interface PageOpts {
   home?: boolean;
   /** The project this page is about, for the nav. */
   current?: string;
+  /** A case study behind a password: kept out of search, and ready for the swoosh in from the card (src/lock.ts). */
+  locked?: boolean;
   body: string;
 }
 
@@ -414,6 +429,7 @@ function topBar(c: Content, up: string, current?: string, home = false): string 
         <nav aria-label="Projects">
           <a href="${up}work/"${current ? '' : ' aria-current="page"'}>All projects</a>
           ${worlds.map((w) => `<a href="${up}work/${esc(w.slug)}/"${w.slug === current ? ' aria-current="page"' : ''}>${esc(w.title)}</a>`).join('\n          ')}
+          ${(c.index.locked ?? []).map((l) => `<a href="${up}work/${esc(l.slug)}/"${l.slug === current ? ' aria-current="page"' : ''}>${esc(l.title)}${LOCK_ICON}</a>`).join('\n          ')}
         </nav>
       </details>`}
       ${k.resume ? `<a class="${home ? 'qv-plain' : 'qv-key'}" href="${up}${esc(k.resume)}" download="Carlos-Velasquez-Resume.pdf"><svg class="qv-key-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M4.75 7 8 10.25 11.25 7M3 13.25h10"/></svg>Resume</a>` : ''}
@@ -421,6 +437,96 @@ function topBar(c: Content, up: string, current?: string, home = false): string 
     </div>
   </div>
 </header>`;
+}
+
+// ---------- Case studies behind a password (content/work-index.json "locked") ----------
+// The sealed copy is the case study's HTML, pictures inside, encrypted with AES-GCM under a key drawn from the
+// password (PBKDF2), by scripts/seal.ts. The page holds no secret: src/lock.ts fetches the sealed copy and opens
+// it in the browser with the password typed into the card. The password itself is never stored anywhere.
+
+/** the small padlock beside a locked case study's name in menus */
+const LOCK_ICON = `<svg class="qv-i qv-lock-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>`;
+
+/** The big padlock: its shackle lifts and its keyhole turns when the password is right (src/lock.ts, quickview.css). */
+const padlock = (id: string) => `<svg class="qv-padlock" viewBox="0 0 120 150" aria-hidden="true">
+  <defs>
+    <linearGradient id="lkb-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b91f0"/><stop offset="1" stop-color="#2459c4"/></linearGradient>
+    <linearGradient id="lks-${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a9afba"/><stop offset=".45" stop-color="#f3f4f6"/><stop offset="1" stop-color="#8d94a1"/></linearGradient>
+  </defs>
+  <g class="lk-shackle"><path d="M37 72V45a23 23 0 0 1 46 0v27" fill="none" stroke="url(#lks-${id})" stroke-width="11" stroke-linecap="round"/></g>
+  <g class="lk-body">
+    <rect x="17" y="64" width="86" height="74" rx="17" fill="url(#lkb-${id})" stroke="#1b459b" stroke-width="1.5"/>
+    <path d="M30 72.5h60" stroke="#fff" stroke-opacity=".38" stroke-width="2.5" stroke-linecap="round"/>
+    <g class="lk-hole"><circle cx="60" cy="96" r="9" fill="#0d275e"/><path d="M60 100v15" stroke="#0d275e" stroke-width="7.5" stroke-linecap="round"/></g>
+  </g>
+</svg>`;
+
+/** The password, right on the card: type, Enter, in. Wrong answers get a line from src/lock.ts. */
+function lockForm(l: Locked, up: string, linkedin: string | undefined, id: string, go: string): string {
+  return `<form class="qv-lock" data-lock data-slug="${esc(l.slug)}" data-src="${esc(up + l.sealed)}" data-go="${esc(go)}" novalidate>
+        <label class="qv-lock-label" for="qv-lock-${id}">Password</label>
+        <div class="qv-lock-field">
+          <input id="qv-lock-${id}" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="Enter the password" aria-describedby="qv-lock-msg-${id}">
+          <button class="qv-lock-send" type="submit" aria-label="Unlock">${ICON.right}</button>
+        </div>
+        <p class="qv-lock-msg" id="qv-lock-msg-${id}" aria-live="polite" data-hint="1">${linkedin ? `No password? <a href="${esc(linkedin)}">Ask me on LinkedIn</a>.` : 'No password? Ask me for one.'}</p>
+      </form>
+      <a class="qv-lock-read" href="${esc(go)}" hidden>Read the case study${ICON.right}</a>`;
+}
+
+/** A locked case study's card on the overview: wide, the padlock where the picture would be. */
+function lockedTile(c: Content, l: Locked, up: string): string {
+  return `<div class="qv-tile qv-tile-wide qv-lock-tile" data-lock-tile="${esc(l.slug)}">
+      <div class="qv-card">
+        <div class="qv-thumb qv-lock-pic">${padlock(`t-${l.slug}`)}<span class="qv-lock-badge">${LOCK_ICON}Password protected</span></div>
+        <div class="qv-card-body">
+          <p class="qv-kicker">${esc(l.kicker)}</p>
+          <h2>${esc(l.title)}</h2>
+          <p class="qv-card-line">${esc(l.tagline)}</p>
+          <p class="qv-card-role">${esc(l.role)}</p>
+          ${lockForm(l, up, c.site.contact.linkedin, `t-${l.slug}`, `${l.slug}/`)}
+        </div>
+      </div>
+    </div>`;
+}
+
+/** A locked case study's own page: the lock until the password opens it, then the case study, put in place by src/lock.ts. */
+function lockedPage(c: Content, l: Locked, url: string, assets: Assets): string {
+  const up = '../../';
+  const next = c.worlds[0];
+  const body = `
+<main class="qv-inner">
+  <article id="qv-${esc(l.slug)}" class="qv-locked">
+    <a class="qv-back" href="../">${ICON.left}All projects</a>
+    <p class="qv-kicker">${esc(l.kicker)}</p>
+    <h2>${esc(l.title)}</h2>
+    <p class="qv-tagline">${esc(l.tagline)}</p>
+    <div class="qv-lock-stage">
+      <div class="qv-lock-card">
+        ${padlock(`p-${l.slug}`)}
+        <p class="qv-lock-why">This one's behind a password: the feature hasn't launched yet.</p>
+        ${lockForm(l, up, c.site.contact.linkedin, `p-${l.slug}`, '')}
+      </div>
+    </div>
+    <div class="qv-lock-content" hidden></div>
+  </article>
+  ${next ? `<a class="qv-next" href="../${esc(next.slug)}/"><span>Next project</span>${esc(next.title)}${ICON.right}</a>` : ''}
+  ${contactHtml(c, up)}
+</main>`;
+  return page(
+    {
+      title: `${l.title}: ${l.tagline} · ${c.site.name}`,
+      description: l.tagline,
+      up,
+      canonical: `${url}work/${l.slug}/`,
+      ld: { '@context': 'https://schema.org', '@type': 'CreativeWork', name: l.title, headline: l.tagline, url: `${url}work/${l.slug}/`, author: { '@type': 'Person', name: c.site.name, url: `${url}work/` } },
+      assets,
+      current: l.slug,
+      locked: true,
+      body,
+    },
+    c,
+  );
 }
 
 function contactHtml(c: Content, up: string): string {
@@ -449,7 +555,11 @@ function page(o: PageOpts, c: Content): string {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(o.title)}</title>
 <meta name="description" content="${esc(o.description)}">
-<link rel="canonical" href="${esc(o.canonical)}">
+<link rel="canonical" href="${esc(o.canonical)}">${o.locked ? `
+<meta name="robots" content="noindex">
+<!-- arriving from the card with the password already right: the lock stays out of sight while the case study opens (src/lock.ts) -->
+<script>try{if(sessionStorage.getItem('qv-lock-swoosh'))document.documentElement.classList.add('qv-swooshing')}catch(e){}</script>
+<style>.qv-swooshing .qv-lock-stage{visibility:hidden}</style>` : ''}
 <link rel="alternate" type="text/plain" title="Portfolio for AI assistants" href="${o.up}llms.txt">
 <meta property="og:title" content="${esc(o.title)}">
 <meta property="og:description" content="${esc(o.description)}">
@@ -602,6 +712,7 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
   <p class="qv-label">Case studies</p>
   <div class="qv-feature">
     ${featured.map((w) => tile(w, true)).join('\n    ')}
+    ${(index.locked ?? []).map((l) => lockedTile(c, l, up)).join('\n    ')}
   </div>
   <section class="qv-rest" aria-labelledby="qv-rest-label">
     <p class="qv-label" id="qv-rest-label">${esc(index.restLabel)}</p>
@@ -884,6 +995,8 @@ function files(c: Content, url: string, assets: Assets): Map<string, string> {
     out.set(`work/${w.slug}/index.html`, projectPage(c, w, url, assets));
     out.set(`work/${w.slug}.md`, projectMd(c, w, url));
   }
+  // the locked ones get a page and nothing else: no Markdown, and they stay out of llms.txt and the sitemap
+  for (const l of c.index.locked ?? []) out.set(`work/${l.slug}/index.html`, lockedPage(c, l, url, assets));
   out.set('resume.md', resumeMd(c, url));
   out.set('llms.txt', llmsTxt(c, url));
   out.set('llms-full.txt', llmsFull(c, url));
