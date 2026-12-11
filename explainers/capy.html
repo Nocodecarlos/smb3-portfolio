@@ -1,0 +1,134 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Permanent+Marker&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--serif:'Source Serif 4',Georgia,serif;--mono:'DM Mono',monospace;--amber:#FBBC48}
+body.light{--paper:#f7f4ee;--ink:#2f2723;--card:#fffdfa;--blue:#2a66d9;--coral:#e0533a;--line:rgba(42,102,217,.16);--line2:rgba(42,102,217,.16);--glow:none;--hlink:#2f2723;--cap:#fffdfa}
+body.dark{--paper:#0b1330;--ink:#f0ece4;--card:#172038;--blue:#82a8f6;--coral:#ff7a5c;--line:rgba(130,168,246,.17);--line2:rgba(130,168,246,.33);--cap:#172038}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--paper)}
+body{color:var(--ink);position:relative;font-family:var(--mono)}
+#bg{position:absolute;inset:0;background-color:var(--paper);background-image:
+ linear-gradient(var(--line) 2px,transparent 2px),linear-gradient(90deg,var(--line) 2px,transparent 2px),
+ linear-gradient(var(--line2) 3px,transparent 3px),linear-gradient(90deg,var(--line2) 3px,transparent 3px);
+ background-size:60px 60px,60px 60px,300px 300px,300px 300px;background-position:-12px -20px}
+body.dark #bg::after{content:"";position:absolute;inset:0;background:radial-gradient(900px 560px at 0 0,rgba(196,70,255,.2),transparent 70%),radial-gradient(900px 560px at 100% 0,rgba(47,110,232,.38),transparent 70%)}
+body.light #bg::after{content:"";position:absolute;inset:0;background:radial-gradient(900px 560px at 0 0,rgba(255,205,120,.35),transparent 70%),radial-gradient(900px 560px at 100% 0,rgba(102,153,255,.3),transparent 70%)}
+.scene{position:absolute;inset:0;display:none}
+.abs{position:absolute}
+.mono{font-family:var(--mono);font-weight:500;letter-spacing:2px;text-transform:uppercase}
+.marker{font-family:'Permanent Marker',cursive;color:var(--ink)}
+h1{font-family:var(--serif);font-weight:600;font-size:112px;line-height:1.06;letter-spacing:-2.5px;position:absolute;left:116px;width:860px;top:150px;color:var(--ink)}
+.hl{position:relative;display:inline-block;z-index:0;white-space:nowrap}
+.hlbg{position:absolute;left:-14px;right:-14px;top:24%;bottom:-2%;background:var(--amber);z-index:-1;border-radius:6px 24px 8px 20px;transform:rotate(-1.6deg)}
+body.dark .hl{color:var(--ink)}
+.cnt{display:inline-block}.cnt-wrap{display:inline-block;min-width:.62em;text-align:left}
+.card{background:var(--card);border:7px solid var(--ink);border-radius:26px;box-shadow:16px 16px 0 var(--ink)}
+.sticker{background:var(--amber);color:#2f2723;border:6px solid var(--ink);border-radius:14px;box-shadow:9px 9px 0 var(--ink);padding:14px 26px;font-size:40px;white-space:nowrap}
+.sticker.w{background:var(--card);color:var(--ink)}
+.sticker.c{background:var(--coral);color:#fff}
+.btn{border:6px solid var(--ink);border-radius:18px;background:var(--card);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:600;font-size:34px}
+.btn.amber{background:var(--amber);color:#2f2723}
+.tile{width:112px;height:140px;border:7px solid var(--ink);border-radius:20px;background:var(--amber);color:#2f2723;font-family:var(--serif);font-weight:600;font-size:84px;display:flex;align-items:center;justify-content:center;box-shadow:7px 7px 0 var(--ink)}
+.fr1{border:5px solid var(--ink);border-radius:12px;background:transparent}
+.fr1.amberbg{background:var(--amber)}
+.term{font-family:var(--mono);font-size:25px;line-height:1.7;padding:22px 30px;text-transform:none;letter-spacing:0}
+svg.d{overflow:visible;filter:url(#wobble)}
+.ink{stroke:var(--ink);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.ink.fc{fill:var(--card)}.ink.fb{fill:var(--blue)}.ink.fa{fill:var(--amber)}.ink.fr{fill:var(--coral)}.ink.fi{fill:var(--ink)}
+#cap{position:absolute;left:260px;right:260px;top:890px;height:130px;display:none;align-items:center;justify-content:center;text-align:center;padding:8px 30px;background:var(--cap);border:7px solid var(--ink);border-radius:26px;box-shadow:12px 12px 0 var(--ink)}
+#cap .tx{font-family:'Permanent Marker',cursive;font-size:54px;color:var(--ink);white-space:nowrap}
+#cap .cw{padding:0 .13em;border-radius:10px}
+#cap .cw.on{background:var(--amber);color:#2f2723}
+#top{position:absolute;left:116px;right:116px;top:52px;font-size:22px;opacity:.7;display:flex;justify-content:space-between;color:var(--ink)}
+</style></head>
+<body class="light"><svg width="0" height="0" style="position:absolute"><defs>
+<filter id="wobble" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="9"/></filter>
+</defs></svg>
+<div id="bg"></div>
+<div id="top" class="mono"><span>// launch the capy — the short version</span><span id="sc">1/8</span></div>
+<div class="scene" id="s1"><h1 style="font-size:104px" data-fx="pop" data-at="w0" >Could I make<br>a video game<br>and <span class="hl"><span class="hlbg" data-fx="swipe" data-at="w8" data-dur=".35"></span>ship it?</span></h1><svg class="abs d" style="left:0;top:0" width="1920" height="1080" viewBox="0 0 1920 1080"><g data-fx="pop" data-at="w4" data-origin="1500px 440px"><rect class="ink fc" x="1250" y="150" width="500" height="640" rx="46"/></g>
+  <path class="ink" d="M1420 360 q0 -90 80 -90 q80 0 80 76 q0 54 -54 88 q-30 22 -30 64 v12" style="stroke:var(--coral);stroke-width:20" data-fx="draw" data-at="w4" data-delay=".15" data-dur=".9"/>
+  <g data-fx="pop" data-at="w4" data-delay="1.0" data-origin="1500px 640px"><circle cx="1500" cy="640" r="16" style="fill:var(--coral)"/></g></svg></div>
+<div class="scene" id="s2"><h1 style="font-size:100px" data-fx="pop" data-at="w0" >Slingshot a<br>capybara <span class="hl"><span class="hlbg" data-fx="swipe" data-at="w7" data-dur=".35"></span>as high</span><br>as you can.</h1>
+ <svg class="abs d" style="left:0;top:0" width="1920" height="1080" viewBox="0 0 1920 1080"><path class="ink" d="M1250 700 v-120 M1250 580 l-62 -88 M1250 580 l62 -88" style="stroke-width:14"/><g data-fx="pop" data-at="w5" data-origin="1250px 440px"><ellipse class="ink fa" cx="1250" cy="440" rx="78" ry="60"/><circle class="ink fa" cx="1188" cy="388" r="16" style="stroke-width:6"/><circle class="ink fi" cx="1288" cy="426" r="9" style="stroke-width:0"/><path class="ink" d="M1308 450 q10 8 20 0" style="stroke-width:6"/></g>
+   <path class="ink" d="M1340 400 q200 -300 380 -150" style="stroke-dasharray:16 16;stroke-width:8" data-fx="draw" data-at="w7" data-dur=".8"/>
+   <g data-fx="pop" data-at="w7" data-delay=".6" data-origin="1700px 230px"><ellipse class="ink fc" cx="1700" cy="230" rx="90" ry="48"/><ellipse class="ink fc" cx="1640" cy="250" rx="60" ry="38"/></g></svg></div>
+<div class="scene" id="s3"><h1 style="font-size:112px" data-fx="pop" data-at="w1" >Designed,<br>drawn, and<br><span class="hl"><span class="hlbg" data-fx="swipe" data-at="w8" data-dur=".35"></span>built solo.</span></h1><div class="abs card" style="left:1000px;top:140px;width:780px;height:446px" data-fx="pop" data-at="w1" data-origin="1390px 363px">
+   <div class="mono" style="font-size:24px;padding:26px 36px 0;color:var(--blue)">one person</div>
+   <div class="abs btn" style="left:36px;top:86px;width:708px;height:84px;justify-content:flex-start;padding-left:30px;font-size:36px" data-fx="pop" data-at="w1" >Design</div>
+   <div class="abs btn" style="left:36px;top:198px;width:708px;height:84px;justify-content:flex-start;padding-left:30px;font-size:36px" data-fx="pop" data-at="w3" >Art</div>
+   <div class="abs btn amber" style="left:36px;top:310px;width:708px;height:84px;justify-content:flex-start;padding-left:30px;font-size:36px" data-fx="pop" data-at="w6" >Code, with Claude Code</div>
+ </div></div>
+<div class="scene" id="s4"><h1 style="font-size:112px" data-fx="pop" data-at="w0" >7 sky zones,<br>ground to<br><span class="hl"><span class="hlbg" data-fx="swipe" data-at="w8" data-dur=".35"></span>the moon.</span></h1>
+ <svg class="abs d" style="left:0;top:0" width="1920" height="1080" viewBox="0 0 1920 1080"><g data-fx="pop" data-at="w0" data-delay="0.00" data-dur=".22" data-origin="1500px 690px"><rect class="ink fb" x="1290" y="660" width="420" height="68" rx="14" style="stroke-width:6"/></g><g data-fx="pop" data-at="w0" data-delay="0.16" data-dur=".22" data-origin="1500px 614px"><rect class="ink fa" x="1290" y="584" width="420" height="68" rx="14" style="stroke-width:6"/></g><g data-fx="pop" data-at="w0" data-delay="0.32" data-dur=".22" data-origin="1500px 538px"><rect class="ink fb" x="1290" y="508" width="420" height="68" rx="14" style="stroke-width:6"/></g><g data-fx="pop" data-at="w0" data-delay="0.48" data-dur=".22" data-origin="1500px 462px"><rect class="ink fa" x="1290" y="432" width="420" height="68" rx="14" style="stroke-width:6"/></g><g data-fx="pop" data-at="w0" data-delay="0.64" data-dur=".22" data-origin="1500px 386px"><rect class="ink fb" x="1290" y="356" width="420" height="68" rx="14" style="stroke-width:6"/></g><g data-fx="pop" data-at="w0" data-delay="0.80" data-dur=".22" data-origin="1500px 310px"><rect class="ink fa" x="1290" y="280" width="420" height="68" rx="14" style="stroke-width:6"/></g><g data-fx="pop" data-at="w0" data-delay="0.96" data-dur=".22" data-origin="1500px 234px"><rect class="ink fb" x="1290" y="204" width="420" height="68" rx="14" style="stroke-width:6"/></g>
+   <g data-fx="pop" data-at="w8" data-origin="1500px 140px"><circle class="ink fc" cx="1500" cy="130" r="64"/><circle class="ink" cx="1480" cy="118" r="13" style="stroke-width:5"/><circle class="ink" cx="1524" cy="150" r="9" style="stroke-width:5"/></g></svg>
+ <div class="abs sticker w mono" style="left:1000px;top:770px;transform:rotate(-2deg);font-size:34px" data-fx="pop" data-at="w9" data-rot="-2">bounce. dodge. upgrade.</div></div>
+<div class="scene" id="s5"><h1 style="font-size:112px" data-fx="pop" data-at="w0" >Ads you can<br><span class="hl"><span class="hlbg" data-fx="swipe" data-at="w9" data-dur=".35"></span>jump on.</span></h1>
+ <svg class="abs d" style="left:0;top:0" width="1920" height="1080" viewBox="0 0 1920 1080"><g data-fx="pop" data-at="w6" data-origin="1500px 480px"><rect class="ink fc" x="1260" y="330" width="480" height="260" rx="24"/><path class="ink" d="M1340 590 v120 M1660 590 v120" style="stroke-width:12"/></g>
+   <g data-fx="pop" data-at="w6" data-delay=".2" data-origin="1500px 460px"><text x="1500" y="490" text-anchor="middle" style="font:400 150px 'Permanent Marker';fill:var(--blue)">AD</text></g>
+   <g data-fx="pop" data-at="w9" data-origin="1380px 200px"><ellipse class="ink fa" cx="1380" cy="200" rx="78" ry="60"/><circle class="ink fa" cx="1318" cy="148" r="16" style="stroke-width:6"/><circle class="ink fi" cx="1418" cy="186" r="9" style="stroke-width:0"/><path class="ink" d="M1438 210 q10 8 20 0" style="stroke-width:6"/></g>
+   <path class="ink" d="M1470 230 q50 40 40 80" style="stroke-width:8" data-fx="draw" data-at="w9" data-delay=".3" data-dur=".4"/></svg></div>
+<div class="scene" id="s6"><h1 style="font-size:112px" data-fx="pop" data-at="w1" >Free, and<br>live on the<br><span class="hl"><span class="hlbg" data-fx="swipe" data-at="w6" data-dur=".35"></span>App Store.</span></h1><svg class="abs d" style="left:0;top:0" width="1920" height="1080" viewBox="0 0 1920 1080"><g data-fx="pop" data-at="w3" data-origin="1455px 450px">
+   <rect class="ink fc" x="1290" y="130" width="330" height="640" rx="52"/>
+   <path class="ink" d="M1400 166 h110" style="stroke-width:9"/>
+   <rect class="ink fa" x="1330" y="570" width="250" height="84" rx="22" style="stroke-width:6"/>
+  </g></svg><div class="abs marker" style="left:1320px;top:280px;width:270px;text-align:center;font-size:44px;line-height:1.15" data-fx="pop" data-at="w3" data-delay=".2">Launch<br>the Capy</div><div class="abs sticker c mono" style="left:1000px;top:740px;transform:rotate(-3deg);font-size:44px" data-fx="pop" data-at="w1" data-rot="-3">free</div></div>
+<div class="scene" id="s7"><h1 style="font-size:100px" data-fx="pop" data-at="w1" >The hard part<br>wasn't the art.<br>It was the <span class="hl"><span class="hlbg" data-fx="swipe" data-at="w10" data-dur=".35"></span>loop.</span></h1>
+ <svg class="abs d" style="left:0;top:0" width="1920" height="1080" viewBox="0 0 1920 1080"><path class="ink" d="M1500 250 A180 180 0 1 1 1344 340" style="stroke-width:14" data-fx="draw" data-at="w9" data-dur=".8"/>
+   <path class="ink" d="M1343 392 L1344 340 L1302 366" style="stroke-width:14" data-fx="draw" data-at="w9" data-delay=".7" data-dur=".2"/></svg>
+ <div class="abs marker" style="left:1390px;top:340px;width:220px;font-size:50px;text-align:center;line-height:1.15" data-fx="pop" data-at="w10" >launch<br>bounce<br>coins</div></div>
+<div class="scene" id="s8"><h1 style="font-size:96px" data-fx="pop" data-at="w0" >Read how I built it,<br>and what I <span class="hl"><span class="hlbg" data-fx="swipe" data-at="w8" data-dur=".35"></span>learned.</span></h1><svg class="abs d" style="left:0;top:0" width="1920" height="1080" viewBox="0 0 1920 1080"><g data-fx="pop" data-at="w0" data-origin="1400px 450px">
+   <rect class="ink fc" x="1230" y="170" width="420" height="540" rx="26"/>
+   <path class="ink" d="M1290 270 h300 M1290 340 h300 M1290 410 h240 M1290 500 h300 M1290 570 h200" style="stroke-width:9"/>
+   <rect class="ink fa" x="1290" y="610" width="140" height="48" rx="12" style="stroke-width:6"/></g></svg><div class="abs sticker  mono" style="left:116px;top:640px;transform:rotate(-2deg);font-size:40px" data-fx="pop" data-at="w3" data-rot="-2">the case study</div></div>
+<div id="cap"><div class="tx" id="captx"></div></div>
+<script src="build/capy-data.js"></script>
+<script>const R=window.REEL, S=R.scenes;
+const $=(s,r=document)=>[...r.querySelectorAll(s)];
+document.body.className=new URLSearchParams(location.search).get('theme')==='dark'?'dark':'light';
+// resolve cues
+function resolve(el,sc){const v=el.dataset.at; if(v===undefined) return null;
+ if(v==='end') return sc.speechEnd+0.2;
+ if(v[0]==='w'){const w=sc.words[+v.slice(1)]; return w?Math.max(0,w.s-0.08):0;} return +v;}
+function resolveEnd(el,sc,key){const v=el.dataset[key]; if(v[0]==='w'){const w=sc.words[+v.slice(1)];return w?w.s:0;} return +v;}
+const eo=p=>1-Math.pow(1-p,3), eb=p=>{const c=1.9;return 1+(c+1)*Math.pow(p-1,3)+c*Math.pow(p-1,2)};
+const cl=x=>Math.max(0,Math.min(1,x));
+// caption chunks
+S.forEach(sc=>{ sc.chunks=[]; let cur=[]; sc.words.forEach((w,i)=>{cur.push(i); if(/[.,?!]$/.test(w.w)||cur.length>=4){sc.chunks.push(cur);cur=[];}}); if(cur.length)sc.chunks.push(cur); });
+const sceneEls=S.map(s=>document.getElementById('s'+s.n));
+const cap=document.getElementById('cap'), captx=document.getElementById('captx'), scl=document.getElementById('sc');
+let lastCap='';
+window.renderAt=function(T){
+ let idx=S.findIndex(s=>T>=s.start&&T<s.start+s.dur); if(idx<0) idx=S.length-1;
+ const sc=S[idx], t=T-sc.start;
+ sceneEls.forEach((e,i)=>e.style.display=i===idx?'block':'none');
+ scl.textContent=sc.n+'/'+S.length;
+ const el0=sceneEls[idx];
+ // scene entrance
+ const ent=cl(t/0.14); el0.style.opacity=ent; el0.style.transform=`translateY(${(1-eo(ent))*36}px)`;
+ $('[data-fx]',el0).forEach(el=>{
+  const fx=el.dataset.fx; let at=resolve(el,sc); if(at===null)return; at+=+(el.dataset.delay||0); const dur=+(el.dataset.dur||.3);
+  const p=cl((t-at)/dur); const rot=el.dataset.rot?`rotate(${el.dataset.rot}deg)`:'';
+  if(fx==='pop'){ el.style.opacity=p>0?1:0; const s=p>0?.55+.45*eb(p):.55; el.style.transformOrigin=el.dataset.origin||'center center'; el.style.transform=`${rot} scale(${s})`; }
+  else if(fx==='count'){ el.style.opacity=p>0?1:0; const rot2=el.dataset.rot?`rotate(${el.dataset.rot}deg)`:''; el.style.transform=rot2+` scale(${p>0?.6+.4*eb(Math.min(1,p*1.6)):.6})`; const c=el.classList.contains('cnt')?el:el.querySelector('.cnt'); c.textContent=Math.round((+el.dataset.from||0)+(+el.dataset.to-(+el.dataset.from||0))*eo(p))+(p>=1?el.dataset.suffix||'':''); }
+  else if(fx==='out'){ el.style.opacity=1-eo(p); }
+  else if(fx==='grow2'){ el.style.transformBox='fill-box'; el.style.transformOrigin='0% 50%'; el.style.transform=`scaleX(${eo(p)})`; el.style.opacity=p>0?1:0; }
+  else if(fx==='fade'){ el.style.opacity=p; }
+  else if(fx==='swipe'){ el.style.clipPath=`inset(0 ${(1-eo(p))*100}% 0 0)`; }
+  else if(fx==='draw'){ el.setAttribute('pathLength','1'); el.style.strokeDasharray='1 1.01'; el.style.strokeDashoffset=String(1-eo(p)); el.style.opacity=p>0?1:0; }
+  else if(fx==='grow'){ const b=el.getBBox(); el.style.transformBox='fill-box'; el.style.transformOrigin='50% 100%'; el.style.transform=`scaleY(${eo(p)})`; el.style.opacity=p>0?1:0; }
+  else if(fx==='shrinkx'){ const e=resolveEnd(el,sc,'end'); const q=cl((t-at)/Math.max(.1,e-at)); const f=+el.dataset.from,to=+el.dataset.to; el.style.transformBox='fill-box'; el.style.transformOrigin='0% 50%'; el.style.transform=`scaleX(${f+(to-f)*q})`; el.style.opacity=t>=at-.3?1:0;
+     if(el.dataset.coralAt){ el.setAttribute('fill', q>.6?'#e0533a':'#2a66d9'); } }
+  else if(fx==='spin'){ const e=resolveEnd(el,sc,'end'); const q=cl((t-at)/Math.max(.1,e-at)); el.style.transformOrigin=`${el.dataset.cx}px ${el.dataset.cy}px`; el.style.transform=`rotate(${eo(q)*360*+el.dataset.turns}deg)`; el.style.opacity=1; }
+  else if(fx==='scrollY'){ const sp=+el.dataset.speed, pe=+el.dataset.period; const d=t>at?((t-at)*sp)%pe:0; el.style.transform=`translateY(${-d}px)`; }
+  else if(fx==='ripple'){ const cx=+el.dataset.cx, cy=+el.dataset.cy; const ph=t>at?(((t-at)%0.9)/0.9):0; const c=el.firstElementChild; c.setAttribute('cx',cx); c.setAttribute('cy',cy); c.setAttribute('r',20+ph*80); el.style.opacity=t>at?1-ph:0; }
+  else if(fx==='drift'){ const pa=resolve({dataset:{at:el.dataset.popat}},sc); const pp=cl((t-pa)/.4); const q=cl((t-at)/(+el.dataset.fade)); el.style.opacity=pp>0?(1-q):0; el.style.transform=`translate(${q*+el.dataset.dx}px,${q*+el.dataset.dy}px) scale(${pp>0?.55+.45*eb(pp):.55})`; }
+ });
+ // captions
+ let html='', show=false;
+ if(t<sc.speechEnd+.1){ const ci=sc.chunks.findIndex(ch=>t<(sc.words[ch.at(-1)].e+.12)); const ch=sc.chunks[ci<0?sc.chunks.length-1:ci];
+  if(t>=sc.words[0].s-.1 && ch){ show=true; html=ch.map(i=>{const w=sc.words[i];return `<span class="cw${t>=w.s-.03&&t<w.e+.05?' on':''}">${w.w}</span>`}).join(' '); } }
+ cap.style.display=show?'flex':'none'; if(html!==lastCap){captx.innerHTML=html;lastCap=html;}
+};
+document.fonts.ready.then(()=>{window.READY=true; renderAt(0);});
+</script></body></html>

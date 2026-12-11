@@ -1,0 +1,140 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Permanent+Marker&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--serif:'Source Serif 4',Georgia,serif;--mono:'DM Mono',monospace;--amber:#FBBC48}
+body.light{--paper:#f7f4ee;--ink:#2f2723;--card:#fffdfa;--blue:#2a66d9;--coral:#e0533a;--line:rgba(42,102,217,.16);--line2:rgba(42,102,217,.16);--glow:none;--hlink:#2f2723;--cap:#fffdfa}
+body.dark{--paper:#0b1330;--ink:#f0ece4;--card:#172038;--blue:#82a8f6;--coral:#ff7a5c;--line:rgba(130,168,246,.17);--line2:rgba(130,168,246,.33);--cap:#172038}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--paper)}
+body{color:var(--ink);position:relative;font-family:var(--mono)}
+#bg{position:absolute;inset:0;background-color:var(--paper);background-image:
+ linear-gradient(var(--line) 2px,transparent 2px),linear-gradient(90deg,var(--line) 2px,transparent 2px),
+ linear-gradient(var(--line2) 3px,transparent 3px),linear-gradient(90deg,var(--line2) 3px,transparent 3px);
+ background-size:60px 60px,60px 60px,300px 300px,300px 300px;background-position:-12px -20px}
+body.dark #bg::after{content:"";position:absolute;inset:0;background:radial-gradient(900px 560px at 0 0,rgba(196,70,255,.2),transparent 70%),radial-gradient(900px 560px at 100% 0,rgba(47,110,232,.38),transparent 70%)}
+body.light #bg::after{content:"";position:absolute;inset:0;background:radial-gradient(900px 560px at 0 0,rgba(255,205,120,.35),transparent 70%),radial-gradient(900px 560px at 100% 0,rgba(102,153,255,.3),transparent 70%)}
+.scene{position:absolute;inset:0;display:none}
+.abs{position:absolute}
+.mono{font-family:var(--mono);font-weight:500;letter-spacing:2px;text-transform:uppercase}
+.marker{font-family:'Permanent Marker',cursive;color:var(--ink)}
+h1{font-family:var(--serif);font-weight:600;font-size:112px;line-height:1.06;letter-spacing:-2.5px;position:absolute;left:116px;width:860px;top:150px;color:var(--ink)}
+.hl{position:relative;display:inline-block;z-index:0;white-space:nowrap}
+.hlbg{position:absolute;left:-14px;right:-14px;top:24%;bottom:-2%;background:var(--amber);z-index:-1;border-radius:6px 24px 8px 20px;transform:rotate(-1.6deg)}
+body.dark .hl{color:var(--ink)}
+.cnt{display:inline-block}.cnt-wrap{display:inline-block;min-width:.62em;text-align:left}
+.card{background:var(--card);border:7px solid var(--ink);border-radius:26px;box-shadow:16px 16px 0 var(--ink)}
+.sticker{background:var(--amber);color:#2f2723;border:6px solid var(--ink);border-radius:14px;box-shadow:9px 9px 0 var(--ink);padding:14px 26px;font-size:40px;white-space:nowrap}
+.sticker.w{background:var(--card);color:var(--ink)}
+.sticker.c{background:var(--coral);color:#fff}
+.btn{border:6px solid var(--ink);border-radius:18px;background:var(--card);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:600;font-size:34px}
+.btn.amber{background:var(--amber);color:#2f2723}
+.tile{width:112px;height:140px;border:7px solid var(--ink);border-radius:20px;background:var(--amber);color:#2f2723;font-family:var(--serif);font-weight:600;font-size:84px;display:flex;align-items:center;justify-content:center;box-shadow:7px 7px 0 var(--ink)}
+.fr1{border:5px solid var(--ink);border-radius:12px;background:transparent}
+.fr1.amberbg{background:var(--amber)}
+.term{font-family:var(--mono);font-size:25px;line-height:1.7;padding:22px 30px;text-transform:none;letter-spacing:0}
+svg.d{overflow:visible;filter:url(#wobble)}
+.ink{stroke:var(--ink);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.ink.fc{fill:var(--card)}.ink.fb{fill:var(--blue)}.ink.fa{fill:var(--amber)}.ink.fr{fill:var(--coral)}.ink.fi{fill:var(--ink)}
+#cap{position:absolute;left:260px;right:260px;top:890px;height:130px;display:none;align-items:center;justify-content:center;text-align:center;padding:8px 30px;background:var(--cap);border:7px solid var(--ink);border-radius:26px;box-shadow:12px 12px 0 var(--ink)}
+#cap .tx{font-family:'Permanent Marker',cursive;font-size:54px;color:var(--ink);white-space:nowrap}
+#cap .cw{padding:0 .13em;border-radius:10px}
+#cap .cw.on{background:var(--amber);color:#2f2723}
+#top{position:absolute;left:116px;right:116px;top:52px;font-size:22px;opacity:.7;display:flex;justify-content:space-between;color:var(--ink)}
+</style></head>
+<body class="light"><svg width="0" height="0" style="position:absolute"><defs>
+<filter id="wobble" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="9"/></filter>
+</defs></svg>
+<div id="bg"></div>
+<div id="top" class="mono"><span>// this portfolio — the short version</span><span id="sc">1/8</span></div>
+<div class="scene" id="s1"><h1 style="font-size:100px" data-fx="pop" data-at="w0" >A portfolio<br>that's a game.<br><span class="hl"><span class="hlbg" data-fx="swipe" data-at="w8" data-dur=".35"></span>Nobody played.</span></h1>
+ <svg class="abs d" style="left:0;top:0" width="1920" height="1080" viewBox="0 0 1920 1080"><g data-fx="pop" data-at="w6" data-origin="1500px 440px"><rect class="ink fc" x="1230" y="300" width="540" height="260" rx="120"/>
+   <path class="ink" d="M1340 400 v90 M1295 445 h90" style="stroke-width:16"/>
+   <circle class="ink fb" cx="1640" cy="420" r="30"/><circle class="ink fa" cx="1700" cy="480" r="30"/></g>
+   <path class="ink" d="M1440 190 q0 -80 70 -80 q70 0 70 62 q0 44 -52 72 q-18 10 -18 36 v6" style="stroke:var(--coral);stroke-width:16" data-fx="draw" data-at="w8" data-dur=".7"/>
+   <g data-fx="pop" data-at="w8" data-delay=".7" data-origin="1510px 330px"><circle cx="1510" cy="296" r="11" style="fill:var(--coral)"/></g></svg></div>
+<div class="scene" id="s2"><h1 style="font-size:100px" data-fx="pop" data-at="w1" >A felt game,<br>built with<br><span class="hl"><span class="hlbg" data-fx="swipe" data-at="w12" data-dur=".35"></span>Claude Code.</span></h1>
+ <svg class="abs d" style="left:0;top:0" width="1920" height="1080" viewBox="0 0 1920 1080"><g data-fx="pop" data-at="w4" data-origin="1400px 500px">
+   <rect class="ink fa" x="1330" y="250" width="150" height="150" rx="22"/></g>
+   <g data-fx="pop" data-at="w4" data-delay=".15" data-origin="1400px 500px"><text x="1405" y="368" text-anchor="middle" style="font:400 110px 'Permanent Marker';fill:#2f2723">?</text></g>
+   <g data-fx="pop" data-at="w10" data-delay="0.00" data-origin="1100px 620px"><rect class="ink fa" x="1050" y="560" width="130" height="110" rx="14" style="fill:var(--coral);stroke-width:7"/></g><g data-fx="pop" data-at="w10" data-delay="0.10" data-origin="1240px 620px"><rect class="ink fa" x="1190" y="560" width="130" height="110" rx="14" style="fill:var(--coral);stroke-width:7"/></g><g data-fx="pop" data-at="w10" data-delay="0.20" data-origin="1380px 620px"><rect class="ink fa" x="1330" y="560" width="130" height="110" rx="14" style="fill:var(--coral);stroke-width:7"/></g><g data-fx="pop" data-at="w10" data-delay="0.30" data-origin="1520px 620px"><rect class="ink fa" x="1470" y="560" width="130" height="110" rx="14" style="fill:var(--coral);stroke-width:7"/></g><g data-fx="pop" data-at="w10" data-delay="0.40" data-origin="1660px 620px"><rect class="ink fa" x="1610" y="560" width="130" height="110" rx="14" style="fill:var(--coral);stroke-width:7"/></g></svg>
+ <div class="abs sticker w mono" style="left:1100px;top:760px;transform:rotate(-2deg);font-size:36px" data-fx="pop" data-at="w10" data-rot="-2">stitched in felt</div></div>
+<div class="scene" id="s3"><h1 style="font-size:112px" data-fx="pop" data-at="w0" >20 came.<br><span class="hl"><span class="hlbg" data-fx="swipe" data-at="w14" data-dur=".35"></span>6 cleared</span><br>a level.</h1><div class="abs card" style="left:1000px;top:170px;width:760px;height:400px" data-fx="pop" data-at="w6" data-origin="1380px 370px">
+   <div class="mono" style="font-size:22px;padding:24px 36px 0;color:var(--blue)">visitors</div></div>
+ <svg class="abs d" style="left:0;top:0" width="1920" height="1080" viewBox="0 0 1920 1080"><g><text x="1040" y="290" style="font:500 26px var(--mono);fill:var(--ink);opacity:.8;text-transform:uppercase;letter-spacing:2px" data-fx="fade" data-at="w6">opened the case studies</text>
+    <rect class="ink" x="1040" y="308" width="560" height="64" rx="14" style="fill:var(--blue)" data-fx="grow2" data-at="w6" data-dur=".6"/>
+    <text x="1620" y="356" style="font:500 40px var(--mono);fill:var(--ink)" data-fx="fade" data-at="w6" data-delay=".5">20</text></g>
+   <g><text x="1040" y="440" style="font:500 26px var(--mono);fill:var(--ink);opacity:.8;text-transform:uppercase;letter-spacing:2px" data-fx="fade" data-at="w14">cleared a level</text>
+    <rect class="ink" x="1040" y="458" width="168" height="64" rx="14" style="fill:var(--coral)" data-fx="grow2" data-at="w14" data-dur=".6"/>
+    <text x="1228" y="506" style="font:500 40px var(--mono);fill:var(--ink)" data-fx="fade" data-at="w14" data-delay=".5">6</text></g></svg></div>
+<div class="scene" id="s4"><h1 style="font-size:112px" data-fx="pop" data-at="w0" >A plain site,<br>with an<br><span class="hl"><span class="hlbg" data-fx="swipe" data-at="w11" data-dur=".35"></span>Ask box.</span></h1><div class="abs card" style="left:1000px;top:140px;width:780px;height:334px" data-fx="pop" data-at="w4" data-origin="1390px 307px">
+   <div class="mono" style="font-size:24px;padding:26px 36px 0;color:var(--blue)">ask me anything</div>
+   <div class="abs btn" style="left:36px;top:86px;width:708px;height:84px;justify-content:flex-start;padding-left:30px;font-size:36px" data-fx="pop" data-at="w11" >How would you help my team?</div>
+   <div class="abs btn amber" style="left:36px;top:198px;width:708px;height:84px;justify-content:flex-start;padding-left:30px;font-size:36px" data-fx="pop" data-at="w14" >Answers from my case studies</div>
+ </div></div>
+<div class="scene" id="s5"><h1 style="font-size:112px" data-fx="pop" data-at="w0" >Three ways<br>to take it<br><span class="hl"><span class="hlbg" data-fx="swipe" data-at="w10" data-dur=".35"></span>in.</span></h1><div class="abs card" style="left:1000px;top:140px;width:780px;height:446px" data-fx="pop" data-at="w1" data-origin="1390px 363px">
+   <div class="mono" style="font-size:24px;padding:26px 36px 0;color:var(--blue)">every case study</div>
+   <div class="abs btn" style="left:36px;top:86px;width:708px;height:84px;justify-content:flex-start;padding-left:30px;font-size:36px" data-fx="pop" data-at="w6" >In depth</div>
+   <div class="abs btn" style="left:36px;top:198px;width:708px;height:84px;justify-content:flex-start;padding-left:30px;font-size:36px" data-fx="pop" data-at="w7" >Highlights</div>
+   <div class="abs btn amber" style="left:36px;top:310px;width:708px;height:84px;justify-content:flex-start;padding-left:30px;font-size:36px" data-fx="pop" data-at="w10" >An episode</div>
+ </div></div>
+<div class="scene" id="s6"><h1 style="font-size:112px" data-fx="pop" data-at="w0" >12 of 13<br>new visitors<br><span class="hl"><span class="hlbg" data-fx="swipe" data-at="w9" data-dur=".35"></span>read.</span></h1><div class="abs card" style="left:1020px;top:170px;width:760px;height:440px" data-fx="pop" data-at="w4" data-origin="1400px 390px">
+   <div class="mono" style="font-size:24px;padding:28px 40px 0;color:var(--blue)">new visitors who read the case studies</div>
+   <div class="abs marker" style="left:40px;top:120px;font-size:230px;line-height:1;color:var(--blue)"><span class="cnt-wrap"><span class="cnt" data-fx="count" data-at="w4" data-from="0" data-to="12" data-dur="1" data-suffix="/13">0</span></span></div>
+ </div></div>
+<div class="scene" id="s7"><h1 style="font-size:112px" data-fx="pop" data-at="w0" >Build what<br>you want.<br>Then <span class="hl"><span class="hlbg" data-fx="swipe" data-at="w6" data-dur=".35"></span>listen.</span></h1><div class="abs card" style="left:1010px;top:290px;width:340px;height:240px;padding:22px 24px;font-family:var(--serif);font-weight:600;font-size:46px;line-height:1.12" data-fx="pop" data-at="w0" data-origin="1180px 410px">Build what you want</div>
+ <div class="abs card" style="left:1440px;top:290px;width:340px;height:240px;padding:22px 24px;font-family:var(--serif);font-weight:600;font-size:46px;line-height:1.12" data-fx="pop" data-at="w6" data-origin="1610px 410px">Listen to the data</div><svg class="abs d" style="left:0;top:0" width="1920" height="1080" viewBox="0 0 1920 1080"><path class="ink" d="M1358 410 h70 m-16 -16 l16 16 l-16 16" style="stroke-width:9" data-fx="draw" data-at="w6" data-dur=".3"/></svg></div>
+<div class="scene" id="s8"><h1 style="font-size:112px" data-fx="pop" data-at="w0" >Read how it went,<br>and what I <span class="hl"><span class="hlbg" data-fx="swipe" data-at="w7" data-dur=".35"></span>learned.</span></h1><svg class="abs d" style="left:0;top:0" width="1920" height="1080" viewBox="0 0 1920 1080"><g data-fx="pop" data-at="w0" data-origin="1400px 450px">
+   <rect class="ink fc" x="1230" y="170" width="420" height="540" rx="26"/>
+   <path class="ink" d="M1290 270 h300 M1290 340 h300 M1290 410 h240 M1290 500 h300 M1290 570 h200" style="stroke-width:9"/>
+   <rect class="ink fa" x="1290" y="610" width="140" height="48" rx="12" style="stroke-width:6"/></g></svg><div class="abs sticker  mono" style="left:116px;top:640px;transform:rotate(-2deg);font-size:40px" data-fx="pop" data-at="w1" data-rot="-2">the case study</div></div>
+<div id="cap"><div class="tx" id="captx"></div></div>
+<script src="build/portfolio-data.js"></script>
+<script>const R=window.REEL, S=R.scenes;
+const $=(s,r=document)=>[...r.querySelectorAll(s)];
+document.body.className=new URLSearchParams(location.search).get('theme')==='dark'?'dark':'light';
+// resolve cues
+function resolve(el,sc){const v=el.dataset.at; if(v===undefined) return null;
+ if(v==='end') return sc.speechEnd+0.2;
+ if(v[0]==='w'){const w=sc.words[+v.slice(1)]; return w?Math.max(0,w.s-0.08):0;} return +v;}
+function resolveEnd(el,sc,key){const v=el.dataset[key]; if(v[0]==='w'){const w=sc.words[+v.slice(1)];return w?w.s:0;} return +v;}
+const eo=p=>1-Math.pow(1-p,3), eb=p=>{const c=1.9;return 1+(c+1)*Math.pow(p-1,3)+c*Math.pow(p-1,2)};
+const cl=x=>Math.max(0,Math.min(1,x));
+// caption chunks
+S.forEach(sc=>{ sc.chunks=[]; let cur=[]; sc.words.forEach((w,i)=>{cur.push(i); if(/[.,?!]$/.test(w.w)||cur.length>=4){sc.chunks.push(cur);cur=[];}}); if(cur.length)sc.chunks.push(cur); });
+const sceneEls=S.map(s=>document.getElementById('s'+s.n));
+const cap=document.getElementById('cap'), captx=document.getElementById('captx'), scl=document.getElementById('sc');
+let lastCap='';
+window.renderAt=function(T){
+ let idx=S.findIndex(s=>T>=s.start&&T<s.start+s.dur); if(idx<0) idx=S.length-1;
+ const sc=S[idx], t=T-sc.start;
+ sceneEls.forEach((e,i)=>e.style.display=i===idx?'block':'none');
+ scl.textContent=sc.n+'/'+S.length;
+ const el0=sceneEls[idx];
+ // scene entrance
+ const ent=cl(t/0.14); el0.style.opacity=ent; el0.style.transform=`translateY(${(1-eo(ent))*36}px)`;
+ $('[data-fx]',el0).forEach(el=>{
+  const fx=el.dataset.fx; let at=resolve(el,sc); if(at===null)return; at+=+(el.dataset.delay||0); const dur=+(el.dataset.dur||.3);
+  const p=cl((t-at)/dur); const rot=el.dataset.rot?`rotate(${el.dataset.rot}deg)`:'';
+  if(fx==='pop'){ el.style.opacity=p>0?1:0; const s=p>0?.55+.45*eb(p):.55; el.style.transformOrigin=el.dataset.origin||'center center'; el.style.transform=`${rot} scale(${s})`; }
+  else if(fx==='count'){ el.style.opacity=p>0?1:0; const rot2=el.dataset.rot?`rotate(${el.dataset.rot}deg)`:''; el.style.transform=rot2+` scale(${p>0?.6+.4*eb(Math.min(1,p*1.6)):.6})`; const c=el.classList.contains('cnt')?el:el.querySelector('.cnt'); c.textContent=Math.round((+el.dataset.from||0)+(+el.dataset.to-(+el.dataset.from||0))*eo(p))+(p>=1?el.dataset.suffix||'':''); }
+  else if(fx==='out'){ el.style.opacity=1-eo(p); }
+  else if(fx==='grow2'){ el.style.transformBox='fill-box'; el.style.transformOrigin='0% 50%'; el.style.transform=`scaleX(${eo(p)})`; el.style.opacity=p>0?1:0; }
+  else if(fx==='fade'){ el.style.opacity=p; }
+  else if(fx==='swipe'){ el.style.clipPath=`inset(0 ${(1-eo(p))*100}% 0 0)`; }
+  else if(fx==='draw'){ el.setAttribute('pathLength','1'); el.style.strokeDasharray='1 1.01'; el.style.strokeDashoffset=String(1-eo(p)); el.style.opacity=p>0?1:0; }
+  else if(fx==='grow'){ const b=el.getBBox(); el.style.transformBox='fill-box'; el.style.transformOrigin='50% 100%'; el.style.transform=`scaleY(${eo(p)})`; el.style.opacity=p>0?1:0; }
+  else if(fx==='shrinkx'){ const e=resolveEnd(el,sc,'end'); const q=cl((t-at)/Math.max(.1,e-at)); const f=+el.dataset.from,to=+el.dataset.to; el.style.transformBox='fill-box'; el.style.transformOrigin='0% 50%'; el.style.transform=`scaleX(${f+(to-f)*q})`; el.style.opacity=t>=at-.3?1:0;
+     if(el.dataset.coralAt){ el.setAttribute('fill', q>.6?'#e0533a':'#2a66d9'); } }
+  else if(fx==='spin'){ const e=resolveEnd(el,sc,'end'); const q=cl((t-at)/Math.max(.1,e-at)); el.style.transformOrigin=`${el.dataset.cx}px ${el.dataset.cy}px`; el.style.transform=`rotate(${eo(q)*360*+el.dataset.turns}deg)`; el.style.opacity=1; }
+  else if(fx==='scrollY'){ const sp=+el.dataset.speed, pe=+el.dataset.period; const d=t>at?((t-at)*sp)%pe:0; el.style.transform=`translateY(${-d}px)`; }
+  else if(fx==='ripple'){ const cx=+el.dataset.cx, cy=+el.dataset.cy; const ph=t>at?(((t-at)%0.9)/0.9):0; const c=el.firstElementChild; c.setAttribute('cx',cx); c.setAttribute('cy',cy); c.setAttribute('r',20+ph*80); el.style.opacity=t>at?1-ph:0; }
+  else if(fx==='drift'){ const pa=resolve({dataset:{at:el.dataset.popat}},sc); const pp=cl((t-pa)/.4); const q=cl((t-at)/(+el.dataset.fade)); el.style.opacity=pp>0?(1-q):0; el.style.transform=`translate(${q*+el.dataset.dx}px,${q*+el.dataset.dy}px) scale(${pp>0?.55+.45*eb(pp):.55})`; }
+ });
+ // captions
+ let html='', show=false;
+ if(t<sc.speechEnd+.1){ const ci=sc.chunks.findIndex(ch=>t<(sc.words[ch.at(-1)].e+.12)); const ch=sc.chunks[ci<0?sc.chunks.length-1:ci];
+  if(t>=sc.words[0].s-.1 && ch){ show=true; html=ch.map(i=>{const w=sc.words[i];return `<span class="cw${t>=w.s-.03&&t<w.e+.05?' on':''}">${w.w}</span>`}).join(' '); } }
+ cap.style.display=show?'flex':'none'; if(html!==lastCap){captx.innerHTML=html;lastCap=html;}
+};
+document.fonts.ready.then(()=>{window.READY=true; renderAt(0);});
+</script></body></html>

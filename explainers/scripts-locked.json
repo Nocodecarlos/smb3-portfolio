@@ -1,0 +1,11 @@
+{
+  "slug": "locked",
+  "label": "shared on request",
+  "scenes": [
+    "Some of my work is behind a password.",
+    "It's shared one person at a time, on request.",
+    "I can't put it everywhere. But I'm happy to walk you through it.",
+    "Every decision, every tradeoff, and what I got wrong.",
+    "Ask me for the password."
+  ]
+}

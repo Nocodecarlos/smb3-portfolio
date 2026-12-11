@@ -10,3 +10,7 @@ supabase/.branches/
 
 # Locked case studies: the source text and pictures never enter the (public) repo; only the sealed copy in public/content/locked does
 private/
+
+# Explainer videos: the renders and scratch files stay local; the finished videos live in public/content/explainers
+explainers/out/
+explainers/build/

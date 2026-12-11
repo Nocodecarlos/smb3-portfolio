@@ -1,0 +1,15 @@
+{
+  "slug": "pause",
+  "label": "pause — the short version",
+  "scenes": [
+    "Ever lose a whole day to your phone?",
+    "I was spending nine hours a day on Instagram.",
+    "Screen Time had a limit, and an Ignore Limit button. One tap, and I was right back in the feed.",
+    "Blocking apps felt like punishment, and people delete those. So I built Pause.",
+    "A short puzzle appears before the apps you scroll on autopilot. Solve it, and you're in. You can still scroll. You just decide to.",
+    "I designed it in Figma and built it with Claude Code. Seven early users prepaid, and shaped the first versions.",
+    "Nine hours a day became one.",
+    "Then ads showed me the real leak. People drop off in week one. So that's what version two goes after.",
+    "Read how it went, and what I learned."
+  ]
+}

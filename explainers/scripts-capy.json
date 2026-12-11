@@ -1,0 +1,14 @@
+{
+  "slug": "capy",
+  "label": "launch the capy — the short version",
+  "scenes": [
+    "Could I make a video game, and actually ship it?",
+    "Launch the Capy. Slingshot a capybara as high as you can.",
+    "I designed it, drew it and built it solo, with Claude Code.",
+    "Seven sky zones, from the ground to the moon. Bounce off clouds, dodge birds, upgrade your gear.",
+    "Past the moon, the ads are billboards you can jump on.",
+    "It's free, and live on the App Store.",
+    "The hard part wasn't the art. It was the game loop.",
+    "Read how I built it, and what I learned."
+  ]
+}

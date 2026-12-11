@@ -1,0 +1,14 @@
+{
+  "slug": "portfolio",
+  "label": "this portfolio — the short version",
+  "scenes": [
+    "What if a portfolio was a game, and nobody wanted to play?",
+    "I built a Super Mario Bros. 3 inspired game, in felt, with Claude Code.",
+    "It was fun to make. But 20 visitors opened the case studies, and only 6 cleared a level.",
+    "So I built a plain site next to it, with an Ask box that answers from my own case studies, in my voice.",
+    "Every case study, three ways: in depth, highlights, or an episode.",
+    "Since it went up, 12 of 13 new visitors read the case studies.",
+    "Build what you want first. Then listen to the data.",
+    "Read how it went, and what I learned."
+  ]
+}
