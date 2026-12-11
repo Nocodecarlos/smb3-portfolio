@@ -1,4 +1,6 @@
 import { track } from './analytics';
+import { setupViews } from './views';
+import { cursorTrail } from './trail';
 
 // Case studies behind a password (scripts/agent-pages.ts writes the card and the page, scripts/seal.ts the sealed copy).
 // The password field sits right on the card: type it, press Enter. Right, and the padlock's keyhole turns, its shackle
@@ -21,7 +23,7 @@ const NOPE = [
 ];
 const EMPTY = 'Type something first. The padlock can’t read minds. Yet.';
 
-type Sealed = { html: string; toc: { id: string; label: string }[] };
+type Sealed = { html: string; toc: { id: string; label: string }[]; images: Record<string, string>; audio: string | null; seconds: number };
 
 const fetched = new Map<string, Promise<ArrayBuffer>>();
 const fetchSealed = (src: string) => {
@@ -36,8 +38,8 @@ const fetchSealed = (src: string) => {
   return fetched.get(src)!;
 };
 
-/** The case study, or null if the password is wrong. */
-async function unseal(src: string, password: string): Promise<Sealed | null> {
+/** The sealed bytes' plain text, or null if the password is wrong. */
+async function open(src: string, password: string): Promise<ArrayBuffer | null> {
   const buf = await fetchSealed(src);
   const bytes = new Uint8Array(buf);
   if (new TextDecoder().decode(bytes.subarray(0, 4)) !== MAGIC) throw new Error('sealed copy: not one of ours');
@@ -47,11 +49,16 @@ async function unseal(src: string, password: string): Promise<Sealed | null> {
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
   const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
   try {
-    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, bytes.subarray(36));
-    return JSON.parse(new TextDecoder().decode(plain)) as Sealed;
+    return await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, bytes.subarray(36));
   } catch {
     return null; // the tag didn't check out: wrong password
   }
+}
+
+/** The case study, or null if the password is wrong. */
+async function unseal(src: string, password: string): Promise<Sealed | null> {
+  const plain = await open(src, password);
+  return plain && (JSON.parse(new TextDecoder().decode(plain)) as Sealed);
 }
 
 const remembered = (slug: string) => {
@@ -95,19 +102,42 @@ async function swoosh(from: HTMLElement) {
   await anim.finished;
 }
 
-/** The case study, in place of the lock on its own page. */
-function show(article: HTMLElement, sealed: Sealed, arriving: boolean) {
+/** The case study, in place of the lock on its own page: its three views, its pictures, and the episode (opened only on play). */
+function show(article: HTMLElement, sealed: Sealed, arriving: boolean, src: string, password: string) {
   const content = article.querySelector<HTMLElement>('.qv-lock-content')!;
-  const title = article.querySelector('h2')?.textContent ?? 'Case study';
-  const toc = sealed.toc.length
-    ? `<div class="qv-viewbar"><details class="qv-toc"><summary>Jump to a section</summary><nav aria-label="${title} sections">${sealed.toc
-        .map((t) => `<a href="#${t.id}">${t.label}</a>`)
-        .join('')}</nav></details></div>`
-    : '';
-  content.innerHTML = `${toc}<div class="qv-article">${sealed.html}</div>`;
+  // the pictures travel once in the sealed copy; the page refers to them as lk:<file>
+  content.innerHTML = sealed.html.replace(/lk:([\w.\-]+)/g, (m, name: string) => sealed.images[name] ?? m);
   article.querySelector('.qv-lock-stage')?.remove();
   content.hidden = false;
   document.documentElement.classList.remove('qv-swooshing');
+  setupViews();
+  for (const player of content.querySelectorAll<HTMLElement>('.qv-player')) cursorTrail(player, 'button, input');
+  const audio = content.querySelector<HTMLAudioElement>('.qv-player audio');
+  if (audio && sealed.audio) {
+    const url = src.replace(/[^/]*$/, sealed.audio.split('/').pop()!);
+    const box = audio.closest<HTMLElement>('.qv-player')!;
+    box.dataset.state = 'sealed';
+    // the first press of play opens the episode, then lets the press through
+    box.addEventListener(
+      'click',
+      async (e) => {
+        if (audio.src.startsWith('blob:') || !(e.target as HTMLElement).closest('.qv-player-play, .qv-player-skip')) return;
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        box.classList.add('is-loading');
+        try {
+          const bytes = await open(url, password);
+          if (!bytes) return;
+          audio.src = URL.createObjectURL(new Blob([bytes], { type: 'audio/mpeg' }));
+          box.dataset.state = 'ready';
+          if ((e.target as HTMLElement).closest('.qv-player-play')) void audio.play().catch(() => {});
+        } finally {
+          box.classList.remove('is-loading');
+        }
+      },
+      true,
+    );
+  }
   if (!still()) replay(content, arriving ? 'qv-arrive' : 'qv-reveal');
   // a link to a section (#the-problem) works once the section exists
   if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
@@ -137,7 +167,7 @@ export function setupLocks() {
     }
     if (known) {
       void unseal(form.dataset.src!, known).then((s) => {
-        if (s) show(page, s, arriving);
+        if (s) show(page, s, arriving, form.dataset.src!, known);
         else document.documentElement.classList.remove('qv-swooshing'); // sealed again with a new password since
       });
     } else document.documentElement.classList.remove('qv-swooshing');
@@ -212,7 +242,7 @@ export function setupLocks() {
       await wait(760); // the keyhole turns, the shackle lifts
 
       if (page) {
-        show(page, sealed, false);
+        show(page, sealed, false, form.dataset.src!, password);
         page.scrollIntoView({ behavior: still() ? 'auto' : 'smooth' });
         return;
       }

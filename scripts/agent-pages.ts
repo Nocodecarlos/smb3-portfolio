@@ -32,6 +32,8 @@ interface WorkIndex {
   clips: Record<string, { video?: string; poster?: string; caption: string; light?: { video: string; poster: string }; frame?: 'iphone'; paths?: { total: number; kept: number; title: string; unit: string; cut: string } }>;
   /** the case studies that lead the page, wide, by slug */
   featured: string[];
+  /** case studies that sit with the smaller projects, at the start of their row, instead of in the grid, by slug */
+  moved?: string[];
   /** the labels over the rest of the case studies and over the smaller projects */
   restLabel: string;
   moreLabel: string;
@@ -628,6 +630,20 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
       : m.frame === 'iphone'
       ? `<div class="qv-phone-stage" style="--stage: url('${esc(v(m.poster!))}')"><div class="qv-phone">${clip(m)}<img class="qv-phone-frame" src="${esc(v('content/work-index/iphone-frame.png'))}" alt=""></div></div>`
       : clip(m);
+  const moved = index.moved ?? [];
+  // the moved case studies, first in the smaller projects' row: their picture, their line, a link to the case study
+  const movedCards = moved
+    .map((slug) => worlds.find((w) => w.slug === slug))
+    .filter((w): w is World => !!w)
+    .map((w) => {
+      const thumb = thumbOf(w);
+      return `<li class="qv-more-card">
+        <div class="qv-more-pic">${thumb ? `<img loading="lazy" src="${esc(rel(thumb))}" alt="${esc(w.title)}">` : ''}</div>
+        <h3>${esc(w.title)}</h3>
+        <p>${esc(w.tagline)}</p>
+        <a href="${esc(w.slug)}/">Read the case study${ICON.right}</a>
+      </li>`;
+    });
   // the smaller projects, one line each; the ones with case studies are above
   const more = `<section class="qv-more" aria-labelledby="qv-more-label">
     <div class="qv-more-head">
@@ -639,6 +655,7 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
       </div>
     </div>
     <ul class="qv-more-row">
+      ${movedCards.join('\n      ')}
       ${index.more
         .filter((m) => !m.hidden)
         .map(
@@ -655,7 +672,7 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
   // the case studies: the featured ones lead, wide; the rest keep the grid, the ones with a clip first
   const clipOrder = (w: World) => Object.keys(index.clips).indexOf(w.slug);
   const featured = index.featured.map((slug) => worlds.find((w) => w.slug === slug)).filter((w): w is World => !!w);
-  const others = worlds.filter((w) => !index.featured.includes(w.slug));
+  const others = worlds.filter((w) => !index.featured.includes(w.slug) && !moved.includes(w.slug));
   const restWork = [...others.filter((w) => index.clips[w.slug]).sort((a, b) => clipOrder(a) - clipOrder(b)), ...others.filter((w) => !index.clips[w.slug])];
   const tile = (w: World, wide: boolean) => {
     const thumb = thumbOf(w);
@@ -755,7 +772,7 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60))
  * The article boiled down for skimming: the outcomes as big lines, then each section as a headline,
  * its first sentence, and its pictures with their captions. Deep dives stay in the In depth view.
  */
-function highlightsHtml(w: World, rel: (src: string) => string): string {
+export function highlightsHtml(w: World, rel: (src: string) => string): string {
   if (!w.article) return '';
   interface Part {
     title?: string;
@@ -816,7 +833,7 @@ function highlightsHtml(w: World, rel: (src: string) => string): string {
 }
 
 /** The interview about this project, with a player of its own (src/views.ts wires it up). */
-function listenHtml(w: World, rel: (src: string) => string): string {
+export function listenHtml(w: World, rel: (src: string) => string): string {
   const e = w.episode!;
   return `<div class="qv-listen">
     <div class="qv-player" data-episode="${e.number}">
@@ -846,6 +863,26 @@ function viewTab(view: string, label: string, on: boolean, d: string) {
   return `<button type="button" role="tab" id="qv-tab-${view}" aria-controls="qv-view-${view}" aria-selected="${on}"${on ? '' : ' tabindex="-1"'} data-view="${view}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="qv-ic" d="${d}"/><path class="qv-ic-on" pathLength="1" d="${d}"/><path class="qv-ic-rope" pathLength="1" d="${d}"/></svg><span class="qv-views-label">${label}</span></button>`;
 }
 
+/**
+ * The bar over a case study: the sections menu on the left; on the right, the switch between In depth, Highlights
+ * and Listen (src/views.ts), when there's more than one way in. Also written into the sealed copy of a locked one.
+ */
+export function viewbarHtml(title: string, toc: { id: string; label: string }[], highlights: boolean, listen: boolean): string {
+  return `<div class="qv-viewbar">
+      ${toc.length ? `<details class="qv-toc"><summary>Jump to a section</summary><nav aria-label="${esc(title)} sections">${toc.map((t) => `<a href="#${esc(t.id)}">${esc(t.label)}</a>`).join('')}</nav></details>` : ''}
+      ${
+        highlights
+          ? `<div class="qv-views" role="tablist" aria-label="How to take in this case study" hidden>
+        ${viewTab('depth', 'In depth', true, 'M6 4h8.25l4.15 4.25V20H6zM9.4 11.25h5.25M9.4 15h5.25')}
+        ${viewTab('highlights', 'Highlights', false, 'M7 4h10a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zM7.5 20h9')}
+        ${listen ? viewTab('listen', 'Listen', false, 'M4.5 14.25V12a7.5 7.5 0 0 1 15 0v2.25M4.5 14.25h2.6v6H5.6a1.1 1.1 0 0 1-1.1-1.1zM19.5 14.25h-2.6v6h1.5a1.1 1.1 0 0 0 1.1-1.1z') : ''}
+      </div>
+      <div class="qv-views-hint" hidden><p><b>Short on time?</b> Switch views.</p><button type="button" aria-label="Dismiss">×</button></div>`
+          : ''
+      }
+    </div>`;
+}
+
 function projectPage(c: Content, w: World, url: string, assets: Assets): string {
   const { site, worlds } = c;
   const up = '../../';
@@ -864,19 +901,7 @@ function projectPage(c: Content, w: World, url: string, assets: Assets): string 
     <p class="qv-tagline">${esc(w.tagline)}</p>
     <p class="qv-role"><b>Role:</b> ${esc(w.role)}${w.products ? `<br><b>Products:</b> ${esc(w.products)}` : ''}</p>
     <!-- the sections menu on the left; on the right, three ways to take in the case study (src/views.ts) -->
-    <div class="qv-viewbar">
-      ${art && art.toc.length ? `<details class="qv-toc"><summary>Jump to a section</summary><nav aria-label="${esc(w.title)} sections">${art.toc.map((t) => `<a href="#${esc(t.id)}">${esc(t.label)}</a>`).join('')}</nav></details>` : ''}
-      ${
-        hl
-          ? `<div class="qv-views" role="tablist" aria-label="How to take in this case study" hidden>
-        ${viewTab('depth', 'In depth', true, 'M6 4h8.25l4.15 4.25V20H6zM9.4 11.25h5.25M9.4 15h5.25')}
-        ${viewTab('highlights', 'Highlights', false, 'M7 4h10a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zM7.5 20h9')}
-        ${w.episode ? viewTab('listen', 'Listen', false, 'M4.5 14.25V12a7.5 7.5 0 0 1 15 0v2.25M4.5 14.25h2.6v6H5.6a1.1 1.1 0 0 1-1.1-1.1zM19.5 14.25h-2.6v6h1.5a1.1 1.1 0 0 0 1.1-1.1z') : ''}
-      </div>
-      <div class="qv-views-hint" hidden><p><b>Short on time?</b> Switch views.</p><button type="button" aria-label="Dismiss">×</button></div>`
-          : ''
-      }
-    </div>
+    ${viewbarHtml(w.title, art?.toc ?? [], !!hl, !!w.episode)}
     <div class="qv-view" id="qv-view-depth" role="tabpanel" aria-labelledby="qv-tab-depth">
       <section class="qv-summary">
         <h3>At a glance</h3>

@@ -43,7 +43,8 @@
       "line": "A gratitude journal that reminds you, on your schedule, to write down what you're thankful for.",
       "image": "content/work-index/thankfull.jpg",
       "alt": "Thankfull's welcome screen on a phone: Cultivate gratitude, one moment at a time",
-      "href": "https://contra.com/p/bXEFFlkF-thankfull-app-vibe-code"
+      "href": "https://contra.com/p/bXEFFlkF-thankfull-app-vibe-code",
+      "hidden": true
     }
   ],
   "clips": {
@@ -87,6 +88,10 @@
     "sign-up",
     "pause"
   ],
+  "moved": [
+    "pause-christmas",
+    "mustard-seed"
+  ],
   "moreLabel": "Other projects (building makes me happy)",
   "restLabel": "Additional work",
   "locked": [
@@ -94,7 +99,8 @@
       "slug": "covenant-eyes-work",
       "title": "Covenant Eyes Work",
       "tagline": "Shared on request.",
-      "sealed": "content/locked/covenant-eyes-work.bin"
+      "sealed": "content/locked/covenant-eyes-work.bin",
+      "episode": 9
     }
   ]
 }
