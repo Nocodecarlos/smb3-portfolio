@@ -618,7 +618,7 @@ function contactHtml(c: Content, up: string): string {
 
 /** The picture a shared /work link shows (public/share-work.jpg, 1200x630): the name, the claim, the results and three case studies. Absolute, from the page's own address. The game's own page has its own (public/share.jpg). */
 const SHARE_ALT = 'Carlos Velasquez, Lead Product Designer. Designing and shipping behavior change products end to end: +32% retention, +26% feature adoption, +70% B2B conversion.';
-const shareImage = (canonical: string) => `${canonical.slice(0, Math.max(0, canonical.indexOf('/work/')) + 1) || canonical}share-work.jpg`;
+const shareImage = (canonical: string) => `${canonical.slice(0, Math.max(0, canonical.indexOf('/work/')) + 1) || canonical}share-work.jpg?v=2`;
 
 function page(o: PageOpts, c: Content): string {
   return `<!doctype html>
