@@ -7,7 +7,7 @@
   "icon": "content/pause/icon.png",
   "role": "Solo founder & designer",
   "timeline": "2026 – ongoing",
-  "platform": "iOS · Screen Time API",
+  "platform": "iOS, Screen Time API",
   "theme": "sky",
   "card": "star",
   "summary": "I built Pause, an iOS app that puts a short puzzle in front of the apps you scroll on autopilot. Solo, with Claude Code as my engineering partner, seven prepaid early users to ask, and analytics to show me where people quit.",

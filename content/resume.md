@@ -6,6 +6,8 @@ Lead Product Designer with 7+ years shipping behavior-driven products across sub
 
 A mission-driven software company helping individuals overcome pornography addiction.
 
+- Lead a team of 5 designers and work with 2 researchers.
+- Designed the first iteration of streaks.
 - Boosted retention by 32% through the design of a "Lessons" widget that offered timely guidance and emotional support to users.
 - Designed a "Commit and Reflect" journey that shortened conversion time and helped users build mindful digital habits, driving a 26% increase in adoption.
 - Designed and launched a 30-day onboarding journey that boosted early retention and drove meaningful lifts in conversion from free to paid.
@@ -18,14 +20,14 @@ A mission-driven software company helping individuals overcome pornography addic
 
 An omnichannel sports retailer offering sporting and outdoor products. Houston, Texas.
 
-- Designed systems for high-scale eCommerce environments, launching "Favorites Flow" and "Add to Cart on PLP," boosting key conversion metrics (+10% signups, +9% AOV).
+- Designed systems for high-scale eCommerce environments, launching "Favorites Flow," which lifted sign-ups by 28%, and "Add to Cart on PLP," boosting key conversion metrics (+9% AOV).
 - Increased checkout flow completion by 12.5% through rapid testing and user behavior analysis.
 - Bridged digital and in-store experience by launching a mobile "Wayfinder" feature grounded in user research.
 - Co-created the team's design system and ensured front-end implementation parity through close collaboration with engineers.
 
 ### UX Designer · Sysco · Mar 2019 – Dec 2021
 
-The leading supplier of food and equipment for dine-out establishments. Houston, Texas.
+The leading supplier of food and equipment for dine-out establishments. Houston, Texas. Joined Sysco in 2017 and moved into product design in March 2019.
 
 - Improved usability across B2B platforms, boosting conversion by 70% through improved IA and interaction flows.
 - Created a self-service recipe-to-order experience that increased basket conversion and user satisfaction.
@@ -35,7 +37,7 @@ The leading supplier of food and equipment for dine-out establishments. Houston,
 
 I grow businesses by combining design thinking and marketing. Houston, Texas.
 
-- Founded and operated a local irrigation business that generated half a million dollars in annual revenue in 2025.
+- Founded Rhino Home Services in Houston in 2018, a local irrigation business that generated half a million dollars in annual revenue in 2025.
 - Designed, built, and shipped Pause, an iOS app that reduces screen time through puzzles, solo with Claude Code. Ran a $1k ad test and used PostHog to find retention bottlenecks.
 - Built and published several apps solo with Claude Code, Xcode, and Supabase: Launch the Capy (iOS arcade game), Mustard Seed (faith-based content for kids), First 2 Apply (job radar), and a Super Mario Bros. 3 styled portfolio.
 

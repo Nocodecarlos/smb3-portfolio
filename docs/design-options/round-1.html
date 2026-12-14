@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Round 1 options: hero, buttons, type</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600&display=swap">
+<style>
+/* Tokens copied from src/quickview.css (light, sand) so the options look like the real page */
+:root {
+  --bg: #f2eee5; --ink: #2f2723; --head: #3a3836; --muted: #74675e; --link: #2a66d9; --line: rgba(58,36,24,.1);
+  --card: linear-gradient(180deg,#fcf9f4,#f4efe6); --card-solid: #f8f4ec; --card-edge: rgba(58,36,24,.11);
+  --card-shadow: 0 10px 24px -4px rgba(58,36,24,.07), 0 1px 2px rgba(58,36,24,.06), inset 0 1px 0 rgba(255,255,255,.9);
+  --key: linear-gradient(180deg,#fff,#f1ece3); --key-edge: rgba(58,36,24,.14);
+  --key-shadow: 0 3px 8px -1px rgba(58,36,24,.08), 0 1px 1px rgba(58,36,24,.13), inset 0 1px 0 #fff;
+  --well: #ebe5da; --well-shadow: inset 0 -1px 0 rgba(255,255,255,.7), inset 0 1px 3px rgba(58,36,24,.16);
+  --accent: linear-gradient(180deg,#4a82e8,#2459c4); --accent-edge: #1b459b;
+  --accent-shadow: 0 1px 1px rgba(27,69,155,.35), 0 3px 10px -2px rgba(42,102,217,.45), inset 0 -1px 0 rgba(0,0,0,.12), inset 0 1px 0 rgba(255,255,255,.28);
+  --serif: "Source Serif 4", Georgia, serif;
+  --sans: "Bricolage Grotesque", Inter, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #e6e1d6; color: var(--ink); font: 400 16px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+.doc { max-width: 1180px; margin: 0 auto; padding: 48px 32px 120px; }
+.doc > h1 { font: 600 40px/1.1 var(--serif); letter-spacing: -.02em; margin: 0 0 8px; }
+.doc > p.lede { max-width: 66ch; color: var(--muted); margin: 0 0 56px; }
+.doc section.group { margin: 0 0 88px; }
+.doc section.group > h2 { font: 600 30px/1.15 var(--serif); letter-spacing: -.015em; margin: 0 0 6px; }
+.doc section.group > p { max-width: 70ch; margin: 0 0 28px; color: var(--muted); }
+.opt { margin: 0 0 48px; }
+.opt h3 { font: 600 21px/1.3 var(--sans); margin: 0 0 4px; }
+.opt .why { max-width: 72ch; margin: 0 0 16px; color: var(--muted); }
+
+/* ---------- a true 1440 wide screen, shown at 60%; the red line is the bottom of a 1440x900 laptop screen ---------- */
+.screen-wrap { width: 864px; height: 780px; overflow: hidden; border-radius: 14px; box-shadow: 0 20px 50px -20px rgba(0,0,0,.35); position: relative; }
+.screen { width: 1440px; height: 1300px; transform: scale(.6); transform-origin: 0 0; position: relative; overflow: hidden;
+  background-color: var(--bg);
+  background-image: radial-gradient(820px 520px at 100% 0, rgba(102,153,255,.62), rgba(172,195,242,.34) 45%, rgba(242,238,229,0) 75%),
+                    radial-gradient(900px 560px at 0 0, rgba(255,205,120,.5), rgba(249,222,174,.28) 45%, rgba(242,238,229,0) 75%); }
+.fold { position: absolute; left: 0; right: 0; top: 900px; border-top: 3px dashed #d4382c; z-index: 5; }
+.fold span { position: absolute; right: 24px; top: 6px; font: 600 22px var(--sans); color: #d4382c; }
+
+/* the quieter top bar: no name on /work (the hero has it), just the two ways out */
+.top { height: 72px; display: flex; align-items: center; justify-content: flex-end; gap: 12px; max-width: 1120px; margin: 0 auto; padding: 0 40px; }
+.top .mark { margin-right: auto; font: 600 17px var(--sans); color: var(--ink); opacity: 0; }
+.top.with-mark .mark { opacity: 1; }
+.k { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 16px; font: 600 14.5px/1 var(--sans); color: var(--ink); text-decoration: none; background: var(--key); border: 1px solid var(--key-edge); border-radius: 12px; box-shadow: var(--key-shadow); }
+.k.blue { color: #fff; background: var(--accent); border-color: var(--accent-edge); box-shadow: var(--accent-shadow); }
+.k svg { width: 15px; height: 15px; }
+
+.ask { display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 22px; background: var(--card-solid); border: 1px solid var(--card-edge); border-radius: 24px; box-shadow: 0 14px 34px -10px rgba(0,0,0,.22), var(--card-shadow); }
+.ask span { flex: 1; font-size: 18px; color: var(--muted); }
+.ask .send { width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; background: var(--accent); border: 1px solid var(--accent-edge); box-shadow: var(--accent-shadow); color: #fff; }
+.ask .send svg { width: 20px; height: 20px; }
+.chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.chips span { padding: 8px 14px; font-size: 14px; color: var(--muted); border: 1px dashed color-mix(in srgb, var(--muted) 45%, transparent); border-radius: 12px; }
+.screen a.mail { color: var(--link); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+
+/* Layout A: stack. Name, role and email, claim, Ask. The story paragraphs start just under the fold. */
+.la { max-width: 1120px; margin: 0 auto; padding: 96px 40px 0; }
+.la h1 { font: 600 64px/1.02 var(--serif); letter-spacing: -.025em; color: var(--head); margin: 0; }
+.la .meta { display: flex; gap: 28px; margin: 16px 0 0; font: 500 19px var(--sans); }
+.la .meta .role { color: var(--ink); }
+.la .claim { max-width: 22ch; font: 500 44px/1.12 var(--serif); letter-spacing: -.02em; color: var(--head); margin: 56px 0 40px; }
+.la .ask-block { max-width: 760px; }
+.la .story { max-width: 640px; margin: 112px 0 0; font-size: 18px; line-height: 1.65; }
+.la .story p { margin: 0 0 16px; }
+
+/* Layout B: two columns. Who and the story on the left, the Ask box as its own card on the right. */
+.lb { max-width: 1120px; margin: 0 auto; padding: 56px 40px 0; display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 72px; align-items: start; }
+.lb h1 { font: 600 54px/1.04 var(--serif); letter-spacing: -.025em; color: var(--head); margin: 0; }
+.lb .meta { display: flex; gap: 24px; margin: 12px 0 0; font: 500 18px var(--sans); }
+.lb .claim { font: 500 34px/1.15 var(--serif); letter-spacing: -.02em; color: var(--head); margin: 36px 0 24px; max-width: 24ch; }
+.lb .story { font-size: 17px; line-height: 1.6; }
+.lb .story p { margin: 0 0 12px; }
+.lb .side { position: sticky; top: 24px; margin-top: 8px; padding: 28px; background: var(--card); border: 1px solid var(--card-edge); border-radius: 22px; box-shadow: var(--card-shadow); }
+.lb .side h2 { font: 600 24px/1.2 var(--serif); margin: 0 0 6px; color: var(--head); }
+.lb .side p { margin: 0 0 18px; color: var(--muted); font-size: 15.5px; }
+.lb .ask { flex-direction: column; align-items: stretch; padding: 16px; border-radius: 18px; }
+.lb .ask span { min-height: 72px; font-size: 17px; }
+.lb .ask .send { align-self: flex-end; width: 44px; height: 44px; border-radius: 14px; }
+.lb .chips { flex-direction: column; align-items: flex-start; }
+
+/* Layout C: claim as the headline. Name and role as the line above it, then the Ask box, the story in two columns below. */
+.lc { max-width: 1120px; margin: 0 auto; padding: 104px 40px 0; }
+.lc .who { display: flex; align-items: baseline; gap: 20px; font: 500 20px var(--sans); }
+.lc .who h1 { font: 600 20px var(--sans); margin: 0; color: var(--ink); }
+.lc .who .role { color: var(--muted); }
+.lc .who .mail { margin-left: auto; }
+.lc .claim { font: 500 84px/1.0 var(--serif); letter-spacing: -.03em; color: var(--head); margin: 28px 0 56px; max-width: 16ch; }
+.lc .ask-block { max-width: 760px; }
+.lc .story { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 56px; margin: 120px 0 0; font-size: 17px; line-height: 1.6; }
+.lc .story p { margin: 0; }
+
+/* ---------- Buttons ---------- */
+.specs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.spec { padding: 26px 24px; background: var(--bg); border-radius: 18px; border: 1px solid var(--line); }
+.spec h3 { font: 600 20px var(--sans); margin: 0 0 4px; }
+.spec .why { font-size: 14.5px; color: var(--muted); margin: 0 0 20px; }
+.spec dl { display: grid; grid-template-columns: 92px 1fr; gap: 4px 12px; margin: 0 0 22px; font-size: 14px; }
+.spec dt { color: var(--muted); }
+.spec dd { margin: 0; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 0 14px; }
+.state { font-size: 13px; color: var(--muted); width: 100%; margin: 6px 0 -4px; }
+.b { display: inline-flex; align-items: center; gap: 8px; font: 600 15px/1 var(--sans); text-decoration: none; cursor: pointer; white-space: nowrap; }
+.b svg { width: 16px; height: 16px; flex: none; }
+.b.sm { font-size: 14px; }
+
+/* A: key (the Pause lineage, tightened) */
+.sa .b { height: 44px; padding: 0 18px; border-radius: 12px; color: var(--ink); background: var(--key); border: 1px solid var(--key-edge); box-shadow: var(--key-shadow); transition: transform .12s; }
+.sa .b.sm { height: 36px; padding: 0 14px; border-radius: 10px; }
+.sa .b.p { color: #fff; background: var(--accent); border-color: var(--accent-edge); box-shadow: var(--accent-shadow); }
+.sa .b.hover { transform: translateY(-1px); }
+.sa .b.down { transform: translateY(1px); background: var(--well); box-shadow: var(--well-shadow); }
+.sa .b.p.down { background: #1f4fae; box-shadow: inset 0 1px 3px rgba(0,0,0,.3); }
+.sa .b.focus { outline: 3px solid var(--link); outline-offset: 2px; }
+.sa .b.off { opacity: .45; cursor: not-allowed; }
+
+/* B: flat ink */
+.sb .b { height: 44px; padding: 0 20px; border-radius: 10px; color: var(--ink); background: transparent; border: 1.5px solid var(--ink); }
+.sb .b.sm { height: 36px; padding: 0 14px; border-radius: 8px; }
+.sb .b.p { color: #f8f4ec; background: var(--ink); }
+.sb .b.hover { background: rgba(47,39,35,.06); }
+.sb .b.p.hover { background: #4a3f39; border-color: #4a3f39; }
+.sb .b.down { background: rgba(47,39,35,.12); }
+.sb .b.p.down { background: #1d1714; }
+.sb .b.focus { outline: 3px solid var(--link); outline-offset: 2px; }
+.sb .b.off { opacity: .4; cursor: not-allowed; }
+
+/* C: pill and link */
+.sc .b { height: 46px; padding: 0 22px; border-radius: 999px; color: #fff; background: var(--link); border: 0; }
+.sc .b.sm { height: 38px; padding: 0 16px; }
+.sc .b.s { height: auto; padding: 0; color: var(--link); background: none; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+.sc .b.hover { background: #2459c4; }
+.sc .b.s.hover { background: none; text-decoration-thickness: 2px; }
+.sc .b.down { background: #1b459b; }
+.sc .b.s.down { background: none; color: #1b459b; }
+.sc .b.focus { outline: 3px solid var(--link); outline-offset: 3px; }
+.sc .b.off { opacity: .4; cursor: not-allowed; }
+
+/* ---------- Type ---------- */
+.scales { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.scale { padding: 32px 30px; background: var(--bg); border-radius: 18px; border: 1px solid var(--line); }
+.scale > h3 { font: 600 20px var(--sans); margin: 0 0 4px; }
+.scale > .why { font-size: 14.5px; color: var(--muted); margin: 0 0 24px; }
+.scale .steps { display: grid; grid-template-columns: 64px 1fr; gap: 18px 16px; align-items: baseline; }
+.scale .px { font: 500 13px var(--sans); color: var(--muted); }
+.scale .s { margin: 0; color: var(--head); }
+.t1 .d { font: 600 52px/1.05 var(--serif); letter-spacing: -.025em; }
+.t1 .h2 { font: 600 36px/1.12 var(--serif); letter-spacing: -.02em; }
+.t1 .h3 { font: 600 25px/1.25 var(--serif); letter-spacing: -.01em; }
+.t1 .body { font: 400 18px/1.65 var(--sans); color: var(--ink); }
+.t1 .meta { font: 500 15px/1.5 var(--sans); color: var(--muted); }
+.t2 .d { font: 600 42px/1.08 var(--serif); letter-spacing: -.02em; }
+.t2 .h2 { font: 600 33px/1.15 var(--serif); letter-spacing: -.015em; }
+.t2 .h3 { font: 600 21px/1.3 var(--sans); }
+.t2 .body { font: 400 17px/1.6 var(--sans); color: var(--ink); }
+.t2 .meta { font: 500 14px/1.5 var(--sans); color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="doc">
+  <h1>Round 1 options</h1>
+  <p class="lede">Hero layout, button spec and type scale for the /work cleanup. Pick one of each. Every option uses the site's real fonts, colors and the approved hero copy. Defaults already applied: no JFK line, no name in the top bar on /work, no eyebrows, no mono, no dot dividers.</p>
+
+  <section class="group">
+    <h2>Hero layout</h2>
+    <p>Each frame is a real 1440 pixel wide screen at 60 percent. The red line is where a 1440 by 900 laptop screen ends. Name, role, claim, email and the Ask box must all sit above it.</p>
+
+    <div class="opt">
+      <h3>A. Stack</h3>
+      <p class="why">Name, then role and email on one line, then the claim, then the Ask box. The story paragraphs start right under the fold, so the first screen stays calm and the Ask box gets the most room. Closest to today's page.</p>
+      <div class="screen-wrap"><div class="screen">
+        <div class="top"><span class="mark"></span><a class="k"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v7.5M4.75 7 8 10.25 11.25 7M3 13.25h10"/></svg>Resume</a><a class="k blue">Play the game</a></div>
+        <div class="la">
+          <h1>Carlos Velasquez</h1>
+          <p class="meta"><span class="role">Lead Product Designer</span><a class="mail">carlos.a.velasquez0290@gmail.com</a></p>
+          <p class="claim">I design behavior change products people stick with.</p>
+          <div class="ask-block">
+            <div class="ask"><span>Ask how I'd help your team…</span><i class="send"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></i></div>
+            <div class="chips"><span>How do we keep new users coming back?</span><span>Where would you start a design system?</span><span>Why does our mobile checkout leak?</span></div>
+          </div>
+          <div class="story">
+            <p>At Covenant Eyes I lead design for a membership product used by Christians across the US. I lead a team of 5 designers and work with 2 researchers. My work there includes the first iteration of streaks, the Lessons work that lifted retention by 32 percent, and Commit and Reflect, which reached 26 percent adoption.</p>
+            <p>Before that, at Academy, I led the Favorites work that lifted sign ups by 28 percent. Earlier I was at Sysco, where I started in 2017 and moved into product design in 2019.</p>
+            <p>Outside work I build and ship my own products. Pause is a screen time app built around a short puzzle before apps open. I also run Rhino Home Services in Houston, a business I started in 2018.</p>
+          </div>
+        </div>
+        <div class="fold"><span>bottom of a 1440 x 900 screen</span></div>
+      </div></div>
+    </div>
+
+    <div class="opt">
+      <h3>B. Two columns</h3>
+      <p class="why">Everything about you on the left, including the full story, all on the first screen. The Ask box becomes its own card on the right that stays in view while scrolling. Reads most like a profile; the Ask box is smaller.</p>
+      <div class="screen-wrap"><div class="screen">
+        <div class="top"><span class="mark"></span><a class="k"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v7.5M4.75 7 8 10.25 11.25 7M3 13.25h10"/></svg>Resume</a><a class="k blue">Play the game</a></div>
+        <div class="lb">
+          <div>
+            <h1>Carlos Velasquez</h1>
+            <p class="meta"><span>Lead Product Designer</span><a class="mail">carlos.a.velasquez0290@gmail.com</a></p>
+            <p class="claim">I design behavior change products people stick with.</p>
+            <div class="story">
+              <p>At Covenant Eyes I lead design for a membership product used by Christians across the US. I lead a team of 5 designers and work with 2 researchers. My work there includes the first iteration of streaks, the Lessons work that lifted retention by 32 percent, and Commit and Reflect, which reached 26 percent adoption.</p>
+              <p>Before that, at Academy, I led the Favorites work that lifted sign ups by 28 percent. Earlier I was at Sysco, where I started in 2017 and moved into product design in 2019.</p>
+              <p>Outside work I build and ship my own products. Pause is a screen time app built around a short puzzle before apps open. I also run Rhino Home Services in Houston, a business I started in 2018.</p>
+            </div>
+          </div>
+          <aside class="side">
+            <h2>Ask me anything</h2>
+            <p>An AI answers from my case studies and resume, in my words.</p>
+            <div class="ask"><span>Ask how I'd help your team…</span><i class="send"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></i></div>
+            <div class="chips"><span>How do we keep new users coming back?</span><span>Where would you start a design system?</span><span>Why does our mobile checkout leak?</span></div>
+          </aside>
+        </div>
+        <div class="fold"><span>bottom of a 1440 x 900 screen</span></div>
+      </div></div>
+    </div>
+
+    <div class="opt">
+      <h3>C. Claim as the headline</h3>
+      <p class="why">Name, role and email as one quiet line, then the claim very large, then the Ask box. The claim does the work a tagline usually does. Most confident and most editorial; the name is smaller than in A and B.</p>
+      <div class="screen-wrap"><div class="screen">
+        <div class="top"><span class="mark"></span><a class="k"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v7.5M4.75 7 8 10.25 11.25 7M3 13.25h10"/></svg>Resume</a><a class="k blue">Play the game</a></div>
+        <div class="lc">
+          <div class="who"><h1>Carlos Velasquez</h1><span class="role">Lead Product Designer</span><a class="mail">carlos.a.velasquez0290@gmail.com</a></div>
+          <p class="claim">I design behavior change products people stick with.</p>
+          <div class="ask-block">
+            <div class="ask"><span>Ask how I'd help your team…</span><i class="send"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></i></div>
+            <div class="chips"><span>How do we keep new users coming back?</span><span>Where would you start a design system?</span><span>Why does our mobile checkout leak?</span></div>
+          </div>
+          <div class="story">
+            <p>At Covenant Eyes I lead design for a membership product used by Christians across the US. I lead a team of 5 designers and work with 2 researchers. My work there includes the first iteration of streaks, the Lessons work that lifted retention by 32 percent, and Commit and Reflect, which reached 26 percent adoption.</p>
+            <div>
+              <p>Before that, at Academy, I led the Favorites work that lifted sign ups by 28 percent. Earlier I was at Sysco, where I started in 2017 and moved into product design in 2019.</p>
+              <p style="margin-top:16px">Outside work I build and ship my own products. Pause is a screen time app built around a short puzzle before apps open. I also run Rhino Home Services in Houston, a business I started in 2018.</p>
+            </div>
+          </div>
+        </div>
+        <div class="fold"><span>bottom of a 1440 x 900 screen</span></div>
+      </div></div>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2>Button spec</h2>
+    <p>One spec replaces the ten button styles on /work today. Two sizes, one primary and one secondary, and the same four states everywhere. Shown on the page's own background.</p>
+    <div class="specs">
+      <div class="spec sa">
+        <h3>A. Key</h3>
+        <p class="why">The raised key from Pause, kept because it's yours, but tightened: one radius, one weight, one height. Most texture.</p>
+        <dl><dt>Radius</dt><dd>12 (small 10)</dd><dt>Height</dt><dd>44 (small 36)</dd><dt>Padding</dt><dd>0 18 (small 0 14)</dd><dt>Type</dt><dd>Sans 600, 15</dd><dt>States</dt><dd>Lifts 1px on hover, presses into the paper, blue focus ring</dd></dl>
+        <p class="state">Rest</p>
+        <div class="row"><a class="b p">Play the game</a><a class="b"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v7.5M4.75 7 8 10.25 11.25 7M3 13.25h10"/></svg>Resume</a><a class="b sm">Watch</a></div>
+        <p class="state">Hover, pressed, focus, disabled</p>
+        <div class="row"><a class="b p hover">Hover</a><a class="b down">Pressed</a><a class="b focus">Focus</a><a class="b off">Disabled</a></div>
+      </div>
+      <div class="spec sb">
+        <h3>B. Flat ink</h3>
+        <p class="why">No gradients or shadows. Solid ink for the main action, an ink outline for the rest. Quiet and editorial; color stays for links.</p>
+        <dl><dt>Radius</dt><dd>10 (small 8)</dd><dt>Height</dt><dd>44 (small 36)</dd><dt>Padding</dt><dd>0 20 (small 0 14)</dd><dt>Type</dt><dd>Sans 600, 15</dd><dt>States</dt><dd>Fill deepens on hover and press, no movement, blue focus ring</dd></dl>
+        <p class="state">Rest</p>
+        <div class="row"><a class="b p">Play the game</a><a class="b"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v7.5M4.75 7 8 10.25 11.25 7M3 13.25h10"/></svg>Resume</a><a class="b sm">Watch</a></div>
+        <p class="state">Hover, pressed, focus, disabled</p>
+        <div class="row"><a class="b p hover">Hover</a><a class="b down">Pressed</a><a class="b focus">Focus</a><a class="b off">Disabled</a></div>
+      </div>
+      <div class="spec sc">
+        <h3>C. Pill and link</h3>
+        <p class="why">One solid blue pill for the main action; everything secondary is an underlined link. Fewest buttons on the page.</p>
+        <dl><dt>Radius</dt><dd>Full</dd><dt>Height</dt><dd>46 (small 38)</dd><dt>Padding</dt><dd>0 22 (small 0 16)</dd><dt>Type</dt><dd>Sans 600, 15</dd><dt>States</dt><dd>Blue deepens on hover and press, underline thickens on links</dd></dl>
+        <p class="state">Rest</p>
+        <div class="row"><a class="b">Play the game</a><a class="b s"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v7.5M4.75 7 8 10.25 11.25 7M3 13.25h10"/></svg>Resume</a><a class="b sm">Watch</a></div>
+        <p class="state">Hover, pressed, focus, disabled</p>
+        <div class="row"><a class="b hover">Hover</a><a class="b s down">Pressed link</a><a class="b focus">Focus</a><a class="b off">Disabled</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2>Type scale</h2>
+    <p>Five sizes for the whole of /work, serif for headings, sans for everything else. Today the page uses more than fifteen sizes.</p>
+    <div class="scales">
+      <div class="scale t1">
+        <h3>1. Editorial</h3>
+        <p class="why">Ratio about 1.41 on an 18 body. Bigger contrast between levels, more air. Headings carry the page.</p>
+        <div class="steps">
+          <span class="px">52</span><p class="s d">Carlos Velasquez</p>
+          <span class="px">36</span><p class="s h2">Covenant Eyes</p>
+          <span class="px">25</span><p class="s h3">Cutting 32 sign-up paths down to 13</p>
+          <span class="px">18</span><p class="s body">Redesigning sign-up and upgrade across web, iOS and Android for Victory and Shield.</p>
+          <span class="px">15</span><p class="s meta">Web, iOS, Android. July to December 2026</p>
+        </div>
+      </div>
+      <div class="scale t2">
+        <h3>2. Compact</h3>
+        <p class="why">Ratio 1.25 on a 17 body. Tighter steps, card titles in sans. Denser, more like a product page.</p>
+        <div class="steps">
+          <span class="px">42</span><p class="s d">Carlos Velasquez</p>
+          <span class="px">33</span><p class="s h2">Covenant Eyes</p>
+          <span class="px">21</span><p class="s h3">Cutting 32 sign-up paths down to 13</p>
+          <span class="px">17</span><p class="s body">Redesigning sign-up and upgrade across web, iOS and Android for Victory and Shield.</p>
+          <span class="px">14</span><p class="s meta">Web, iOS, Android. July to December 2026</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

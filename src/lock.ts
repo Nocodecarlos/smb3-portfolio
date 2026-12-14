@@ -114,11 +114,12 @@ function show(article: HTMLElement, sealed: Sealed, arriving: boolean, src: stri
     h2.textContent = sealed.head.title;
     const tag = article.querySelector('.qv-tagline');
     if (tag) tag.textContent = sealed.head.tagline;
-    if (!article.querySelector('.qv-kicker')) {
-      const k = document.createElement('p');
-      k.className = 'qv-kicker';
-      k.textContent = sealed.head.kicker;
-      h2.before(k);
+    // platform and timeline: a quiet line under the tagline, like the other case studies (no line over the title)
+    if (sealed.head.kicker && !article.querySelector('.qv-meta')) {
+      const m = document.createElement('p');
+      m.className = 'qv-meta';
+      m.textContent = sealed.head.kicker.replace(/ · /g, '. ');
+      (tag ?? h2).after(m);
     }
     document.title = `${sealed.head.title} · ${document.title.split(' · ').slice(1).join(' · ')}`;
   }
@@ -197,15 +198,8 @@ export function setupLocks() {
     void unseal(src, remembered(slug)!).then((s) => {
       if (!s?.head) return;
       const card = tile.querySelector<HTMLElement>('.qv-card-body')!;
-      card.querySelector('h2')!.textContent = s.head.title;
+      card.querySelector('h3')!.textContent = s.head.title;
       card.querySelector('.qv-card-line')!.textContent = s.head.tagline;
-      let k = card.querySelector('.qv-kicker');
-      if (!k) {
-        k = document.createElement('p');
-        k.className = 'qv-kicker';
-        card.prepend(k);
-      }
-      k.textContent = s.head.kicker;
       // the short list, like the other cards'
       if (s.head.bullets?.length && !card.querySelector('.qv-card-outcomes')) {
         const ul = document.createElement('ul');

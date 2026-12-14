@@ -381,7 +381,7 @@ export function setupAsk() {
     el.setAttribute('aria-labelledby', 'qv-ask-title');
     el.innerHTML = `
       <div class="qv-ask-bar">
-        <p class="qv-label">Ask what I can do for you</p>
+        <p class="qv-ask-bar-title">Ask what I can do for you</p>
         <button class="qv-ask-close" type="button" aria-label="Close"><svg class="qv-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
       <div class="qv-ask-scroll">
@@ -477,13 +477,13 @@ export function setupAsk() {
     heroInput.style.height = `${Math.min(heroInput.scrollHeight, 180)}px`;
   };
   heroInput.addEventListener('input', heroGrow);
-  // the hero is centered on the screen; once laid out, its top is pinned where centering put it, so a growing
+  // the hero is centered on the screen; once laid out, its top (the name line) is pinned where centering put it, so a growing
   // question box pushes things down rather than everything sliding up. Re-pinned when the window changes size.
   const pinHero = () => {
     if (heroInput.value) return;
     card.style.justifyContent = card.style.paddingTop = '';
-    const quote = card.querySelector<HTMLElement>('.qv-ask-quote')!;
-    const top = quote.getBoundingClientRect().top - card.getBoundingClientRect().top;
+    const first = card.querySelector<HTMLElement>('.qv-hero-who')!;
+    const top = first.getBoundingClientRect().top - card.getBoundingClientRect().top;
     card.style.justifyContent = 'flex-start';
     card.style.paddingTop = `${top}px`;
   };

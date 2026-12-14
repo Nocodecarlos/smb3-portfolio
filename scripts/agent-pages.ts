@@ -19,16 +19,18 @@ import { END, FLOW_H, FLOW_W, makeFlow, pathD, shapeAt, START_X } from '../src/f
 //   robots.txt, sitemap.xml
 //
 // The game's own index.html also gets a JSON-LD Person record pointing here.
-// No email address in any of these: contact goes through LinkedIn.
+// No email address in any of these, nor written out in the pages: "Email me" in Say hi holds it reversed in a data
+// attribute and src/work.ts makes the mailto link when someone reaches for it, so scrapers don't find it (Carlos, Dec 14, 2026).
 
 const ROOT = process.cwd();
 const LOCATION = 'Houston, Texas';
 
 /** The /work overview's front door (content/work-index.json): the claim, the proof, clips and the smaller projects. */
 interface WorkIndex {
-  claim: string;
-  metricsLabel: string;
-  metrics: { value: string; label: string }[];
+  /** the first screen: the claim under the name, and the short story told under the Ask box */
+  hero: { claim: string; story: string[] };
+  /** each result with what it measures and the project it came from: no bare numbers */
+  metrics: { value: string; label: string; project: string }[];
   /** a case study's thumbnail as a short clip, by slug */
   clips: Record<string, { video?: string; poster?: string; caption: string; light?: { video: string; poster: string }; frame?: 'iphone'; paths?: { total: number; kept: number; title: string; unit: string; cut: string } }>;
   /** a case study's whiteboard explainer video, by slug: `src` is the path without -light/-dark and the extension (.mp4 and .jpg poster) */
@@ -37,8 +39,11 @@ interface WorkIndex {
   featured: string[];
   /** case studies that sit with the smaller projects, at the start of their row, instead of in the grid, by slug */
   moved?: string[];
-  /** the labels over the rest of the case studies and over the smaller projects */
-  restLabel: string;
+  /** the headings over the featured case studies and over the side projects */
+  featuredLabel: string;
+  sideLabel: string;
+  /** side projects that lead their section, wide like the featured ones, by slug */
+  sideFeatured?: string[];
   moreLabel: string;
   /** linkLabel: the link's words, "See it on Contra" unless set */
   more: { title: string; line: string; image?: string; alt?: string; href?: string; linkLabel?: string; placeholder?: boolean; hidden?: boolean }[];
@@ -413,6 +418,8 @@ const FONTS =
 // Icons are drawn, never typed: no arrow or emoji characters standing in for them
 const svgIcon = (d: string) =>
   `<svg class="qv-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const DOWNLOAD_ICON = '<svg class="qv-key-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M4.75 7 8 10.25 11.25 7M3 13.25h10"/></svg>';
+
 const ICON = {
   out: svgIcon('M7 17 17 7M8.5 7H17v8.5'), // opens somewhere else
   left: svgIcon('M19 12H5m6-6-6 6 6 6'),
@@ -437,10 +444,10 @@ function topBar(c: Content, up: string, current?: string, home = false): string 
   const k = site.contact;
   return `<header class="qv-top">
   <div class="qv-top-in">
-    <div class="qv-who">
-      <h1><a href="${up}work/">${esc(site.name)}</a></h1>
-      <p class="qv-roles">${esc(site.title || site.roles.join(' · '))} · ${LOCATION}</p>
-    </div>
+    ${current === '' ? '<span class="qv-who"></span>' : `<div class="qv-who">
+      <p class="qv-wordmark"><a href="${up}work/">${esc(site.name)}</a></p>
+      <p class="qv-roles">${esc(site.title || site.roles[0])}, ${LOCATION}</p>
+    </div>`}
     <div class="qv-actions">
       <!-- every page keeps the header quiet, as the overview's always was: no Jump to (the projects are right below), and Resume is a plain link -->
       ${home ? '' : `<details class="qv-toc qv-jump">
@@ -457,6 +464,35 @@ function topBar(c: Content, up: string, current?: string, home = false): string 
   </div>
 </header>`;
 }
+
+// ---------- Carved headings, as in Pause (Components/CarvedTitle.swift) ----------
+// The serif headings look cut into the page: a dark wall inside the top of each letter, a faint lit floor, a lit lip
+// below the cut and a soft ridge above it. Pause's values are for a 27 pt title, scaled by k = size / 27; CSS can't put a
+// shadow inside text, so these are SVG filters, one per size step and theme (src/quickview.css picks them).
+function carveFilter(id: string, k: number, dark: boolean): string {
+  const n = (x: number) => +x.toFixed(2);
+  const [wall, wallA, floor, floorA, lip, lipA, ridge, ridgeA] = dark
+    ? ['#787272', 0.55, '#ffffff', 0.25, '#ffffff', 0.18, '#000000', 0.35]
+    : ['#1a0c04', 0.8, '#fff4e2', 0.4, '#ffffff', 1, '#7a5a36', 0.25];
+  // SwiftUI's shadow radius is about twice an SVG blur's standard deviation
+  return `<filter id="${id}" x="-4%" y="-20%" width="108%" height="140%" color-interpolation-filters="sRGB">
+      <feComponentTransfer in="SourceAlpha" result="out"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer>
+      <feOffset in="out" dy="${n(2 * k)}"/><feGaussianBlur stdDeviation="${n(0.375 * k)}" result="w0"/>
+      <feFlood flood-color="${wall}" flood-opacity="${wallA}"/><feComposite in2="w0" operator="in"/><feComposite in2="SourceAlpha" operator="in" result="wall"/>
+      <feOffset in="out" dy="${n(-k)}"/><feGaussianBlur stdDeviation="${n(0.125 * k)}" result="f0"/>
+      <feFlood flood-color="${floor}" flood-opacity="${floorA}"/><feComposite in2="f0" operator="in"/><feComposite in2="SourceAlpha" operator="in" result="floor"/>
+      <feOffset in="SourceAlpha" dy="${n(k)}" result="l0"/>
+      <feFlood flood-color="${lip}" flood-opacity="${lipA}"/><feComposite in2="l0" operator="in" result="lip"/>
+      <feOffset in="SourceAlpha" dy="${n(-k)}"/><feGaussianBlur stdDeviation="${n(0.25 * k)}" result="r0"/>
+      <feFlood flood-color="${ridge}" flood-opacity="${ridgeA}"/><feComposite in2="r0" operator="in" result="ridge"/>
+      <feMerge><feMergeNode in="ridge"/><feMergeNode in="lip"/><feMergeNode in="SourceGraphic"/><feMergeNode in="wall"/><feMergeNode in="floor"/></feMerge>
+    </filter>`;
+}
+/** the hero's claim, the page titles and section headings (42 and 33), and card titles (21) */
+const CARVE_STEPS: [string, number][] = [['xl', 72], ['l', 38], ['s', 21]];
+const CARVE_FILTERS = `<svg class="qv-carve-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>
+    ${CARVE_STEPS.map(([name, size]) => `${carveFilter(`carve-${name}`, size / 27, false)}${carveFilter(`carve-${name}-dark`, size / 27, true)}`).join('\n    ')}
+  </defs></svg>`;
 
 // ---------- Case studies behind a password (content/work-index.json "locked") ----------
 // The sealed copy is the case study's HTML, pictures inside, encrypted with AES-GCM under a key drawn from the
@@ -552,8 +588,7 @@ function lockedTile(c: Content, l: Locked, up: string): string {
       <div class="qv-card">
         <div class="qv-thumb qv-lock-pic">${padlock(`t-${l.slug}`)}<span class="qv-lock-badge">${LOCK_ICON}Password protected</span>${chip}</div>
         <div class="qv-card-body">
-          ${l.kicker ? `<p class="qv-kicker">${esc(l.kicker)}</p>` : ''}
-          <h2>${esc(l.title)}</h2>
+          <h3>${esc(l.title)}</h3>
           <p class="qv-card-line">${esc(l.tagline)}</p>
           ${l.role ? `<p class="qv-card-role">${esc(l.role)}</p>` : ''}
           ${lockForm(l, up, c.site.contact.linkedin, `t-${l.slug}`, `${l.slug}/`)}
@@ -570,7 +605,6 @@ function lockedPage(c: Content, l: Locked, url: string, assets: Assets): string 
 <main class="qv-inner">
   <article id="qv-${esc(l.slug)}" class="qv-locked">
     <a class="qv-back" href="../">${ICON.left}All projects</a>
-    ${l.kicker ? `<p class="qv-kicker">${esc(l.kicker)}</p>` : ''}
     <h2>${esc(l.title)}</h2>
     <p class="qv-tagline">${esc(l.tagline)}</p>
     ${explainerPoster(l, (f) => up + f)}
@@ -606,18 +640,17 @@ function contactHtml(c: Content, up: string): string {
   const k = c.site.contact;
   return `<section class="qv-contact">
   <h2>Say hi</h2>
-  <p>Thanks for reading. The best way to reach me is LinkedIn.</p>
+  <p>Thanks for reading. Email is the fastest way to reach me.</p>
   <p class="qv-contact-links">
-    ${k.linkedin ? `<a class="qv-cta" href="${esc(k.linkedin)}">LinkedIn${ICON.out}</a>` : ''}
-    ${k.resume ? `<a href="${up}${esc(k.resume)}" download="Carlos-Velasquez-Resume.pdf">Resume (PDF)</a>` : ''}
-    <a href="${up}">Play the interactive version</a>
+    ${k.email ? `<a class="qv-cta" href="#" data-m="${esc([...k.email].reverse().join(''))}">Email me</a>` : ''}
+    ${k.linkedin ? `<a href="${esc(k.linkedin)}">LinkedIn${ICON.out}</a>` : ''}
+    ${k.resume ? `<a class="qv-plain" href="${up}${esc(k.resume)}" download="Carlos-Velasquez-Resume.pdf">${DOWNLOAD_ICON}Resume (PDF)</a>` : ''}
   </p>
-  <p class="qv-foot">For AI assistants: <a href="${up}llms.txt">llms.txt</a> · <a href="${up}llms-full.txt">llms-full.txt</a> · <a href="${up}resume.md">resume.md</a></p>
 </section>`;
 }
 
 /** The picture a shared /work link shows (public/share-work.jpg, 1200x630): the name, the claim, the results and three case studies. Absolute, from the page's own address. The game's own page has its own (public/share.jpg). */
-const SHARE_ALT = 'Carlos Velasquez, Lead Product Designer. Designing and shipping behavior change products end to end: +32% retention, +26% feature adoption, +70% B2B conversion.';
+const SHARE_ALT = 'Carlos Velasquez, Lead Product Designer. I design behavior change products people stick with. At Covenant Eyes, the Lessons widget lifted retention by 32% and Commit and Reflect lifted adoption by 26%.';
 const shareImage = (canonical: string) => `${canonical.slice(0, Math.max(0, canonical.indexOf('/work/')) + 1) || canonical}share-work.jpg?v=2`;
 
 function page(o: PageOpts, c: Content): string {
@@ -654,7 +687,8 @@ ${o.assets.css.map((h) => `<link rel="stylesheet" href="${esc(h)}">`).join('\n')
 ${ldScript(o.ld)}
 </head>
 <body class="qv-page${o.home ? ' home' : ''}">
-${topBar(c, o.up, o.current, true)}
+${CARVE_FILTERS}
+${topBar(c, o.up, o.home ? '' : o.current, true)}
 ${o.body}
 <script type="module" src="${esc(o.assets.script)}"></script>
 </body>
@@ -662,14 +696,12 @@ ${o.body}
 `;
 }
 
-const kicker = (w: World) => `${esc(w.platform)} · ${esc(w.timeline)}`;
+const metaLine = (w: World) => `${esc(w.platform)}. ${esc(w.timeline)}`;
 
 function overviewPage(c: Content, url: string, assets: Assets): string {
-  const { site, worlds, resume, index } = c;
+  const { site, worlds, index } = c;
   const up = '../';
   const rel = (src: string) => up + src;
-  const pitch = pitchOf(resume);
-  const rest = resume.trim().slice(pitch.length);
   // a clip in a case study's thumbnail: poster first; src/work.ts loads and plays it once it's near the screen (never for reduced motion)
   // each file's URL carries its size and date, so a re-cut clip never plays from a stale cache
   const v = (src: string) => {
@@ -723,7 +755,7 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
   // the smaller projects, one line each; the ones with case studies are above
   const more = `<section class="qv-more" aria-labelledby="qv-more-label">
     <div class="qv-more-head">
-      <p class="qv-label" id="qv-more-label">${esc(index.moreLabel)}</p>
+      <h3 id="qv-more-label">${esc(index.moreLabel)}</h3>
       <!-- the carousel's arrows (src/work.ts); without them it still scrolls sideways -->
       <div class="qv-more-nav" hidden>
         <button type="button" data-dir="-1" aria-label="Previous projects">${ICON.left}</button>
@@ -748,13 +780,13 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
   // the case studies: the featured ones lead, wide; the rest keep the grid, the ones with a clip first
   const clipOrder = (w: World) => Object.keys(index.clips).indexOf(w.slug);
   const featured = index.featured.map((slug) => worlds.find((w) => w.slug === slug)).filter((w): w is World => !!w);
-  const others = worlds.filter((w) => !index.featured.includes(w.slug) && !moved.includes(w.slug));
+  const sideWide = (index.sideFeatured ?? []).map((slug) => worlds.find((w) => w.slug === slug)).filter((w): w is World => !!w);
+  const others = worlds.filter((w) => !index.featured.includes(w.slug) && !moved.includes(w.slug) && !sideWide.includes(w));
   const restWork = [...others.filter((w) => index.clips[w.slug]).sort((a, b) => clipOrder(a) - clipOrder(b)), ...others.filter((w) => !index.clips[w.slug])];
   const tile = (w: World, wide: boolean) => {
     const thumb = thumbOf(w);
     const outcomes = w.outcomes.length ? `<ul class="qv-card-outcomes">${w.outcomes.map((o) => `<li>${inline(o)}</li>`).join('')}</ul>` : '';
-    const text = `<p class="qv-kicker">${kicker(w)}</p>
-        <h2>${esc(w.title)}</h2>
+    const text = `<h3>${esc(w.title)}</h3>
         <p class="qv-card-line">${esc(w.tagline)}</p>
         <p class="qv-card-role">${esc(w.role)}</p>`;
     // a case study with an explainer: a "Watch" chip on its picture opens the video (src/explainer.ts); the rest of the card
@@ -787,8 +819,11 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
        supabase/functions/ask). The grid lens follows the pointer over it (src/trail.ts), and hovering (or tapping)
        the name bubbles up his photo (src/work.ts) -->
   <section class="qv-ask-card qv-hero" data-ask data-photo="${esc(rel('content/about/carlos-bubble.jpg'))}">
-    <h2 class="qv-ask-quote">“Ask not what you can do for this candidate, but what this candidate can do for you.”</h2>
-    <p class="qv-ask-by">— <span class="qv-name" tabindex="0" data-photo="${esc(rel('content/about/carlos-bubble.jpg'))}">Carlos Velasquez</span> (JFK inspired)</p>
+    <div class="qv-hero-who">
+      <h1><span class="qv-name" tabindex="0" data-photo="${esc(rel('content/about/carlos-bubble.jpg'))}">${esc(site.name)}</span></h1>
+      <p class="qv-hero-role">${esc(site.title || site.roles[0])}</p>
+    </div>
+    <p class="qv-hero-claim">${esc(index.hero.claim)}</p>
     <form class="qv-ask-form qv-hero-form">
       <div class="qv-ask-input">
         <label class="qv-visually-hidden" for="qv-hero-q">Ask how I'd help your team</label>
@@ -802,38 +837,33 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
     <!-- the other way in: a nudge to scroll down to the work -->
     <a class="qv-scroll-cue" href="#qv-read">or read through<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   </section>
-  <!-- the claim, then its proof; these came from team work, so the label says where -->
+  <!-- the story, then the results, each with what it measures and where it came from -->
   <section class="qv-pitch" id="qv-read">
-    <p class="qv-claim">${esc(index.claim)}</p>
-    <div class="qv-metrics">
-      <ul>${index.metrics.map((m) => `<li><b>${esc(m.value)}</b> ${esc(m.label)}</li>`).join('')}</ul>
-      <p>${esc(index.metricsLabel)}</p>
+    <div class="qv-story">${index.hero.story.map((p) => `<p>${esc(p)}</p>`).join('')}</div>
+    <ul class="qv-metrics">${index.metrics.map((m) => `<li><b>${esc(m.value)}</b><span>${esc(m.label)}</span><span class="qv-metric-where">${esc(m.project)}</span></li>`).join('')}</ul>
+  </section>
+  <section class="qv-work" aria-labelledby="qv-work-label">
+    <h2 id="qv-work-label">${esc(index.featuredLabel)}</h2>
+    <div class="qv-feature">
+      ${featured.map((w) => tile(w, true)).join('\n      ')}
+      ${(index.locked ?? []).map((l) => lockedTile(c, l, up)).join('\n      ')}
     </div>
   </section>
-  <p class="qv-label">Case studies</p>
-  <div class="qv-feature">
-    ${featured.map((w) => tile(w, true)).join('\n    ')}
-    ${(index.locked ?? []).map((l) => lockedTile(c, l, up)).join('\n    ')}
-  </div>
+  <!-- side projects: smaller, below the day job -->
   <section class="qv-rest" aria-labelledby="qv-rest-label">
-    <p class="qv-label" id="qv-rest-label">${esc(index.restLabel)}</p>
-    <div class="qv-grid">
+    <h2 id="qv-rest-label">${esc(index.sideLabel)}</h2>
+    ${sideWide.length ? `<div class="qv-feature">${sideWide.map((w) => tile(w, true)).join('\n      ')}</div>` : ''}
+    <div class="qv-grid qv-grid-two">
     ${restWork.map((w) => tile(w, false)).join('\n    ')}
     </div>
+    ${more}
   </section>
-  ${more}
   ${contactHtml(c, up)}
-  <!-- the resume, folded, at the bottom next to the files for AI assistants: it's there mainly for them, which read it either way -->
-  <details class="qv-cv">
-    <summary>Full resume: experience, skills, and education for LLMs</summary>
-    <p class="qv-intro">${inline(pitch)}</p>
-    ${mdHtml(rest, rel, 'h3').html}
-  </details>
 </main>`;
   return page(
     {
       title: `${site.name} · ${site.title || site.roles[0]} · Portfolio`,
-      description: plain(pitch),
+      description: `${index.hero.claim} ${index.hero.story[0]}`,
       up,
       canonical: `${url}work/`,
       ld: personLd(c, url),
@@ -920,7 +950,7 @@ export function listenHtml(w: World, rel: (src: string) => string): string {
   return `<div class="qv-listen">
     <div class="qv-player" data-episode="${e.number}">
       <div class="qv-player-main">
-        <p class="qv-player-kicker">Episode ${e.number} · ${clock(e.seconds)}</p>
+        <p class="qv-player-kicker">Episode ${e.number}, ${clock(e.seconds)}</p>
         <h3 class="qv-player-title">${esc(w.title)}: the interview</h3>
         <p class="qv-player-sub">A conversation about my role on the project: what I did, the calls I made, and what I learned.</p>
         <div class="qv-player-controls">
@@ -990,9 +1020,9 @@ function projectPage(c: Content, w: World, url: string, assets: Assets): string 
 <main class="qv-inner">
   <article id="qv-${esc(w.slug)}">
     <a class="qv-back" href="../">${ICON.left}All projects</a>
-    <p class="qv-kicker">${kicker(w)}</p>
     <h2>${esc(w.title)}</h2>
     <p class="qv-tagline">${esc(w.tagline)}</p>
+    <p class="qv-meta">${metaLine(w)}</p>
     <p class="qv-role"><b>Role:</b> ${esc(w.role)}${w.products ? `<br><b>Products:</b> ${esc(w.products)}` : ''}</p>
     ${explainerPoster(w, rel)}
     <!-- the sections menu on the left; on the right, three ways to take in the case study (src/views.ts) -->
@@ -1089,7 +1119,7 @@ The home page (${url}) is a playable, game-style portfolio drawn with JavaScript
 - [Resume](${url}resume.md): experience, results, skills, education and certifications
 - [Portfolio overview](${url}work/): summary of every project with outcomes (HTML)
 
-${c.index.claim}
+${c.index.hero.claim}
 
 ## Case studies
 
@@ -1123,7 +1153,8 @@ function files(c: Content, url: string, assets: Assets): Map<string, string> {
   out.set('llms.txt', llmsTxt(c, url));
   out.set('llms-full.txt', llmsFull(c, url));
   out.set('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${url}sitemap.xml\n`);
-  const urls = [url, `${url}work/`, ...c.worlds.map((w) => `${url}work/${w.slug}/`)];
+  // the text copies too, so crawlers and AI screeners find the resume without a link on the page
+  const urls = [url, `${url}work/`, ...c.worlds.map((w) => `${url}work/${w.slug}/`), `${url}resume.md`, `${url}llms.txt`, `${url}llms-full.txt`];
   out.set('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${esc(u)}</loc></url>`).join('\n')}\n</urlset>\n`);
   return out;
 }

@@ -1,18 +1,32 @@
 {
-  "claim": "Designing and shipping behavior change products end to end.",
-  "metricsLabel": "Results on product teams at Covenant Eyes and Sysco",
+  "hero": {
+    "claim": "I design behavior change products people stick with.",
+    "story": [
+      "At Covenant Eyes I lead design for a membership product used by Christians across the US. I lead a team of 5 designers and work with 2 researchers. My work there includes the first iteration of streaks, the Lessons work that lifted retention by 32 percent, and Commit and Reflect, which drove a 26 percent increase in adoption.",
+      "Before that, at Academy, I led the Favorites work that lifted sign ups by 28 percent. Earlier I was at Sysco, where I started in 2017 and moved into product design in 2019.",
+      "Outside work I build and ship my own products. Pause is a screen time app built around a short puzzle before apps open. I also run Rhino Home Services in Houston, a business I started in 2018."
+    ]
+  },
   "metrics": [
     {
       "value": "+32%",
-      "label": "retention"
+      "label": "retention",
+      "project": "Lessons, Covenant Eyes"
     },
     {
       "value": "+26%",
-      "label": "feature adoption"
+      "label": "adoption",
+      "project": "Commit and Reflect, Covenant Eyes"
+    },
+    {
+      "value": "+28%",
+      "label": "sign ups",
+      "project": "Favorites, Academy"
     },
     {
       "value": "+70%",
-      "label": "B2B conversion"
+      "label": "conversion",
+      "project": "B2B platforms, Sysco"
     }
   ],
   "more": [
@@ -86,14 +100,18 @@
   },
   "featured": [
     "sign-up",
-    "pause"
+    "covenant-eyes"
   ],
+  "featuredLabel": "Covenant Eyes",
   "moved": [
     "pause-christmas",
     "mustard-seed"
   ],
   "moreLabel": "Other projects (building makes me happy)",
-  "restLabel": "Additional work",
+  "sideLabel": "Side projects",
+  "sideFeatured": [
+    "pause"
+  ],
   "locked": [
     {
       "slug": "covenant-eyes-work",

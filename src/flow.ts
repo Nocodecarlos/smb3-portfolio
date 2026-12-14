@@ -54,5 +54,31 @@ export function shapeAt(p: FlowPath, t: number): Shape {
   const { a, b } = p;
   return { y0: lerp(a.y0, b.y0, t), c1: [lerp(a.c1[0], b.c1[0], t), lerp(a.c1[1], b.c1[1], t)], c2: [lerp(a.c2[0], b.c2[0], t), lerp(a.c2[1], b.c2[1], t)], y1: lerp(a.y1, b.y1, t) };
 }
+/** A shape split at t (0 to 1) into the piece before the cut and the piece after it, each as an SVG path (de Casteljau). */
+export function splitAt(s: Shape, t: number): { before: string; after: string; at: [number, number] } {
+  type P = [number, number];
+  const mix = (a: P, b: P): P => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
+  const p0: P = [START_X, s.y0], p3: P = [END_X, s.y1];
+  const a = mix(p0, s.c1), b = mix(s.c1, s.c2), c = mix(s.c2, p3);
+  const d = mix(a, b), e = mix(b, c), m = mix(d, e);
+  const f = (q: P) => `${q[0].toFixed(2)} ${q[1].toFixed(2)}`;
+  return { before: `M${f(p0)}C${f(a)} ${f(d)} ${f(m)}`, after: `M${f(m)}C${f(e)} ${f(c)} ${f(p3)}`, at: m };
+}
+/** The part of a shape between t0 and t1 (0 to 1) as an SVG path, and its middle point. */
+export function segment(s: Shape, t0: number, t1: number): { d: string; mid: [number, number] } {
+  type P = [number, number];
+  const mix = (a: P, b: P, t: number): P => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
+  // the first part, up to t, of the curve p0..p3
+  const head = (p0: P, p1: P, p2: P, p3: P, t: number): [P, P, P, P] => {
+    const a = mix(p0, p1, t), b = mix(p1, p2, t), c = mix(p2, p3, t), d = mix(a, b, t), e = mix(b, c, t);
+    return [p0, a, d, mix(d, e, t)];
+  };
+  const [q0, q1, q2, q3] = head([START_X, s.y0], s.c1, s.c2, [END_X, s.y1], t1);
+  // then the last part of that, from t0: reverse it, take its head, reverse back
+  const [r0, r1, r2, r3] = head(q3, q2, q1, q0, 1 - t0 / t1);
+  const f = (q: P) => `${q[0].toFixed(2)} ${q[1].toFixed(2)}`;
+  const mid = head([START_X, s.y0], s.c1, s.c2, [END_X, s.y1], (t0 + t1) / 2)[3];
+  return { d: `M${f(r3)}C${f(r2)} ${f(r1)} ${f(r0)}`, mid };
+}
 export const pathD = (s: Shape) =>
   `M${START_X} ${s.y0.toFixed(2)}C${s.c1[0].toFixed(2)} ${s.c1[1].toFixed(2)} ${s.c2[0].toFixed(2)} ${s.c2[1].toFixed(2)} ${END_X} ${s.y1.toFixed(2)}`; // runs into the middle of the end dot, which sits on top and hides the join
