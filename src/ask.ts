@@ -8,8 +8,8 @@ import { cursorTrail } from './trail';
 
 const ASK_URL = 'https://fcnpmjktltoagxxdquti.supabase.co/functions/v1/ask';
 const MAX_QUESTION = 600;
-// thought starters: real questions a hiring team might ask, shown as pills under the hero's question box.
-// Picking one asks it as written.
+// thought starters: real questions a hiring team might ask. On the hero they type themselves into the question box,
+// one after another; pressing Ask with the box empty asks the one showing. In the Ask overlay they are pills.
 const SUGGESTED: { label: string; q: string }[] = [
   'How do we keep new users coming back?',
   'Where would you start a design system?',
@@ -498,11 +498,9 @@ export function setupAsk() {
   });
   heroForm.addEventListener('submit', (e) => {
     e.preventDefault();
-    heroAsk(heroInput.value);
+    heroAsk(heroInput.value.trim() ? heroInput.value : showing());
   });
-  const chips = heroForm.querySelector<HTMLElement>('.qv-hero-chips')!;
-  chips.innerHTML = SUGGESTED.map((s) => `<button type="button" class="qv-ask-chip" title="${esc(s.q)}">${esc(s.label)}</button>`).join('');
-  chips.querySelectorAll<HTMLButtonElement>('button').forEach((b, i) => b.addEventListener('click', () => heroAsk(SUGGESTED[i].q)));
+  const showing = typeExamples(heroForm, heroInput);
   const heroMicStop = addMic(heroForm, heroInput);
   cursorTrail(card, 'form');
 
@@ -564,4 +562,46 @@ export function setupAsk() {
       input.focus();
     }
   }
+}
+
+/** Types the example questions into the hero's box, one at a time: types it, holds it, erases it, types the next.
+ *  Runs only while the box is empty, unfocused and on screen; returns the question fully showing (or ''). */
+function typeExamples(form: HTMLFormElement, input: HTMLTextAreaElement): () => string {
+  const ghost = form.querySelector<HTMLElement>('.qv-ask-ghost');
+  const text = ghost?.querySelector<HTMLElement>('.qv-ask-ghost-text');
+  if (!ghost || !text || matchMedia('(prefers-reduced-motion: reduce)').matches) return () => '';
+  const placeholder = input.placeholder;
+  let n = 0, shown = 0, erasing = false, timer = 0, onScreen = true;
+  const phrases = SUGGESTED.map((s) => s.label);
+  const idle = () => !input.value && document.activeElement !== input && onScreen && !document.hidden;
+  const tick = () => {
+    timer = 0;
+    if (!idle()) return;
+    const phrase = phrases[n];
+    let wait: number;
+    if (!erasing) {
+      shown++;
+      wait = shown >= phrase.length ? ((erasing = true), 1900) : 38 + Math.random() * 46 + (phrase[shown - 1] === ' ' ? 40 : 0);
+    } else {
+      shown--;
+      wait = shown <= 0 ? ((erasing = false), (n = (n + 1) % phrases.length), 450) : 22;
+    }
+    text.textContent = phrase.slice(0, Math.max(0, shown));
+    ghost.scrollLeft = ghost.scrollWidth; // on a narrow box, the end being typed stays in view
+    ghost.classList.toggle('scrolled', ghost.scrollLeft > 0); // and the start fades out at the left edge
+    ghost.classList.toggle('typing', shown > 0 && shown < phrase.length);
+    timer = window.setTimeout(tick, wait);
+  };
+  const sync = () => {
+    const on = idle();
+    ghost.hidden = !on;
+    input.placeholder = on ? '' : placeholder;
+    if (on && !timer) timer = window.setTimeout(tick, 300);
+    if (!on && timer) { clearTimeout(timer); timer = 0; }
+  };
+  for (const ev of ['focus', 'blur', 'input']) input.addEventListener(ev, sync);
+  document.addEventListener('visibilitychange', sync);
+  new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; sync(); }).observe(form);
+  sync();
+  return () => (!input.value && !erasing && shown === phrases[n].length ? SUGGESTED[n].q : '');
 }

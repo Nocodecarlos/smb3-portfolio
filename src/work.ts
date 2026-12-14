@@ -252,7 +252,7 @@ if (dotBoxes.length && !matchMedia('(prefers-reduced-motion: reduce)').matches &
     // one short strip of paper fluttering down: it sways side to side and tilts with each swing, like a leaf, falls at
     // a near-steady speed (air holds paper up) and fades out before the bottom
     const flutter = (el: SVGElement, delay: number) => {
-      const ms = rnd(1100, 1500), fallBy = rnd(24, 32), sway = rnd(2, 4), waves = rnd(1.2, 2), phase = rnd(0, Math.PI * 2);
+      const ms = rnd(950, 1300), fallBy = rnd(22, 28), sway = rnd(2, 4), waves = rnd(1.2, 2), phase = rnd(0, Math.PI * 2);
       const tilt = rnd(10, 20), spin = rnd(-20, 20);
       const frames: Keyframe[] = [];
       for (let k = 0; k <= 12; k++) {
@@ -310,7 +310,7 @@ if (dotBoxes.length && !matchMedia('(prefers-reduced-motion: reduce)').matches &
       pluck(cut.at[1]);
       // the string comes apart into short strips, from the cut outward, and each flutters down on its own
       const marks = [0];
-      for (let t = rnd(0.12, 0.2); t < 0.92; t += rnd(0.12, 0.2)) marks.push(t);
+      for (let t = rnd(0.17, 0.26); t < 0.9; t += rnd(0.17, 0.26)) marks.push(t); // about 4 strips a string (Carlos: a quarter fewer)
       marks.push(1);
       for (let k = 0; k < marks.length - 1; k++) {
         const seg = segment(shape, marks[k], marks[k + 1]);
@@ -322,7 +322,7 @@ if (dotBoxes.length && !matchMedia('(prefers-reduced-motion: reduce)').matches &
         flutter(el, fromCut * 550 + rnd(0, 60)); // the strips nearest the scissors go first
       }
       // a few scraps from the cut itself
-      for (let k = 0; k < 3; k++) {
+      for (let k = 0; k < 2; k++) {
         const r = document.createElementNS(NS, 'rect');
         r.setAttribute('x', (cut.at[0] - 0.8).toFixed(2));
         r.setAttribute('y', (cut.at[1] - 0.4).toFixed(2));
@@ -358,7 +358,7 @@ if (dotBoxes.length && !matchMedia('(prefers-reduced-motion: reduce)').matches &
       num.textContent = String(total);
       void g.getBoundingClientRect();
       lines.forEach((l) => l.classList.remove('fresh')); // draws in
-      later(2400, cutNext); // the tangle gets a moment to be seen
+      later(2000, cutNext); // the tangle gets a moment to be seen
     };
     // the ones to cut, one after another, from the bottom of the count up
     const doomed = flow.map((p, i) => (p.keep ? -1 : i)).filter((i) => i >= 0);
@@ -369,13 +369,13 @@ if (dotBoxes.length && !matchMedia('(prefers-reduced-motion: reduce)').matches &
       lines[i].classList.add('gone'); dots[i].classList.add('gone');
       amp[i] = 0; lines[i].setAttribute('d', pathD(flow[i].a)); // it stops quivering once it's marked
       // red first, so you see which one goes, then the snip
-      const t = window.setTimeout(() => { snips.delete(t); snip(i); }, 180);
+      const t = window.setTimeout(() => { snips.delete(t); snip(i); }, 150);
       snips.add(t);
       num.textContent = String(--left);
-      later(i % 2 ? 100 : 140, cutNext); // slow enough to see each snip
+      later(i % 2 ? 80 : 115, cutNext); // slow enough to see each snip
     };
     const tidy = () => {
-      later(500, () => {
+      later(400, () => {
         settle(); // the tidy-up takes over the shapes
         const t0 = performance.now(), D = 1100;
         const step = (now: number) => {
@@ -390,7 +390,7 @@ if (dotBoxes.length && !matchMedia('(prefers-reduced-motion: reduce)').matches &
           if (k < 1) raf = requestAnimationFrame(step);
           else {
             box.classList.add('done');
-            later(2800, () => { doomed.push(...flow.map((p, i) => (p.keep ? -1 : i)).filter((j) => j >= 0)); left = total; start(); });
+            later(2400, () => { doomed.push(...flow.map((p, i) => (p.keep ? -1 : i)).filter((j) => j >= 0)); left = total; start(); });
           }
         };
         raf = requestAnimationFrame(step);

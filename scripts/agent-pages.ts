@@ -828,11 +828,12 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
       <div class="qv-ask-input">
         <label class="qv-visually-hidden" for="qv-hero-q">Ask how I'd help your team</label>
         <textarea id="qv-hero-q" rows="1" maxlength="600" placeholder="Ask how I'd help your team…"></textarea>
+        <!-- example questions type themselves in here, behind a flowing gradient cursor, until the reader starts typing (src/ask.ts) -->
+        <span class="qv-ask-ghost" aria-hidden="true"><span class="qv-ask-ghost-text"></span><i class="qv-ask-caret"></i></span>
         <button class="qv-ask-send" type="submit" aria-label="Ask">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
       </div>
-      <div class="qv-ask-chips qv-hero-chips"></div>
     </form>
     <!-- the other way in: a nudge to scroll down to the work -->
     <a class="qv-scroll-cue" href="#qv-read">or read through<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>

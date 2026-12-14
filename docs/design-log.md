@@ -2,6 +2,42 @@
 
 How Carlos's judgment shaped what the AI made. Newest first.
 
+## Dec 14, 2026: An I-beam with serifs
+
+**[Designer's eye] [Craft]**
+
+Carlos asked: "what do you call the curvy endpoints in a text-cursor, can we give it that?" They are the serifs of the I-beam cursor. The cursor is now a real I-beam: the 1px stem with curved serifs flaring out at the top and bottom, the slow gradient running through the whole shape, and a soft violet glow around it. He then took it 1px shorter, back to the height of the line of text. It now reads as a text cursor at a glance, not just a coloured line, which ties the typing animation to what it is: someone typing a question.
+
+## Dec 14, 2026: A hairline cursor
+
+**[Designer's eye] [Craft]**
+
+Carlos took the cursor down another pixel and up one: "narrow it down by 1px more and make it 1px taller." It is now a 1px hairline, 1px taller than the line of text, so it reads as a fine thread of colour next to the words rather than a bar.
+
+## Dec 14, 2026: The cursor never blinks; only its colours drift
+
+**[Designer's eye] [Motion] [Mistake]**
+
+1. **What I had:** the gradient flowing in 3.2 seconds, plus a blink (fading to 25% and back) between phrases, which I had added by habit, because text cursors blink.
+2. **What Carlos saw:** "still moves too fast and at some point it fades out and comes back, only the colors should be changing gradients but slowly."
+3. **What his eye caught:** two motions were fighting on a 2px line. The blink made the cursor read as disappearing, and the flow was still busy. He wanted one quality only: a slow change of colour.
+4. **Result:** the blink is gone, so the cursor stays solid the whole time. The colours drift through blue, violet, pink and amber over 9 seconds a cycle.
+
+## Dec 14, 2026: A calmer, thinner cursor
+
+**[Designer's eye] [Motion] [Craft]**
+
+Carlos liked the typed questions, then tuned the cursor: "make the gradient go 50% slower and narrow its width by 1px." The gradient now takes 3.2 seconds to flow through, not 1.6, and the cursor is 2px wide, not 3. The flow reads as a gentle shimmer instead of a busy one, and at 2px the cursor sits closer to a real text cursor, so the colour does the work, not the weight.
+
+## Dec 14, 2026: Starter questions type themselves in; a shorter, lighter snip
+
+**[Designer's eye] [Interaction] [Motion]**
+
+1. **What I had built:** three starter questions as dashed pills in a row under the hero's Ask box. In the sign-up thumbnail, each cut path came apart into about 7 strips plus 3 scraps.
+2. **What Carlos asked for:** "instead of having the tags below, lets just have an animation of the phrases being typed with a bright, gradient, flowing text-cursor as the words come into the input, then erase, then the next phrase." And for the paths: "shorten the path animation a little more, reduce the number of paper cut outs by 25%."
+3. **What his eye caught:** the pills were a second row of things to read, under a box that already says "ask me". Typing the examples into the box itself shows what to ask and how it works, in the one place the eye already is, and the hero gets lighter. The bright flowing cursor is the one spot of colour that says "this is live". On the thumbnail, fewer strips keep the cut legible.
+4. **Result:** each question types in at a human, slightly uneven pace, holds about 2 seconds, erases, and the next one starts. The cursor is a blue, violet, pink and amber gradient that flows along it with a soft glow; it blinks while idle and holds steady while typing. The typing stops the moment the reader clicks into the box, which then shows its normal placeholder. Pressing Ask with the box empty asks the question showing. It pauses off screen and is off for reduced motion. On phones, where a long question is wider than the box, the start fades at the left edge as it scrolls. The cut now makes about 5 strips and 2 scraps a path, and the loop is about 1.5 seconds shorter (tangle 2s, cuts 80 to 115ms apart, strips fall in about a second).
+
 ## Dec 14, 2026: Not a quiver, a bounce: only one or two strings
 
 **[Designer's eye] [Motion] [Mistake]**
