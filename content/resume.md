@@ -1,4 +1,4 @@
-Lead Product Designer with 7+ years shipping behavior-driven products across subscription, eCommerce, and B2B. At Covenant Eyes, I lead design from sign-up to engagement and run the design system, turning ambiguous problems into shipped, measured results: **+32% retention**, **+26% feature adoption**, and **+70% B2B conversion**. Fluent in frontend and AI-assisted workflows.
+Lead Product Designer with 7+ years shipping behavior-driven products across subscription, eCommerce, and B2B. At Covenant Eyes, I lead design from sign-up to engagement and run the design system, turning ambiguous problems into shipped, measured results: the Lessons work lifted retention by **32%** and Commit and Reflect lifted feature adoption by **26%**. Earlier, at Sysco, my B2B platform work lifted conversion by **70%**. Fluent in frontend and AI-assisted workflows.
 
 ## Experience
 

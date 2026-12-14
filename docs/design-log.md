@@ -2,6 +2,21 @@
 
 How Carlos's judgment shaped what the AI made. Newest first.
 
+## Dec 14, 2026: Roast round 2 (outside critique of the live page)
+
+**[Voice] [Systems]**
+
+Carlos brought a second round of outside feedback: an elite-designer roast of the page he shipped that day, turned into seven fixes. Done in this round:
+
+- **Numbers said once:** the bio no longer repeats 32, 26 and 28 percent. The stat strip, where each number carries its project and employer, is now the only place the bio's numbers live. The story and scope facts stay (team of 5, 2 researchers, streaks, Lessons, Commit and Reflect, Favorites, Sysco 2017 to 2019).
+- **Role label:** the sign-up case study now says "Lead Product Designer", not "Product designer, UX lead on sign-up".
+- **Machine-readable copy anchored:** the resume summary that feeds llms.txt, the game page's description and the Ask box said "+32% retention, +26% feature adoption, and +70% B2B conversion" right after "At Covenant Eyes", which also credited Sysco's 70% to Covenant Eyes. It now names the Lessons work, Commit and Reflect, and Sysco. The /work description has no numbers now.
+- **Pause installs:** Carlos confirmed the exact figure, 134 installs from Apple Search Ads, replacing "100-something" in the bullet and the article.
+
+**Carlos's calls on the held items:** keep the email in the footer only, keep hero C (the name stays on the first screen, the claim stays the largest type), leave Sysco Studio out, and leave the case study card's numbers. On the cards, he went past both of my options: he chose neither folding nor a new name of mine, but to drop the employer name from the locked card entirely and call it "Unreleased work" (for now). The employer then appears once, as the section heading, which settles the "three Covenant Eyes" note without removing the gated case study.
+
+Held for Carlos, because they conflict with his earlier calls or with how the page is built: the email on the first screen (he moved it to the footer to avoid spam), the Sysco Studio line (he had it dropped), the name as the largest type (the name is already on the first screen; the claim is the largest by his pick of hero C), folding the "Covenant Eyes Work" card (it is the password-protected case study itself), and the 32 and 26 percent still on the Covenant Eyes case study card.
+
 ## Dec 14, 2026: The gradient cursor stays when you type
 
 **[Designer's eye] [Interaction] [Systems]**
