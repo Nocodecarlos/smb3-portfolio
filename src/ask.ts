@@ -501,6 +501,7 @@ export function setupAsk() {
     heroAsk(heroInput.value.trim() ? heroInput.value : showing());
   });
   const showing = typeExamples(heroForm, heroInput);
+  liveCaret(heroForm, heroInput);
   const heroMicStop = addMic(heroForm, heroInput);
   cursorTrail(card, 'form');
 
@@ -604,4 +605,43 @@ function typeExamples(form: HTMLFormElement, input: HTMLTextAreaElement): () => 
   new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; sync(); }).observe(form);
   sync();
   return () => (!input.value && !erasing && shown === phrases[n].length ? SUGGESTED[n].q : '');
+}
+
+/** The gradient I-beam, drawn where the reader's own caret is in the hero box, in place of the browser's.
+ *  A hidden copy of the box, with the same font, width and wrapping, finds where the caret falls. */
+function liveCaret(form: HTMLFormElement, input: HTMLTextAreaElement) {
+  const caret = form.querySelector<HTMLElement>('.qv-ask-caret-live');
+  const box = input.parentElement;
+  if (!caret || !box) return;
+  const mirror = document.createElement('div');
+  mirror.setAttribute('aria-hidden', 'true');
+  box.append(mirror);
+  const marker = document.createElement('span');
+  input.classList.add('qv-own-caret');
+  let raf = 0;
+  const place = () => {
+    raf = 0;
+    const on = document.activeElement === input && input.selectionStart === input.selectionEnd;
+    caret.hidden = !on;
+    if (!on) return;
+    const cs = getComputedStyle(input);
+    Object.assign(mirror.style, {
+      position: 'absolute', visibility: 'hidden', top: '0', left: '0', overflow: 'hidden',
+      whiteSpace: 'pre-wrap', overflowWrap: 'break-word', boxSizing: cs.boxSizing,
+      width: `${input.clientWidth}px`, padding: cs.padding, border: '0',
+      font: cs.font, letterSpacing: cs.letterSpacing, lineHeight: cs.lineHeight,
+    });
+    mirror.textContent = input.value.slice(0, input.selectionStart ?? 0);
+    marker.textContent = '\u200b';
+    mirror.append(marker);
+    const lineH = parseFloat(cs.lineHeight) || marker.offsetHeight;
+    const h = caret.offsetHeight;
+    const x = input.offsetLeft + marker.offsetLeft - 4 + 2; // the stem sits at the middle of the 9px I-beam, 2px clear of the last letter
+    const y = input.offsetTop + marker.offsetTop - input.scrollTop + (lineH - h) / 2 - 2; // up 2px: centered on the letters, not on the line box with its room for descenders
+    caret.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+  };
+  const soon = () => { if (!raf) raf = requestAnimationFrame(place); };
+  for (const ev of ['input', 'focus', 'blur', 'keydown', 'keyup', 'pointerup', 'select', 'scroll']) input.addEventListener(ev, soon);
+  document.addEventListener('selectionchange', () => { if (document.activeElement === input) soon(); });
+  addEventListener('resize', soon);
 }

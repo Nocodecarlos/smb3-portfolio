@@ -2,6 +2,16 @@
 
 How Carlos's judgment shaped what the AI made. Newest first.
 
+## Dec 14, 2026: The gradient cursor stays when you type
+
+**[Designer's eye] [Interaction] [Systems]**
+
+1. **What I had built:** the gradient I-beam only in the self-typing examples. The moment a reader clicked in, it vanished and the browser's plain black caret took over.
+2. **What Carlos asked:** "as users actually type, can we keep the nice gradient text-cursor?"
+3. **What his eye caught:** the hand-off broke the illusion. The examples promised "type here like this", then the box changed character the moment the reader took over. One cursor for both makes the demo and the real thing the same object.
+4. **Result:** the browser's caret is hidden in the hero box, and the same I-beam (1px stem, serifs, slow gradient, glow) is drawn where the reader's caret is. It follows typing, arrow keys, clicks and wrapping onto a second line, hides while text is selected so the selection highlight shows, and hides when the box loses focus, when the examples start typing again.
+5. **Carlos's follow-up, from a screenshot:** "it looks off centered and maybe it should be spaced out 2px." His eye caught two things I had measured but not looked at. The stem sat right on the last letter, touching the "d". And I had centered it on the line box, which keeps room below for descenders, so it sat low against the letters. Now the stem is 2px clear of the last letter and moved up 2px to center on the letters. The same fix applies to the cursor in the typed examples, so both match.
+
 ## Dec 14, 2026: An I-beam with serifs
 
 **[Designer's eye] [Craft]**

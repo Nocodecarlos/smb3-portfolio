@@ -830,6 +830,8 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
         <textarea id="qv-hero-q" rows="1" maxlength="600" placeholder="Ask how I'd help your team…"></textarea>
         <!-- example questions type themselves in here, behind a flowing gradient cursor, until the reader starts typing (src/ask.ts) -->
         <span class="qv-ask-ghost" aria-hidden="true"><span class="qv-ask-ghost-text"></span><i class="qv-ask-caret"></i></span>
+        <!-- and the same cursor follows the reader's own typing, in place of the browser's -->
+        <i class="qv-ask-caret qv-ask-caret-live" aria-hidden="true" hidden></i>
         <button class="qv-ask-send" type="submit" aria-label="Ask">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>

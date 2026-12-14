@@ -259,7 +259,7 @@ a.qv-back > .qv-i { margin: 0 0.4em 0 0; }
 .qv-ask-caret {
   /* an I-beam: a 1px stem with curved serifs top and bottom. The shape is a mask on ::before, so the gradient fills it;
      the glow sits on the <i> itself (a filter on the parent is applied after the child's mask, so it isn't clipped) */
-  flex: none; position: relative; width: 9px; height: 1.3em; margin-left: -2px;
+  flex: none; position: relative; top: -2px; width: 9px; height: 1.3em; margin-left: -2.5px; /* stem 2px clear of the last letter, centered on the letters */
   filter: drop-shadow(0 0 4px rgba(163, 92, 255, 0.6));
 }
 .qv-ask-caret::before {
@@ -269,6 +269,10 @@ a.qv-back > .qv-i { margin: 0 0.4em 0 0; }
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 24' preserveAspectRatio='none'%3E%3Cpath d='M1 .5C3.2.5 4.5 1.4 4.5 3.2 4.5 1.4 5.8.5 8 .5M4.5 3.2v17.6M1 23.5c2.2 0 3.5-.9 3.5-2.7 0 1.8 1.3 2.7 3.5 2.7' fill='none' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
   animation: qv-caret-flow 9s linear infinite; /* no blink: it stays solid, only its colours slowly drift */
 }
+/* the same I-beam following the reader's own typing; the browser's caret is hidden behind it */
+.qv-ask-caret-live { position: absolute; left: 0; top: 0; margin: 0; pointer-events: none; }
+.qv-ask-caret-live[hidden] { display: none; }
+textarea.qv-own-caret { caret-color: transparent; }
 @keyframes qv-caret-flow { to { background-position: 0 300%; } }
 /* "or read through": the hero fills the screen, so a small bobbing chevron at its foot points down to the work */
 .qv-scroll-cue {
