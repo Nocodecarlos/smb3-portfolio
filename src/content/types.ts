@@ -78,6 +78,8 @@ export type ThemeName = 'meadow' | 'sky' | 'sunset' | 'night';
 export interface World {
   slug: string;
   title: string;
+  /** The title on the /work overview card, when it should differ from the case study's own. */
+  cardTitle?: string;
   tagline: string;
   /** One-line teaser in the overworld status bar while the hero stands on this world. */
   headline?: string;

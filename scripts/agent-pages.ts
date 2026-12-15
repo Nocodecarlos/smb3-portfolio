@@ -792,7 +792,7 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
   const tile = (w: World, wide: boolean) => {
     const thumb = thumbOf(w);
     const outcomes = w.outcomes.length ? `<ul class="qv-card-outcomes">${w.outcomes.map((o) => `<li>${inline(o)}</li>`).join('')}</ul>` : '';
-    const text = `<h3>${esc(w.title)}</h3>
+    const text = `<h3>${esc(w.cardTitle ?? w.title)}</h3>
         <p class="qv-card-line">${esc(w.tagline)}</p>
         <p class="qv-card-role">${esc(w.role)}</p>`;
     // a case study with an explainer: a "Watch" chip on its picture opens the video (src/explainer.ts); the rest of the card
@@ -800,7 +800,7 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
     const ex = index.explainers?.[w.slug];
     const chip = ex ? chipOf(w, ex, rel(ex.src), `${w.slug}/`) : '';
     const pic = `<div class="qv-thumb${index.clips[w.slug]?.frame ? ' qv-thumb-phone' : ''}${index.clips[w.slug]?.paths ? ' qv-thumb-paths' : ''}">${index.clips[w.slug] ? framed(index.clips[w.slug]) : thumb ? `<img loading="lazy" src="${esc(rel(thumb))}" alt="${esc(w.title)}">` : ''}${chip}</div>`;
-    const open = ex ? `<div class="qv-card qv-card-split"><a class="qv-card-hit" href="${esc(w.slug)}/" aria-label="${esc(w.title)}: read the case study"></a>` : `<a class="qv-card" href="${esc(w.slug)}/">`;
+    const open = ex ? `<div class="qv-card qv-card-split"><a class="qv-card-hit" href="${esc(w.slug)}/" aria-label="${esc(w.cardTitle ?? w.title)}: read the case study"></a>` : `<a class="qv-card" href="${esc(w.slug)}/">`;
     const shut = ex ? '</div>' : '</a>';
     // wide: the picture beside the words, outcomes under them, all one link; narrow: picture on top, outcomes below the link
     return wide

@@ -2,6 +2,14 @@
 
 How Carlos's judgment shaped what the AI made. Newest first.
 
+## Dec 15, 2026: The featured card is named for the work, not the company
+
+**[Designer's eye] [Voice] [Layout]**
+
+1. **What I had built:** the wide card under the sign-up paths carried the company name, "Covenant Eyes", as its title, the same word the section heading above it already says.
+2. **What Carlos saw:** the title repeated the heading and told a visitor nothing new. His call: "Change the title Covenant Eyes to Commit and Reflect." The card's pins (+26% adoption, +32% retention) and its video are about that work.
+3. **Result:** the card is titled "Commit and Reflect". The case study page itself keeps the company title, because the card and the page do different jobs; I added a card-only title field (`cardTitle`) so the two can differ.
+
 ## Dec 15, 2026: Three details in the stat strip
 
 **[Designer's eye] [Typography] [Voice]**
