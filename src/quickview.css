@@ -238,7 +238,7 @@ a.qv-back > .qv-i { margin: 0 0.4em 0 0; }
 .qv-inner .qv-hero h1 { margin: 0; font: 600 21px/1.2 var(--qv-display); letter-spacing: -0.01em; color: var(--qv-head); }
 .qv-hero h1 .qv-name { color: inherit; }
 .qv-inner .qv-hero-role { margin: 0; font-size: 17px; color: var(--qv-muted); }
-.qv-inner .qv-hero-claim { max-width: 16ch; margin: 28px auto 48px; font-size: clamp(40px, 6vw, 72px); line-height: 1.02; letter-spacing: -0.03em; }
+.qv-inner .qv-hero-claim { max-width: 16ch; margin: clamp(16px, 3vh, 28px) auto clamp(24px, 4.5vh, 48px); font-size: clamp(40px, min(6vw, 9vh), 72px); line-height: 1.02; letter-spacing: -0.03em; }
 /* the question box */
 /* the question box runs the full column, to the right edge of Play the game, so the three starters fit one row */
 .qv-ask-card .qv-hero-form { width: 100%; max-width: none; margin: 0; padding: 0; }
@@ -274,7 +274,7 @@ a.qv-back > .qv-i { margin: 0 0.4em 0 0; }
 .qv-ask-caret-live[hidden] { display: none; }
 textarea.qv-own-caret { caret-color: transparent; }
 @keyframes qv-caret-flow { to { background-position: 0 300%; } }
-/* "or read through": the hero fills the screen, so a small bobbing chevron at its foot points down to the work */
+/* "Read how": the hero fills the screen, so a small bobbing chevron at its foot points down to the work */
 .qv-scroll-cue {
   position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%);
   display: flex; flex-direction: column; align-items: center; gap: 2px;
@@ -287,14 +287,15 @@ textarea.qv-own-caret { caret-color: transparent; }
 @keyframes qv-cue { 0%, 100% { transform: translateY(0); opacity: 0.75; } 50% { transform: translateY(5px); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .qv-scroll-cue svg { animation: none; } }
 .qv-pitch { scroll-margin-top: calc(var(--qv-top-h, 72px) + 24px); }
-/* the story, then the results: each number with what it measures and where it came from */
+/* the story; the results above it live in the hero */
 .qv-pitch { margin: 0 0 8px; }
 .qv-story { max-width: 640px; margin: 0 0 48px; }
 .qv-story p { margin: 0 0 16px !important; }
-.qv-inner .qv-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; list-style: none; padding: 24px 0 0; margin: 0; border-top: 1px solid var(--qv-line); }
-.qv-inner .qv-metrics li { display: flex; flex-direction: column; gap: 4px; margin: 0; font-size: 17px; line-height: 1.35; color: var(--qv-ink); }
+.qv-inner .qv-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; width: 100%; list-style: none; padding: 0; margin: clamp(28px, 6vh, 56px) 0 0; text-align: center; }
+.qv-inner .qv-metrics li { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0; font-size: 17px; line-height: 1.35; color: var(--qv-ink); }
 .qv-inner .qv-metrics b { font-size: 33px; line-height: 1.1; margin-bottom: 4px; }
 .qv-metric-where { font-size: 14px; color: var(--qv-muted); }
+.qv-nowrap { white-space: nowrap; }
 /* the sections under it: Covenant Eyes, then side projects */
 .qv-work { margin-top: 112px; }
 /* the three groups (Covenant Eyes, side projects, other projects) and Say hi each get a rule and real room */
@@ -672,7 +673,7 @@ textarea.qv-own-caret { caret-color: transparent; }
   .home .qv-top-in { flex-direction: row; align-items: center; justify-content: space-between; }
   /* the hero fills the screen as it is with the browser's toolbars showing (svh). Safari on iPhone lets the page
      show through behind its floating toolbar, so the headline after the hero starts further down, by the
-     toolbars' height and a little more: under "or read through" there's only background until you scroll */
+     toolbars' height and a little more: under "Read how" there's only background until you scroll */
   .qv-pitch { padding-top: calc(100lvh - 100svh + 40px); scroll-margin-top: calc(var(--qv-top-h, 64px) + 24px - (100lvh - 100svh + 40px)); }
   .qv-actions .qv-jump summary { gap: 6px; }
   .qv-actions .qv-jump summary, .qv-actions a.qv-key, .qv-actions .qv-close { width: auto; justify-content: center; padding: 0 14px; font-size: 14px; }

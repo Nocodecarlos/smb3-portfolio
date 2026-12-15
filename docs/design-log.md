@@ -2,6 +2,27 @@
 
 How Carlos's judgment shaped what the AI made. Newest first.
 
+## Dec 15, 2026: Three details in the stat strip
+
+**[Designer's eye] [Typography] [Voice]**
+
+Carlos marked up three things on the new strip, from screenshots, with numbered pins:
+
+1. **A bad line break:** on a narrower window "Commit and Reflect, Covenant Eyes" wrapped as "Commit and Reflect, Covenant" with "Eyes" alone on the second row. His fix: move "Covenant" down. Done as a rule, not a one-off: the employer (the part after the last comma) never splits, so any long project line wraps after the comma and the employer sits whole on row two. The short ones still sit on one row.
+2. **The minus sign:** he cut it. "−59%" read as a loss next to three plus numbers; "59%" is the figure the case study states.
+3. **The label:** "journey complexity" became "reduced complexity". The old label named the thing measured but not the direction, which the minus sign had been carrying. With the minus gone, the label has to say it.
+
+I had chosen the minus to keep the strip's plus/minus rhythm; his eye caught that the rhythm mattered less than reading the result at a glance.
+
+## Dec 15, 2026: The results move above the fold; Email joins the header
+
+**[Designer's eye] [Layout] [Voice]**
+
+1. **What I had built:** the four-number strip sat under the hero, after the story, so a visitor had to scroll to see any proof. Sysco's +70% was the fourth number, and the cue read "or read through".
+2. **What Carlos asked for:** "I want to move this part to above the fold, remove the Sysco callout and add sign-ups data (59% of reduced complexity instead), and change cta to 'read how' instead of 'or read through', we may need to shift ask box and title a bit more upwards. Add an email link in the header between resume and play the game."
+3. **What his eye caught:** the claim promises behavior change, and the proof was a scroll away. Putting the numbers right under the Ask box makes the first screen a whole pitch: who, what, ask me, and the evidence. The Sysco number was the one result with no case study behind it, and the sign-up paths work is the project the page leads with, so its 59% belongs in the strip. "Read how" now says what the cue leads to. He also anticipated the cost, the vertical room, before I measured it.
+4. **Result:** the strip sits under the Ask box in centered columns: +32% retention, +26% adoption, +28% sign ups, and a new fourth, −59% journey complexity (Sign-up paths, Covenant Eyes). Every number still names its project. The title and Ask box moved up by themselves, because the hero centers its taller content; I also let the claim and the gaps shrink on short windows, so it holds at 1280×650 too, and on a phone the strip becomes a 2×2 grid. The header now reads Resume, Email, Play the game, with a drawn envelope icon. The address is still never written into the page; the link arms on hover or touch, as the footer's does. The header link is on the overview only: on the case study pages the header already carries Jump to and a boxed Resume.
+
 ## Dec 14, 2026: Roast round 2 (outside critique of the live page)
 
 **[Voice] [Systems]**
