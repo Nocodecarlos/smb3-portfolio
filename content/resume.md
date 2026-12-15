@@ -6,7 +6,7 @@ Lead Product Designer with 7+ years shipping behavior-driven products across sub
 
 A mission-driven software company helping individuals overcome pornography addiction.
 
-- Lead a team of 5 designers and work with 2 researchers.
+- Lead designer in a team with 5 other designers and 2 researchers.
 - Designed the first iteration of streaks.
 - Boosted retention by 32% through the design of a "Lessons" widget that offered timely guidance and emotional support to users.
 - Designed a "Commit and Reflect" journey that shortened conversion time and helped users build mindful digital habits, driving a 26% increase in adoption.
