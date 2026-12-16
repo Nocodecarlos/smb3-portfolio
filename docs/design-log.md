@@ -205,3 +205,12 @@ Carlos liked the typed questions, then tuned the cursor: "make the gradient go 5
 4. **Why it's better:** each of those defaults was a model choice nobody had specified. The fix is a rule: every visual choice comes from a constraint a person wrote, and anything not covered is asked, not defaulted. Plan: `docs/design-feedback-round-1.md`.
 
 **[Mistake]** The eyebrows, decorative mono, dot dividers and uncoordinated buttons were my defaults, carried from one round to the next without being questioned.
+
+## Dec 16, 2026: Sign-up results, and which numbers to stand behind
+
+**[Designer's eye] [Voice]**
+
+1. **What was on the table:** a PostHog readout from the chat he pasted, with a "+27%" headline and a 49-day against 57-day comparison, then, on his second pass, an equal 49-day table with a suggested line that the new flow "brought in ~950 more paying customers."
+2. **What Carlos did:** he went back to PostHog and brought a like-for-like comparison, after I flagged that the first one set unequal windows against each other. He then approved a Results block that keeps the numbers that went down (conversion rate 18.67% to 16.57%) and states the caveats.
+3. **What changed:** I advised against the "950 more paying customers" line, because the window starts at the free trial launch (Oct 20) and only 21 of its 49 days ran on his flow (live Nov 18). The page frames the numbers as the free trial launch window, and he cut the paragraph that spelled out the end date sensitivity and the iOS drop. The homepage's 59% stays as the one number attributable to the design.
+4. **Why it's better:** a number he can defend in an interview beats a bigger one he can't. Publishing the figure that fell makes the ones that rose more believable.
