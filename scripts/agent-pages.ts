@@ -856,8 +856,10 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
         </button>
       </div>
     </form>
+    <!-- a quiet second way in, under the box: the address is armed on hover or touch like the header's (src/work.ts) -->
+    ${site.contact.email ? `<p class="qv-hero-or"><a href="#" data-m="${esc([...site.contact.email].reverse().join(''))}">or email me</a></p>` : ''}
     <!-- the results, on the first screen: each number with what it measures and where it came from -->
-    <ul class="qv-metrics">${index.metrics.map((m) => `<li><a href="${esc(m.slug)}/" aria-label="${esc(`${m.value}${m.unit ? ` ${m.unit}` : ''} ${m.label}, ${m.project}: read the case study`)}"><span class="qv-metric-num"><b>${esc(m.value)}</b>${m.unit ? `<em>${esc(m.unit)}</em>` : ''}</span><span>${esc(m.label)}</span><span class="qv-metric-where">${whereOf(m.project)}</span></a></li>`).join('')}</ul>
+    <ul class="qv-metrics">${index.metrics.map((m) => `<li><a href="${esc(m.slug)}/" aria-label="${esc(`${m.value}${m.unit ? ` ${m.unit}` : ''} ${m.label}, ${m.project}: read the case study`)}"><span class="qv-metric-num"><b>${esc(m.value)}</b>${m.unit ? `<em>${esc(m.unit)}</em>` : ''}</span><span class="qv-metric-label">${esc(m.label)}</span><span class="qv-metric-where">${whereOf(m.project)}</span></a></li>`).join('')}</ul>
     <!-- the other way in: a nudge to scroll down to the story and the work -->
     <a class="qv-scroll-cue" href="#qv-read">Read how<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   </section>

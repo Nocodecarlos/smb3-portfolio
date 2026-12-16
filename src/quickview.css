@@ -238,7 +238,7 @@ a.qv-back > .qv-i { margin: 0 0.4em 0 0; }
 .qv-inner .qv-hero h1 { margin: 0; font: 600 21px/1.2 var(--qv-display); letter-spacing: -0.01em; color: var(--qv-head); }
 .qv-hero h1 .qv-name { color: inherit; }
 .qv-inner .qv-hero-role { margin: 0; font-size: 17px; color: var(--qv-muted); }
-.qv-inner .qv-hero-claim { max-width: 16ch; margin: clamp(16px, 3vh, 28px) auto clamp(24px, 4.5vh, 48px); font-size: clamp(40px, min(6vw, 9vh), 72px); line-height: 1.02; letter-spacing: -0.03em; }
+.qv-inner .qv-hero-claim { max-width: 28ch; margin: clamp(16px, 3vh, 28px) auto clamp(24px, 4.5vh, 48px); font-size: clamp(40px, min(6vw, 9vh), 72px); line-height: 1.02; letter-spacing: -0.03em; }
 /* the question box */
 /* the question box runs the full column, to the right edge of Play the game, so the three starters fit one row */
 .qv-ask-card .qv-hero-form { width: 100%; max-width: none; margin: 0; padding: 0; }
@@ -291,12 +291,31 @@ textarea.qv-own-caret { caret-color: transparent; }
 .qv-pitch { margin: 0 0 8px; }
 .qv-story { max-width: 640px; margin: 0 0 48px; }
 .qv-story p { margin: 0 0 16px !important; }
+.qv-hero-or { margin: 14px 0 0; text-align: center; font-size: 15px; line-height: 1.2; }
+.qv-hero-or a { color: var(--qv-muted); text-decoration: none; padding: 4px 8px; border-radius: 6px; cursor: pointer; transition: color .2s ease; }
+.qv-hero-or a:hover, .qv-hero-or a:focus-visible { color: var(--qv-ink); text-decoration: underline; text-underline-offset: 3px; }
 .qv-inner .qv-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; width: 100%; list-style: none; padding: 0; margin: clamp(28px, 6vh, 56px) 0 0; text-align: center; }
 .qv-inner .qv-metrics li { margin: 0; font-size: 17px; line-height: 1.35; color: var(--qv-ink); }
 /* each result links to its case study: the whole column is the target, quiet until hovered */
 .qv-inner .qv-metrics li a { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; padding: 6px 8px 8px; margin: -6px -8px -8px; border-radius: 12px; color: inherit; text-decoration: none; transition: background .2s ease; }
-.qv-inner .qv-metrics li a:hover { background: color-mix(in srgb, var(--qv-ink) 6%, transparent); }
-.qv-inner .qv-metrics li a:hover .qv-metric-where { color: var(--qv-ink); text-decoration: underline; text-underline-offset: 3px; }
+.qv-inner .qv-metrics li a { transition: none; }
+/* the hover is in the words: a pink-to-purple gradient fades in over each line of text, so the result reads as clickable
+   (the gradient is three times as wide as the text and slides: at rest only its plain-ink third shows, on hover its pink-purple third) */
+.qv-metrics li a b, .qv-metrics li a em, .qv-metrics .qv-metric-label, .qv-metrics .qv-metric-where {
+  --m-base: var(--qv-ink);
+  background-image: linear-gradient(90deg, var(--m-base) 0 34%, #ffb0e4 67%, #bf9bff 100%);
+  background-size: 300% 100%;
+  background-position: 0 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  transition: background-position .55s ease;
+}
+.qv-metrics .qv-metric-where { --m-base: var(--qv-muted); }
+.qv-metrics li a:hover b, .qv-metrics li a:hover em, .qv-metrics li a:hover .qv-metric-label, .qv-metrics li a:hover .qv-metric-where,
+.qv-metrics li a:focus-visible b, .qv-metrics li a:focus-visible em, .qv-metrics li a:focus-visible .qv-metric-label, .qv-metrics li a:focus-visible .qv-metric-where { background-position: 100% 0; }
+@media (prefers-reduced-motion: reduce) { .qv-metrics li a b, .qv-metrics li a em, .qv-metrics .qv-metric-label, .qv-metrics .qv-metric-where { transition: none; } }
 .qv-inner .qv-metrics li a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .qv-inner .qv-metrics b { font-size: 33px; line-height: 1.1; }
 /* the number, with its unit beside it on the baseline ("4k users/mo") */
@@ -779,6 +798,8 @@ textarea.qv-own-caret { caret-color: transparent; }
 .qv-summary > canvas, .qv-player > canvas { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
 .qv-ask-card.qv-trail, .qv-ask-card.qv-trail * { cursor: default; }
 .qv-ask-card.qv-trail .qv-ask-go, .qv-ask-card.qv-trail .qv-ask-go * { cursor: pointer; }
+/* the results and the email link are links: the hand, over the card's plain arrow */
+.qv-ask-card.qv-trail .qv-metrics a, .qv-ask-card.qv-trail .qv-metrics a *, .qv-ask-card.qv-trail .qv-hero-or a { cursor: pointer; }
 .qv-ask-card > canvas { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
 .qv-ask-go {
   display: inline-flex; align-items: center; gap: 8px; height: 44px; margin-top: 10px; padding: 0 18px; box-sizing: border-box;
