@@ -754,7 +754,7 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
       return `<li class="qv-more-card">
         <div class="qv-more-pic">${thumb ? `<img loading="lazy" src="${esc(rel(thumb))}" alt="${esc(w.title)}">` : ''}${ex ? chipOf(w, ex, rel(ex.src), `${w.slug}/`) : ''}</div>
         <h3>${esc(w.title)}</h3>
-        <p>${esc(w.tagline)}</p>
+        <p>${esc(w.cardLine ?? w.tagline)}</p>
         <a href="${esc(w.slug)}/">Read the case study${ICON.right}</a>
       </li>`;
     });
@@ -793,7 +793,7 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
     const thumb = thumbOf(w);
     const outcomes = w.outcomes.length ? `<ul class="qv-card-outcomes">${w.outcomes.map((o) => `<li>${inline(o)}</li>`).join('')}</ul>` : '';
     const text = `<h3>${esc(w.cardTitle ?? w.title)}</h3>
-        <p class="qv-card-line">${esc(w.tagline)}</p>
+        <p class="qv-card-line">${esc(w.cardLine ?? w.tagline)}</p>
         <p class="qv-card-role">${esc(w.role)}</p>`;
     // a case study with an explainer: a "Watch" chip on its picture opens the video (src/explainer.ts); the rest of the card
     // is still one link to the case study, laid over the card so the chip, a button, can sit above it

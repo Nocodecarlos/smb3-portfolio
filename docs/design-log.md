@@ -2,6 +2,15 @@
 
 How Carlos's judgment shaped what the AI made. Newest first.
 
+## Dec 16, 2026: A business case study, and which number to stand behind
+
+**[Designer's eye] [Voice] [Systems]**
+
+1. **What I proposed:** build Carlos's Rhino Home Services case study from his copy and screenshots, as written. Going through the screenshots, I found the QuickBooks sales line said $604,860 but the total after $42,500 in discounts was $562,360, while the copy said "almost $600,000" in four places.
+2. **What Carlos decided:** "Use $560,000". He chose the lower, net number over the headline one, so the page's claim matches what a QuickBooks export would show. He also settled his role as **Founder** (the bio and resume already said so, and the case study said co-owner), and kept the company name in the QuickBooks screenshot.
+3. **His call on the images:** the organic leads sheet he sent was not blurred, though his notes said it was. I blurred the names so they cannot be read; he had not asked me to hand-edit the evidence, so it is listed for him to check.
+4. **Result:** a public case study on /work with the price-on-the-hero story, every figure matching the screenshots. I added a card-only line field (`cardLine`) next to `cardTitle` so the grid card can carry the short teaser while the page keeps the longer subtitle.
+
 ## Dec 15, 2026: The featured card is named for the work, not the company
 
 **[Designer's eye] [Voice] [Layout]**
