@@ -456,7 +456,11 @@ const whereOf = (project: string) => {
 function topBar(c: Content, up: string, current?: string, home = false): string {
   const { site, worlds } = c;
   const k = site.contact;
-  return `<header class="qv-top">
+  // a case study's header is slim and holds one button, Email me; the overview (current === '') keeps Email and Play the game
+  const slim = current !== undefined && current !== '' && !!k.email;
+  const mailIcon = '<svg class="qv-key-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3.5" width="12" height="9" rx="1.8"/><path d="m2.6 5 5.4 4 5.4-4"/></svg>';
+  const mailData = k.email ? esc([...k.email].reverse().join('')) : '';
+  return `<header class="qv-top${slim ? ' qv-top-slim' : ''}">
   <div class="qv-top-in">
     ${current === '' ? '<span class="qv-who"></span>' : `<div class="qv-who">
       <p class="qv-wordmark"><a href="${up}work/">${esc(site.name)}</a></p>
@@ -473,8 +477,10 @@ function topBar(c: Content, up: string, current?: string, home = false): string 
         </nav>
       </details>`}
       ${k.resume ? `<a class="${home ? 'qv-plain' : 'qv-key'}" href="${up}${esc(k.resume)}" download="Carlos-Velasquez-Resume.pdf"><svg class="qv-key-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M4.75 7 8 10.25 11.25 7M3 13.25h10"/></svg>Resume</a>` : ''}
-      ${home && k.email ? `<a class="qv-plain qv-mail" href="#" data-m="${esc([...k.email].reverse().join(''))}"><svg class="qv-key-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3.5" width="12" height="9" rx="1.8"/><path d="m2.6 5 5.4 4 5.4-4"/></svg>Email</a>` : ''}
-      <a class="qv-close" href="${up}"><svg class="qv-play-icon" viewBox="0 0 14 18" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M1 1 13 9 1 17Z"/></svg>Play the game</a>
+      ${slim ? '' : home && k.email ? `<a class="qv-plain qv-mail" href="#" data-m="${mailData}">${mailIcon}Email</a>` : ''}
+      ${slim
+        ? `<a class="qv-key qv-mail-key" href="#" data-m="${mailData}">${mailIcon}Email me</a>`
+        : `<a class="qv-close" href="${up}"><svg class="qv-play-icon" viewBox="0 0 14 18" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M1 1 13 9 1 17Z"/></svg>Play the game</a>`}
     </div>
   </div>
 </header>`;

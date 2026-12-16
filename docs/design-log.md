@@ -223,3 +223,12 @@ Carlos liked the typed questions, then tuned the cursor: "make the gradient go 5
 2. **What Carlos saw:** the two told the same story in two different visual languages, and the grid of removed blocks was the weaker one. He asked for the case study to look like the card's flows, and for the tap to play that same animation.
 3. **What he asked for:** one animation, two places. I moved the card's animation into a shared module (`src/pathcut.ts`), so the case study's block and the card now run the same code. The block rests on the tangle; "Show what I ended up with" plays the snip and ends on 13; "Show where I started" draws the tangle back in.
 4. **Why it's better:** the idea reads the same wherever someone meets it, and there is one animation to tune instead of two. Anything he adjusts in the card's cut now changes in the case study too.
+
+## Dec 16, 2026: A slimmer header on the case studies
+
+**[Designer's eye] [Layout] [Interaction]**
+
+1. **What I had built:** one header for every page: the name, Resume, Email and a filled "Play the game" key. On a phone it stacked into two rows (name above, buttons below), so the header sat taller than it needed to over the reading.
+2. **What Carlos saw:** on the case studies the Play button was what made the header tall, and a case study page has one job for its header: a way to reach him.
+3. **What he asked for:** drop "Play the game" on the case study pages and make the one main button "Email me", so the header is one short row. Only on those pages; the overview keeps its header.
+4. **Result:** desktop header 77px down to 67px, phone 55px in a single row: the name on the left, Email me on the right. On a phone Resume leaves the header (it's still in Say hi at the bottom).

@@ -199,6 +199,10 @@ a.qv-plain:focus-visible { outline: 3px solid var(--qv-link); outline-offset: 2p
 }
 .qv-top-in { max-width: 1040px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; }
 .qv-who { min-width: 0; }
+/* a case study's header: one short row, the name and one small button (Email me); Resume stays a plain link beside it */
+.qv-top-slim .qv-top-in { padding: 9px 20px; }
+.qv-top-slim a.qv-key { height: 36px; padding: 0 14px; border-radius: 10px; font-size: 14px; }
+.qv-top-slim .qv-actions > a.qv-plain { height: 36px; display: inline-flex; align-items: center; }
 .qv-top .qv-wordmark { font-size: 21px; line-height: 1.2; margin: 0; }
 .qv-top .qv-wordmark a { color: inherit; text-decoration: none; }
 .qv-roles { margin: 2px 0 0; }
@@ -694,7 +698,9 @@ textarea.qv-own-caret { caret-color: transparent; }
   .qv-actions > * { flex: none; }
   .qv-actions > a[download] { display: none; }
   /* on the overview, just the name and Play the game, side by side */
-  .home .qv-top-in { flex-direction: row; align-items: center; justify-content: space-between; }
+  .home .qv-top-in, .qv-top-slim .qv-top-in { flex-direction: row; align-items: center; justify-content: space-between; }
+  .qv-top-slim .qv-top-in { padding: 9px 16px; }
+  .qv-top-slim .qv-actions > a[download] { display: none; }
   /* the hero fills the screen as it is with the browser's toolbars showing (svh). Safari on iPhone lets the page
      show through behind its floating toolbar, so the headline after the hero starts further down, by the
      toolbars' height and a little more: under "Read how" there's only background until you scroll */
