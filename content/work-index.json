@@ -10,14 +10,14 @@
   "metrics": [
     {
       "value": "4k",
-      "label": "learning how to improve their habits",
+      "label": "learning to improve habits",
       "project": "Lessons widget, Covenant Eyes",
       "slug": "covenant-eyes",
       "unit": "users/mo"
     },
     {
       "value": "29k",
-      "label": "reflecting on their habits",
+      "label": "reflecting on their progress",
       "project": "Commit and Reflect, Covenant Eyes",
       "slug": "covenant-eyes",
       "unit": "users/mo"

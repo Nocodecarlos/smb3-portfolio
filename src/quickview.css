@@ -291,7 +291,7 @@ textarea.qv-own-caret { caret-color: transparent; }
 .qv-pitch { margin: 0 0 8px; }
 .qv-story { max-width: 640px; margin: 0 0 48px; }
 .qv-story p { margin: 0 0 16px !important; }
-.qv-hero-or { margin: 14px 0 0; text-align: center; font-size: 15px; line-height: 1.2; }
+.qv-inner .qv-hero-or { margin: 8px 0 14px; text-align: center; font-size: 15px; line-height: 1.2; }
 .qv-hero-or a { color: var(--qv-muted); text-decoration: none; padding: 4px 8px; border-radius: 6px; cursor: pointer; transition: color .2s ease; }
 .qv-hero-or a:hover, .qv-hero-or a:focus-visible { color: var(--qv-ink); text-decoration: underline; text-underline-offset: 3px; }
 .qv-inner .qv-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; width: 100%; list-style: none; padding: 0; margin: clamp(28px, 6vh, 56px) 0 0; text-align: center; }
@@ -323,6 +323,8 @@ textarea.qv-own-caret { caret-color: transparent; }
 .qv-metric-num em { font-style: normal; font-size: 15px; font-weight: 500; color: var(--qv-ink); opacity: .85; }
 .qv-metric-where { font-size: 14px; color: var(--qv-muted); }
 .qv-nowrap { white-space: nowrap; }
+/* in the results strip the employer always drops to its own row, so all four columns end at the same height */
+.qv-metric-where .qv-nowrap { display: block; }
 /* the sections under it: Covenant Eyes, then side projects */
 .qv-work { margin-top: 112px; }
 /* the three groups (Covenant Eyes, side projects, other projects) and Say hi each get a rule and real room */
