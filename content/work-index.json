@@ -9,24 +9,23 @@
   },
   "metrics": [
     {
-      "value": "4k",
-      "label": "learning to improve habits",
-      "project": "Lessons widget, Covenant Eyes",
-      "slug": "covenant-eyes",
-      "unit": "users/mo"
-    },
-    {
       "value": "29k",
+      "unit": "users/mo",
       "label": "reflecting on their progress",
       "project": "Commit and Reflect, Covenant Eyes",
-      "slug": "covenant-eyes",
-      "unit": "users/mo"
+      "slug": "covenant-eyes"
     },
     {
       "value": "59%",
       "label": "reduced complexity",
       "project": "Sign-up paths, Covenant Eyes",
       "slug": "sign-up"
+    },
+    {
+      "value": "74%",
+      "label": "7-day retention",
+      "project": "Pause, iOS app",
+      "slug": "pause"
     },
     {
       "value": "$500K+",
