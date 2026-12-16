@@ -251,12 +251,18 @@ function figureHtml(block: string, rel: (src: string) => string): string | null 
   }
   const { kind, arg, rest } = d;
   if (kind === 'paths') {
-    // 32 dots; the button greys out all but the first 13
+    // the tangle of 32 paths; the button cuts it down to the 13 that remain, with the animation from the overview's card
+    // (src/pathcut.ts, run by src/figures.ts). Without scripts it stays the tangle, and the words still say it all.
     const [total, kept] = arg.split(/\s+/).map(Number);
     const [before, after, showAfter, showBefore] = rest;
+    const flow = makeFlow(total, kept);
+    const lines = flow.map((p) => `<path d="${pathD(p.a)}"/>`).join('');
+    const dots = flow.map((p) => `<circle cx="${START_X}" cy="${p.a.y0.toFixed(2)}" r="1.1"/>`).join('');
     return `<div class="qv-paths" data-paths data-num-before="${total}" data-num-after="${kept}" data-before="${esc(before)}" data-after="${esc(after)}" data-show-before="${esc(showBefore)}" data-show-after="${esc(showAfter)}">
-      <div class="qv-paths-grid" aria-hidden="true">${Array.from({ length: total }, (_, i) => `<span${i >= kept ? ' class="gone"' : ''}></span>`).join('')}</div>
-      <p class="qv-paths-read" aria-live="polite"><span class="qv-paths-num">${total}</span> <span class="qv-paths-label">${esc(before)}</span></p>
+      <div class="qv-pt qv-pt-art" data-pt-art data-total="${total}" data-kept="${kept}" data-before="${esc(before)}" data-after="${esc(after)}">
+        <svg class="qv-pt-flow" viewBox="0 0 ${FLOW_W} ${FLOW_H}" aria-hidden="true"><g class="qv-pt-lines">${lines}</g><g class="qv-pt-dots">${dots}</g><circle class="qv-pt-end" cx="${END[0]}" cy="${END[1]}" r="6"/><path class="qv-pt-tick" d="M${END[0] - 2.6} ${END[1]}l1.9 2l3.4 -4"/></svg>
+        <p class="qv-pt-read" aria-live="polite"><span class="qv-pt-num">${total}</span><span class="qv-pt-unit">${esc(before)}</span></p>
+      </div>
       <button class="qv-figbtn" type="button" aria-pressed="false" hidden>${esc(showAfter)}</button>
     </div>`;
   }

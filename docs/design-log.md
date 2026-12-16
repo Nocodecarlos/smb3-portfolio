@@ -214,3 +214,12 @@ Carlos liked the typed questions, then tuned the cursor: "make the gradient go 5
 2. **What Carlos did:** he went back to PostHog and brought a like-for-like comparison, after I flagged that the first one set unequal windows against each other. He then approved a Results block that keeps the numbers that went down (conversion rate 18.67% to 16.57%) and states the caveats.
 3. **What changed:** I advised against the "950 more paying customers" line, because the window starts at the free trial launch (Oct 20) and only 21 of its 49 days ran on his flow (live Nov 18). The page frames the numbers as the free trial launch window, and he cut the paragraph that spelled out the end date sensitivity and the iOS drop. The homepage's 59% stays as the one number attributable to the design.
 4. **Why it's better:** a number he can defend in an interview beats a bigger one he can't. Publishing the figure that fell makes the ones that rose more believable.
+
+## Dec 16, 2026: The case study's blocks become the card's flow
+
+**[Designer's eye] [Motion] [Systems] [Interaction]**
+
+1. **What I had built:** the sign-up case study opened on a grid of 32 squares, and a button greyed out the 19 that went away. The overview card for the same project showed something quite different: a tangle of paths that get snipped like paper strings and smooth into one clear flow.
+2. **What Carlos saw:** the two told the same story in two different visual languages, and the grid of removed blocks was the weaker one. He asked for the case study to look like the card's flows, and for the tap to play that same animation.
+3. **What he asked for:** one animation, two places. I moved the card's animation into a shared module (`src/pathcut.ts`), so the case study's block and the card now run the same code. The block rests on the tangle; "Show what I ended up with" plays the snip and ends on 13; "Show where I started" draws the tangle back in.
+4. **Why it's better:** the idea reads the same wherever someone meets it, and there is one animation to tune instead of two. Anything he adjusts in the card's cut now changes in the case study too.
