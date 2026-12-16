@@ -2,6 +2,15 @@
 
 How Carlos's judgment shaped what the AI made. Newest first.
 
+## Dec 16, 2026: The hero says why, and every number is a door
+
+**[Designer's eye] [Voice] [Interaction]**
+
+1. **What I had built:** a claim about the method ("I design behavior change products people stick with") and a results strip that was only to be read: four numbers, none of them leading anywhere.
+2. **What Carlos asked for:** the claim becomes "I design and build products for when motivation fades." The strip swaps Academy's sign-ups for Rhino's revenue (so the business case study is one click from the first screen), the 26% adoption becomes "29k users monthly, reflecting on their behavior", and every number links to the case study that proves it.
+3. **What his eye caught:** the new claim says what the products are for, not how I work, and it names both halves of what he does, design and build. A number that can't be followed reads as a boast; one that opens its case study is a claim you can check. Swapping a percentage for a count of people turns an abstract lift into a scale a recruiter can picture.
+4. **Result:** four linked results above the fold (retention, Commit and Reflect's monthly users, Rhino's revenue, sign-up paths), and a closing line in the Commit and Reflect case study that 29k users commit and reflect in the app.
+
 ## Dec 16, 2026: A business case study, and which number to stand behind
 
 **[Designer's eye] [Voice] [Systems]**

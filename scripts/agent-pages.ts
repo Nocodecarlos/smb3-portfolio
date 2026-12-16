@@ -30,7 +30,8 @@ interface WorkIndex {
   /** the first screen: the claim under the name, and the short story told under the Ask box */
   hero: { claim: string; story: string[] };
   /** each result with what it measures and the project it came from: no bare numbers */
-  metrics: { value: string; label: string; project: string }[];
+  /** slug: the case study the number links to */
+  metrics: { value: string; unit?: string; label: string; project: string; slug: string }[];
   /** a case study's thumbnail as a short clip, by slug */
   clips: Record<string, { video?: string; poster?: string; caption: string; light?: { video: string; poster: string }; frame?: 'iphone'; paths?: { total: number; kept: number; title: string; unit: string; cut: string } }>;
   /** a case study's whiteboard explainer video, by slug: `src` is the path without -light/-dark and the extension (.mp4 and .jpg poster) */
@@ -856,7 +857,7 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
       </div>
     </form>
     <!-- the results, on the first screen: each number with what it measures and where it came from -->
-    <ul class="qv-metrics">${index.metrics.map((m) => `<li><b>${esc(m.value)}</b><span>${esc(m.label)}</span><span class="qv-metric-where">${whereOf(m.project)}</span></li>`).join('')}</ul>
+    <ul class="qv-metrics">${index.metrics.map((m) => `<li><a href="${esc(m.slug)}/" aria-label="${esc(`${m.value}${m.unit ? ` ${m.unit}` : ''} ${m.label}, ${m.project}: read the case study`)}"><span class="qv-metric-num"><b>${esc(m.value)}</b>${m.unit ? `<em>${esc(m.unit)}</em>` : ''}</span><span>${esc(m.label)}</span><span class="qv-metric-where">${whereOf(m.project)}</span></a></li>`).join('')}</ul>
     <!-- the other way in: a nudge to scroll down to the story and the work -->
     <a class="qv-scroll-cue" href="#qv-read">Read how<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   </section>

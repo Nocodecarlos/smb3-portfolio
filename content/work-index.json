@@ -1,6 +1,6 @@
 {
   "hero": {
-    "claim": "I design behavior change products people stick with.",
+    "claim": "I design and build products for when motivation fades.",
     "story": [
       "At Covenant Eyes I lead design for a membership product used by Christians across the US. I am a lead designer in a team with 5 other designers and 2 researchers. My work there includes the first iteration of streaks, the Lessons work, and Commit and Reflect.",
       "Before that, at Academy, I led the Favorites work. Earlier I was at Sysco, where I started in 2017 and moved into product design in 2019.",
@@ -9,24 +9,30 @@
   },
   "metrics": [
     {
-      "value": "+32%",
-      "label": "retention",
-      "project": "Lessons, Covenant Eyes"
+      "value": "4k",
+      "label": "learning how to improve their habits",
+      "project": "Lessons widget, Covenant Eyes",
+      "slug": "covenant-eyes",
+      "unit": "users/mo"
     },
     {
-      "value": "+26%",
-      "label": "adoption",
-      "project": "Commit and Reflect, Covenant Eyes"
-    },
-    {
-      "value": "+28%",
-      "label": "sign ups",
-      "project": "Favorites, Academy"
+      "value": "29k",
+      "label": "reflecting on their habits",
+      "project": "Commit and Reflect, Covenant Eyes",
+      "slug": "covenant-eyes",
+      "unit": "users/mo"
     },
     {
       "value": "59%",
       "label": "reduced complexity",
-      "project": "Sign-up paths, Covenant Eyes"
+      "project": "Sign-up paths, Covenant Eyes",
+      "slug": "sign-up"
+    },
+    {
+      "value": "$500K+",
+      "label": "revenue",
+      "project": "Rhino Home Services, side business",
+      "slug": "rhino-home-services"
     }
   ],
   "more": [
