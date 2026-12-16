@@ -39,6 +39,8 @@ interface WorkIndex {
   featured: string[];
   /** case studies that sit with the smaller projects, at the start of their row, instead of in the grid, by slug */
   moved?: string[];
+  /** a moved case study that sits after a smaller project instead of at the start of the row: its slug, and the title of the project it follows */
+  movedAfter?: Record<string, string>;
   /** the headings over the featured case studies and over the side projects */
   featuredLabel: string;
   sideLabel: string;
@@ -745,19 +747,29 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
       : clip(m);
   const moved = index.moved ?? [];
   // the moved case studies, first in the smaller projects' row: their picture, their line, a link to the case study
-  const movedCards = moved
-    .map((slug) => worlds.find((w) => w.slug === slug))
-    .filter((w): w is World => !!w)
-    .map((w) => {
-      const thumb = thumbOf(w);
-      const ex = index.explainers?.[w.slug];
-      return `<li class="qv-more-card">
+  const movedCard = (w: World) => {
+    const thumb = thumbOf(w);
+    const ex = index.explainers?.[w.slug];
+    return `<li class="qv-more-card">
         <div class="qv-more-pic">${thumb ? `<img loading="lazy" src="${esc(rel(thumb))}" alt="${esc(w.title)}">` : ''}${ex ? chipOf(w, ex, rel(ex.src), `${w.slug}/`) : ''}</div>
         <h3>${esc(w.title)}</h3>
         <p>${esc(w.cardLine ?? w.tagline)}</p>
         <a href="${esc(w.slug)}/">Read the case study${ICON.right}</a>
       </li>`;
-    });
+  };
+  const after = index.movedAfter ?? {};
+  const movedCards = moved
+    .filter((slug) => !after[slug])
+    .map((slug) => worlds.find((w) => w.slug === slug))
+    .filter((w): w is World => !!w)
+    .map(movedCard);
+  // the ones that follow a smaller project, by that project's title
+  const followers = (title: string) =>
+    Object.keys(after)
+      .filter((slug) => after[slug] === title)
+      .map((slug) => worlds.find((w) => w.slug === slug))
+      .filter((w): w is World => !!w)
+      .map(movedCard);
   // the smaller projects, one line each; the ones with case studies are above
   const more = `<section class="qv-more" aria-labelledby="qv-more-label">
     <div class="qv-more-head">
@@ -772,13 +784,13 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
       ${movedCards.join('\n      ')}
       ${index.more
         .filter((m) => !m.hidden)
-        .map(
-          (m) => `<li class="qv-more-card">
+        .flatMap(
+          (m) => [`<li class="qv-more-card">
         <div class="qv-more-pic${m.placeholder ? ' soon' : ''}">${m.image ? `<img loading="lazy" src="${esc(rel(m.image))}" alt="${esc(m.alt ?? '')}">` : '<span aria-hidden="true">Clip coming soon</span>'}</div>
         <h3>${esc(m.title)}</h3>
         <p>${esc(m.line)}</p>
         ${m.href ? `<a href="${esc(m.href)}">${esc(m.linkLabel ?? 'See it on Contra')}${ICON.out}</a>` : ''}
-      </li>`,
+      </li>`, ...followers(m.title)],
         )
         .join('\n      ')}
     </ul>

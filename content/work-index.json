@@ -105,8 +105,12 @@
   "featuredLabel": "Covenant Eyes",
   "moved": [
     "pause-christmas",
+    "capy",
     "mustard-seed"
   ],
+  "movedAfter": {
+    "mustard-seed": "Fitbod AI trainer prototype"
+  },
   "moreLabel": "Other projects (building makes me happy)",
   "sideLabel": "Side projects",
   "sideFeatured": [
