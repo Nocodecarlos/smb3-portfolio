@@ -2,6 +2,16 @@
 
 How Carlos's judgment shaped what the AI made. Newest first.
 
+## Dec 18, 2026: The Pause case study shows the back and forth
+
+**[Designer's eye] [Systems] [Craft]**
+
+1. **What I proposed:** three rounds from the Pause build chats (Aug to Sep 2026), each with images pulled from the chat: onboarding, puzzle difficulty, and the free plan.
+2. **What Carlos saw:** the first onboarding build drifted from his Figma (scribble position, missing footer and step label, image above text); Claude's tiering of the puzzles didn't match how they feel to play; and the free plan limited to one app would hide Pause's value.
+3. **What he changed:** he put every onboarding frame in vertical auto layout so Claude could read the positions; marked up a screenshot with a note per detail, down to a hex code at 80%; re-sorted Claude's easy/medium/hard tiers; matched the footer to the iOS alert wording ("Continue"); moved the free plan from one app to three; and replaced a modal with an inline cap.
+4. **Who did what:** Claude recommended layout A for puzzle difficulty and he picked B with A's labels. The switch from solve-time ranking to easy/medium/hard was his. The inline cap matched an existing pattern Claude pointed out.
+5. **Result:** a three-round section in the In depth view with seven images. Halloween was left out because the Figma boards in the chat were too small to read.
+
 ## Dec 18, 2026: The portfolio case study shows the back and forth
 
 **[Designer's eye] [Layout] [Interaction] [Voice]**
