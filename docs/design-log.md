@@ -2,6 +2,15 @@
 
 How Carlos's judgment shaped what the AI made. Newest first.
 
+## Dec 18, 2026: The portfolio case study shows the back and forth
+
+**[Designer's eye] [Layout] [Interaction] [Voice]**
+
+1. **What I proposed:** five rounds from the build chats (Oct 22 to Nov 13), each with what Claude built, what Carlos said and what changed. Images are the renders and screenshots from those chats.
+2. **What Carlos saw in the build:** a TV frame that took over the screen ("it should not be the main character of the story"), a second world that looked like the first, gaps between hills, ground and pipes that nobody else would spot, content in blocks instead of billboards, and a jump that felt floaty.
+3. **Who did what:** the realistic Sony TV was his request, and he cut it back after seeing it small. The knit texture for World 1-2 was his. The idea of using snippets from the article for the in-game copy was his. The B-above-A thumb layout was his. He also reversed one of his own calls (jump with W and Up) after playing. Whether the billboard idea started with him or with Claude is not clear from the chat, so the page says Claude built it and he agreed.
+4. **Result:** a "back and forth" section in the In depth view with eight images. The quotes are tidied from dictation, and the page says so.
+
 ## Dec 18, 2026: The Christmas case study shows the back and forth
 
 **[Designer's eye] [Voice] [Systems]**
