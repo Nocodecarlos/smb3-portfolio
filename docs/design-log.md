@@ -2,6 +2,68 @@
 
 How Carlos's judgment shaped what the AI made. Newest first.
 
+## Dec 18, 2026: The Sony TV was Carlos's find, not Claude's
+
+**[Mistake] [Voice]**
+
+1. **What I proposed:** the Dec 31 caption said "Claude gave me a realistic Sony with scanlines and fake buttons."
+2. **What Carlos saw:** "It's not that you produce the Sony TV. I found it online, crop it, restyle it, and then use that to populate the game behind it." Once the game was on the website, he realized the screen was going to be too narrow, so he changed it.
+3. **What changed:** the LinkedIn and Threads captions now tell it his way: he found the photo, cropped and restyled it, then played it live and saw the screen was too narrow. The Dec 30 Threads caption also got more context (the Figma came first; the first build showed zeros), because he found the short Threads copy "a little plain and hard to understand."
+4. **Why it matters:** the series is about who did what. Crediting the AI with his art direction undercuts the whole point.
+
+## Dec 18, 2026: How I Work with AI posts become a snippet of the portfolio
+
+**[Designer's eye] [Systems] [Typography] [Colour]**
+
+1. **What I proposed:** the series posts used Luckiest Guy for the title and Fredoka for the labels and URL, the same as his Pause update posts and the game. They sat on a soft white made for the posts, with a faint blue gradient from the bottom right.
+2. **What Carlos saw:** "I'm not liking the heading font. I like it for the portfolio game because that's fun. But for my post, I rather just keep using the Source Serif 4 font … so that style can also match the portfolio." And: "let's actually use the background of my portfolio … Everything that I'm doing on this How I Work with AI series feels like it's just a snippet of my portfolio."
+3. **What changed:** all 13 posts now use the /work page's own system, taken from `src/quickview.css` and `scripts/agent-pages.ts`.
+   - **Background:** the page background, rendered at 1080×1350: warm glow top left, blue glow top right, cream wash and grain.
+   - **Titles:** Source Serif 4 SemiBold 72, -3% tracking, in the heading ink (#3a3836). They carry the page's carved effect, rebuilt as Figma shadows from the carve-xl filter values.
+   - **Labels and URL:** Bricolage Grotesque in the muted ink. This was my call to match the page's body font; Carlos asked only about the heading.
+   - **Cards:** the page's raised card, with a cream gradient, a hairline edge and its soft shadow.
+   - Every title now fits on one line, so the cards were re-centered. The Dec 30 and 31 Buffer drafts and the Avengers video were re-rendered.
+4. **Why it's better:** the game font belongs to the game. The series is about how he works, so it should look like the portfolio it points to. Someone who clicks through lands on a page that looks like the post they saw, and the posts no longer look like his Pause promos.
+
+## Dec 18, 2026: How I Work with AI, part 3 is the Avengers reel
+
+**[Designer's eye] [Motion] [Voice]**
+
+1. **What I proposed:** for the series, I had picked two still posts for Dec 30 and 31.
+2. **What Carlos saw:** he suggested the Avengers Doomscroll reel himself, as "another good one of … what we came up with at first, and then how we evolved it."
+3. **What changed:** a 28 s video post, "Too clip-arty". The first cut of the action reel ("They missed the whole thing") and the final cut play side by side. The captions retell his rounds from the Pause chats (Dec 12–17):
+   - **His notes on the first cut:** "too clip-arty … things move very blockish", with distracting opacity layers.
+   - **The story:** he wrote the new beats (aliens, a rogue AI, the end of the world, time itself; the hardest boss is the phone).
+   - **The hook:** he rewrote it the night before it posted, "What's the one villain the Avengers will never beat?"
+4. **Why it's better:** it's the most drastic change in the series, and a video shows it without a word of explanation.
+
+## Dec 18, 2026: Carousels become single posts
+
+**[Designer's eye] [Systems] [Typography] [Layout]**
+
+1. **What I proposed:** three 4-slide carousels, each with a kicker line above the headline, body text on every slide, a brown footer bar, brown outlines on the images, and three type families.
+2. **What Carlos saw:** "carousels don't do as well … I'd rather just do single posts. That way extend the number of available posts." He wanted "minimal text … just the image", with the copy moved to a recommended caption. He also asked for the design-constraints rules: "I don't want to see eyebrow text on top of the title if there's a title."
+3. **What changed:** 12 single posts, one per round (Christmas 5, Portfolio 4, Pause 3), each with a recommended LinkedIn and Threads caption under it. Each image has a short title and nothing else: no kicker, no body text, no footer bar. The images sit in white cards with no borders at rest: 24 outer radius, 8 inset, 16 inner radius on the image, and a soft shadow instead of an outline. Spacing is on an 8px grid with 64 outer padding. There are two families (Luckiest Guy and Fredoka), two sizes per post (72 and 24) and one accent color (navy). Each post picks side-by-side or stacked, whichever makes its images biggest, and the thin strips are cropped to what changed (the dark-mode garland, the World 1-2 ground, the Pause frame 05).
+4. **Why it's better:** single posts turn three posts into twelve. A post whose image is the proof needs no words on it. And dropping the kicker, outlines and third font removes the generic-AI look he's trying to get away from.
+
+## Dec 18, 2026: Social carousels get a neutral background
+
+**[Designer's eye] [Colour] [Systems]**
+
+1. **What I proposed:** the carousels used the same sky-blue and cream felt backgrounds as his regular portfolio posts.
+2. **What Carlos saw:** he wants these to look different from his regular posts: "keep the backgrounds very neutral, maybe with a subtle gradient coming from the bottom right corner … just almost plain white … That way I can differentiate those posts from my regular post pause updates."
+3. **What changed:** all 12 slides are now soft white (#FCFBF9), with a faint blue tint (#DAE8F9) fading in from the bottom-right corner and gone by the middle. The type, footer and image frames stay the same.
+4. **Why it's better:** it's a series decision. The "building with AI" posts get their own quiet look, so they read as a set in his feed, and the bright before/after images stand out on the plain ground.
+
+## Dec 18, 2026: Social carousels for the back and forth
+
+**[Designer's eye] [Layout] [Craft]**
+
+1. **What I proposed:** three 4-slide carousels on the "Social Assets" Figma page (Christmas, Portfolio, Pause), in the style of his earlier posts: a hook with before and after, what Claude gave him, his quote, what changed, and a caption card with LinkedIn and Threads copy. The images were whole screenshots, with 80px margins and big headlines.
+2. **What Carlos saw:** "the posts are good but they need to be closer up, we dont need as much padding on the post. The most important part is the changes."
+3. **What changed:** margins cut from 80 to 40, smaller headlines and body, and images sized to fill whatever space is left. Slide 1 crops in on only what changed: Christmas heading and palette, the Pause card and numbers. Labels moved to the corner so they don't cover content.
+4. **Why it's better:** in a feed the before/after is the proof, and at phone size it was too small to read. Giving the change most of the slide puts his judgment in front, not the frame around it.
+
 ## Dec 18, 2026: The Pause case study shows the back and forth
 
 **[Designer's eye] [Systems] [Craft]**
