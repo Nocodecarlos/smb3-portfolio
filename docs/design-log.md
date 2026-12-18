@@ -2,6 +2,16 @@
 
 How Carlos's judgment shaped what the AI made. Newest first.
 
+## Dec 18, 2026: The Christmas case study shows the back and forth
+
+**[Designer's eye] [Voice] [Systems]**
+
+1. **What I proposed:** Carlos asked whether the old build chats could show how he steered the AI, since "anybody can build with AI". I mined the November chat for the Christmas theme and drafted a section of five rounds, each with a before/after pair taken from the Figma renders in the chat and his own words quoted.
+2. **What Carlos saw:** the section read well, but "all my quotes, I tend to speak those", so the dictated wording read badly in print.
+3. **What he changed:** his call was to tidy every quote (no filler words, no false starts) and say so on the page, rather than pass off dictation as polished writing. The intro now says the quotes are tidied and the meaning is the same.
+4. **Where the section is honest about who did what:** the string of lights in v3 was his idea, and he dropped it on sight. The script font was his idea. Claude's pick was Fraunces; he chose DM Serif. I left all three on the page.
+5. **Result:** a "back and forth, round by round" section in the In depth view, five rounds with eight cropped renders and his noise settings.
+
 ## Dec 16, 2026: The hero says why, and every number is a door
 
 **[Designer's eye] [Voice] [Interaction]**
