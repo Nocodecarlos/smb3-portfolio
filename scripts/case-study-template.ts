@@ -129,7 +129,7 @@ export function applyTemplate(w: World, t: Template, article: { html: string; to
   let n = 0;
   html = html.replace(/<h3 id="([^"]+)">(.*?)<\/h3>/g, (_m, id: string, text: string) => {
     n += 1;
-    return `<h3 id="${id}"><span class="qv-secnum">${String(n).padStart(2, '0')}</span>${text.replace(/^\d+\.\s*/, '')}</h3>`;
+    return `<h3 id="${id}"><span class="qv-secnum">${n}</span>${text.replace(/^\d+\.\s*/, '')}</h3>`;
   });
 
   // numbered figures: "3 / 19" in front of each caption
@@ -148,7 +148,7 @@ export function applyTemplate(w: World, t: Template, article: { html: string; to
     </tbody></table>`;
 
   const sidenav = `<nav class="qv-sidenav" aria-label="Sections"><ol>${toc
-    .map((e, i) => `<li><a href="#${esc(e.id)}"><span class="qv-secnum">${String(i + 1).padStart(2, '0')}</span>${esc(e.label)}</a></li>`)
+    .map((e, i) => `<li><a href="#${esc(e.id)}"><span class="qv-secnum">${i + 1}</span>${esc(e.label)}</a></li>`)
     .join('')}</ol></nav>`;
 
   const now = (next: { slug: string; title: string } | undefined, nextIcon: string) => `<section class="qv-now" aria-labelledby="qv-now-h">
