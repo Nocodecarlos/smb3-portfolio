@@ -63,6 +63,7 @@ if (deck) {
     const dur = msOf('--qv-dur-4');
     const ease = getComputedStyle(document.body).getPropertyValue('--qv-ease').trim();
     deck.classList.remove('is-pending');
+    let last = 0;
     [...cards].sort(() => Math.random() - 0.5).forEach((c, i) => {
       const { x, r } = spot.get(c)!;
       // every card leaves the same hand, over the middle of the table, and is flung out to its spot
@@ -73,9 +74,16 @@ if (deck) {
           { opacity: 1, offset: 0.25 },
           { transform: `rotate(${r}deg)`, opacity: 1 },
         ],
-        { duration: dur, delay: i * rnd(110, 190), easing: ease, fill: 'backwards' },
+        { duration: dur, delay: (last = i * rnd(110, 190)), easing: ease, fill: 'backwards' },
       );
     });
+    // once they have all landed, the card on top of the pile turns over and back once, to show the cards have backs
+    window.setTimeout(() => {
+      const top = [...cards].sort((a, b) => Number(b.style.zIndex) - Number(a.style.zIndex))[0];
+      if (!top || deck.querySelector('.is-flipped, .is-drag')) return;
+      top.classList.add('is-peek');
+      window.setTimeout(() => top.classList.remove('is-peek'), msOf('--qv-dur-3') + 900);
+    }, last + dur + 400);
   };
 
   if (!calm.matches && 'IntersectionObserver' in window) {

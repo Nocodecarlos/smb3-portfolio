@@ -345,3 +345,14 @@ Carlos liked the typed questions, then tuned the cursor: "make the gradient go 5
 4. **Result:** the entries now sit at their natural height, 24px apart, and still rise in slowly. Smooth scroll now catches up in a short follow instead of a long glide. Every card now leaves the same point above the middle of the table and is flung out to its spot. The spots zigzag across the full width in two offset rows, with up to 18% nudges and 18 degree turns. On a phone the pile is three rows with slightly smaller cards.
 
 **[Mistake]** A long glide on every wheel turn is the usual way smooth scroll gets called laggy, and I set it longer than it needed to be. Empty full-screen space was the plan's ask, but on screen it read as gaps between the work rather than focus on it.
+
+## Dec 21, 2026: Other work cards, bigger and visibly turnable (layout rework, Stage 2 final, review 2)
+
+**[Designer's eye] [Interaction] [Layout]**
+
+1. **What I had built:** 200px square cards. The text on the back of three cards didn't fit and scrolled, and nothing on the front said a card could be turned over.
+2. **What Carlos saw:** "make the cards a little bit bigger so that we can fit most of the text, both tall and wider", and "we need an affordance, perhaps a visual affordance, that the cards can be flipped. What do you suggest?" (tidied from dictation)
+3. **What he chose:** I gave four options: a dog-eared corner, a one-time peek after the cards land, an icon chip on each front, or a hint line. I recommended the corner plus the peek, and he picked that pair.
+4. **Result:** cards are 240px on desktop, where every back fits, and 200px on phones, where they zigzag one across so each stays tappable. Each front has its bottom right corner folded over, showing the card's lit underside, and pointing at a card lifts the fold further. Once the cascade lands, the card on top of the pile turns over and back once. With reduced motion the fold stays and the peek is skipped.
+
+**[Mistake]** The first fold was invisible: I mixed the flap colour from a token that is a gradient, so the colour was thrown out. I caught it in a close-up screenshot and switched to the solid card colour.

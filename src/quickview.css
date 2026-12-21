@@ -1277,7 +1277,7 @@ html.lenis, html.lenis body { height: auto; }
 .qv-more-head h2 { margin: 0; }
 .qv-inner .qv-deck { --qv-card-s: 240px; display: flex; flex-wrap: wrap; gap: var(--qv-s3); list-style: none; margin: 0; padding: 0; position: relative; }
 .qv-deck.is-table { display: block; }
-.qv-mcard { width: var(--qv-card-s); height: var(--qv-card-s); perspective: 900px; list-style: none; margin: 0; padding: 0; }
+.qv-mcard { position: relative; width: var(--qv-card-s); height: var(--qv-card-s); perspective: 900px; list-style: none; margin: 0; padding: 0; }
 .qv-deck.is-table .qv-mcard { position: absolute; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
 .qv-mcard.is-drag { cursor: grabbing; z-index: 999 !important; }
 .qv-deck.is-pending .qv-mcard { opacity: 0; }
@@ -1285,9 +1285,9 @@ html.lenis, html.lenis body { height: auto; }
 .qv-mfront { padding: 0; cursor: inherit; font: inherit; }
 .qv-mfront img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; pointer-events: none; }
 .qv-mback { transform: rotateY(180deg); padding: var(--qv-s2); display: flex; flex-direction: column; gap: var(--qv-s1); overflow: auto; }
-.qv-mcard.is-flipped .qv-mfront { transform: rotateY(-180deg); }
-.qv-mcard.is-flipped .qv-mback { transform: none; }
-.qv-mcard.is-drag .qv-mface { box-shadow: 0 14px 30px rgba(0, 0, 0, 0.26); }
+.qv-mcard:is(.is-flipped, .is-peek) .qv-mfront { transform: rotateY(-180deg); }
+.qv-mcard:is(.is-flipped, .is-peek) .qv-mback { transform: none; }
+.qv-mcard.is-drag { filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.3)); }
 .qv-mback .qv-namerow { margin: 0; padding-right: var(--qv-s4); } /* clear of the turn back button */
 .qv-inner .qv-mback h3 { font-size: 17px; line-height: 1.25; letter-spacing: -0.01em; filter: none; margin: 0; }
 .qv-mback p { margin: 0 !important; font-size: 14px; line-height: 1.4; color: var(--qv-muted); }
@@ -1295,7 +1295,26 @@ html.lenis, html.lenis body { height: auto; }
 .qv-mflip { position: absolute; right: var(--qv-s1); top: var(--qv-s1); display: grid; place-items: center; width: var(--qv-s4); height: var(--qv-s4); padding: 0; border: 0; border-radius: var(--qv-btn-r); background: transparent; color: var(--qv-muted); cursor: pointer; }
 .qv-mflip .qv-i { width: 16px; height: 16px; }
 .qv-mflip:hover { background: var(--qv-well); }
-.qv-mfront:focus-visible, .qv-mflip:focus-visible, .qv-mback a:focus-visible { outline: 3px solid var(--qv-link); outline-offset: 2px; }
+.qv-mcard:has(.qv-mfront:focus-visible) { outline: 3px solid var(--qv-link); outline-offset: 4px; border-radius: var(--qv-s3); }
+.qv-mflip:focus-visible, .qv-mback a:focus-visible { outline: 3px solid var(--qv-link); outline-offset: 2px; }
 .qv-mback[inert], .qv-mfront[inert] { pointer-events: none; }
 @media (max-width: 700px) { .qv-inner .qv-deck { --qv-card-s: 200px; } .qv-mback { padding: var(--qv-s2) 12px; } .qv-inner .qv-mback h3 { font-size: 15px; } .qv-mback p, .qv-mback a { font-size: 13px; } }
-@media (prefers-reduced-motion: reduce) { .qv-mface { transition: none; } }
+/* the turn-me hint: the front's bottom right corner is folded over, showing a sliver of the card's back.
+   Pointing at a card lifts the corner further, as if about to turn it. The fold is a cut in the front (clip-path)
+   plus a flap drawn on the card, so it never paints over a card underneath. */
+@property --qv-fold { syntax: '<length>'; inherits: true; initial-value: 28px; }
+.qv-mcard { --qv-fold: 28px; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.22)); transition: --qv-fold var(--qv-dur-2) var(--qv-ease); }
+.qv-mface { box-shadow: none; }
+.qv-mfront { clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--qv-fold)), calc(100% - var(--qv-fold)) 100%, 0 100%); }
+.qv-mcard::after {
+  content: ''; position: absolute; right: 0; bottom: 0; width: var(--qv-fold); height: var(--qv-fold); pointer-events: none;
+  /* the flap: the card's underside, lit at the fold so it reads against light pictures and the dark table alike */
+  background: linear-gradient(135deg, color-mix(in srgb, var(--qv-card-solid) 55%, #fff) 0%, color-mix(in srgb, var(--qv-card-solid) 80%, #fff) 50%, transparent 50%);
+  border-radius: 0 0 0 0; border-top-left-radius: 4px;
+  filter: drop-shadow(-2px -2px 3px rgba(0, 0, 0, 0.35));
+  transition: opacity var(--qv-dur-1) var(--qv-ease);
+}
+.qv-mcard:is(.is-flipped, .is-peek)::after { opacity: 0; }
+.qv-mcard:is(.is-flipped, .is-peek) .qv-mfront { --qv-fold: 0px; }
+@media (hover: hover) { .qv-mcard:not(.is-flipped):not(.is-drag):hover { --qv-fold: 44px; } }
+@media (prefers-reduced-motion: reduce) { .qv-mface, .qv-mcard { transition: none; } }
