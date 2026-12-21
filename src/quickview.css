@@ -526,6 +526,8 @@ textarea.qv-own-caret { caret-color: transparent; }
   box-shadow: var(--qv-card-shadow);
 }
 .qv-paths { margin: 32px 0 8px; padding: 24px 24px 22px; }
+/* the button under the paths' readout needs air above it */
+.qv-paths > .qv-figbtn { margin-top: var(--qv-s3); }
 /* the case study's block is the overview card's animation (.qv-pt, src/pathcut.ts) at a size to read in an article */
 .qv-pt.qv-pt-art { --u: 4.4px; width: min(100%, 440px); gap: 18px; }
 .qv-pt-art .qv-pt-read { flex-wrap: wrap; gap: 4px 14px; }

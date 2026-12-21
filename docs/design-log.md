@@ -323,3 +323,14 @@ Carlos liked the typed questions, then tuned the cursor: "make the gradient go 5
 2. **What Carlos saw:** on the case studies the Play button was what made the header tall, and a case study page has one job for its header: a way to reach him.
 3. **What he asked for:** drop "Play the game" on the case study pages and make the one main button "Email me", so the header is one short row. Only on those pages; the overview keeps its header.
 4. **Result:** desktop header 77px down to 67px, phone 55px in a single row: the name on the left, Email me on the right. On a phone Resume leaves the header (it's still in Say hi at the bottom).
+
+## Dec 21, 2026: Space above "Show where I started" (layout rework, Stage 1 review)
+
+**[Designer's eye] [Layout]**
+
+1. **What I had built:** in Stage 1 of the layout rework I set every button to one spec, 44 high, so the "Show where I started" button on the sign-up case study grew from 36. It sat directly under the "13 pathways after, a 59% reduction" line with no gap.
+2. **What Carlos saw:** he selected the button and wrote "add more space up top, is too tight and close to the heading".
+3. **What he asked for:** more space above the button.
+4. **Result:** the button now has 24px (one step on the spacing scale) above it. The tightness was there before, but my larger buttons made it obvious.
+
+**[Mistake]** I changed the button size across the site and did not check each place a button sits under other content. The spacing needed to move with the size.
