@@ -70,8 +70,9 @@ function start() {
   const ease = bezier(token('--qv-ease'));
   const top = document.querySelector<HTMLElement>('.qv-top');
   lenis = new Lenis({
-    duration: ms('--qv-dur-3') / 1000 + 0.5,
-    easing: ease,
+    // the wheel follows closely: a short catch up, not a long glide, so scrolling never feels behind the hand
+    lerp: 0.18,
+    wheelMultiplier: 1,
     // overlays, boxes that scroll by themselves and the menus keep their own scrolling
     prevent: (node) => !!node.closest?.('.qv-ask, .qv-zoom, .qv-vid, .qv-tall, .qv-toc nav, .qv-sidenav, .qv-mback, textarea'),
   });
@@ -85,7 +86,7 @@ function start() {
     // a section still waiting to rise sits 24px low; measure where it will rest
     const waiting = el.classList.contains('qv-rise') && !el.classList.contains('is-in') ? 24 : 0;
     const y = el.getBoundingClientRect().top + window.scrollY - waiting - (parseFloat(getComputedStyle(el).scrollMarginTop) || (top?.offsetHeight ?? 64) + 24);
-    lenis?.scrollTo(Math.max(0, y), { duration: ms('--qv-dur-3') / 1000 });
+    lenis?.scrollTo(Math.max(0, y), { duration: ms('--qv-dur-3') / 1000, easing: ease });
     history.replaceState(null, '', `#${id}`);
   };
   document.addEventListener('click', onClick);

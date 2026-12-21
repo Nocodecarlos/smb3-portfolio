@@ -334,3 +334,14 @@ Carlos liked the typed questions, then tuned the cursor: "make the gradient go 5
 4. **Result:** the button now has 24px (one step on the spacing scale) above it. The tightness was there before, but my larger buttons made it obvious.
 
 **[Mistake]** I changed the button size across the site and did not check each place a button sits under other content. The spacing needed to move with the size.
+
+## Dec 21, 2026: /work choreography, first review (layout rework, Stage 2 final)
+
+**[Designer's eye] [Layout] [Motion]**
+
+1. **What I had built:** each Covenant Eyes case study filled a whole screen on its own, as the plan asked, with lots of empty space above and below the card. Smooth scrolling glided for about 1.2 seconds after every wheel turn. The Other work cards fell onto a tight table: a loose grid whose cards were nudged up to 10% of a card's width and turned up to 11 degrees.
+2. **What Carlos saw:** "put the Covenant Eyes work closer together so that it doesn't feel so spaced out", "the scrolling feels like it's lagging", and the cards "are falling into place nicely. I just want them to splatter outwards a little bit more to have more of an effect on the page." (quotes tidied from dictation)
+3. **What he asked for:** tighter spacing between the two entries, scrolling that keeps up with the hand, and a wider, messier spill.
+4. **Result:** the entries now sit at their natural height, 24px apart, and still rise in slowly. Smooth scroll now catches up in a short follow instead of a long glide. Every card now leaves the same point above the middle of the table and is flung out to its spot. The spots zigzag across the full width in two offset rows, with up to 18% nudges and 18 degree turns. On a phone the pile is three rows with slightly smaller cards.
+
+**[Mistake]** A long glide on every wheel turn is the usual way smooth scroll gets called laggy, and I set it longer than it needed to be. Empty full-screen space was the plan's ask, but on screen it read as gaps between the work rather than focus on it.

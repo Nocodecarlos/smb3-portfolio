@@ -1253,8 +1253,9 @@ html.lenis, html.lenis body { height: auto; }
 
 /* ---------- /work: the choreography (layout rework, Stage 2 final) ---------- */
 /* an employer case study takes the whole screen: its picture and its words, one at a time, arriving slowly */
-.qv-entry { display: grid; align-content: center; min-height: calc(100svh - var(--qv-top-h, 72px) - var(--qv-s4)); padding: var(--qv-s3) 0; }
-.qv-entry .qv-tile-wide .qv-thumb { min-height: min(560px, 64svh); }
+.qv-entry { display: grid; padding: var(--qv-s1) 0; }
+.qv-entry + .qv-entry { margin-top: var(--qv-s3); }
+.qv-entry .qv-tile-wide .qv-thumb { min-height: min(520px, 60svh); }
 .qv-entry .qv-card-body { padding-right: var(--qv-s3); }
 .qv-meta { display: grid; gap: var(--qv-s2) var(--qv-s3); margin: var(--qv-s3) 0 0; font-size: 15px; line-height: 1.5; }
 .qv-meta div { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 0 var(--qv-s2); }
@@ -1296,5 +1297,5 @@ html.lenis, html.lenis body { height: auto; }
 .qv-mflip:hover { background: var(--qv-well); }
 .qv-mfront:focus-visible, .qv-mflip:focus-visible, .qv-mback a:focus-visible { outline: 3px solid var(--qv-link); outline-offset: 2px; }
 .qv-mback[inert], .qv-mfront[inert] { pointer-events: none; }
-@media (max-width: 700px) { .qv-inner .qv-deck { --qv-card-s: 168px; } }
+@media (max-width: 700px) { .qv-inner .qv-deck { --qv-card-s: 152px; } }
 @media (prefers-reduced-motion: reduce) { .qv-mface { transition: none; } }

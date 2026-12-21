@@ -24,22 +24,24 @@ if (deck) {
   const scatter = (keep = false) => {
     const W = deck.clientWidth;
     const S = parseFloat(getComputedStyle(cards[0]).width);
-    const cols = Math.max(2, Math.min(4, cards.length, Math.floor(W / (S * 0.95))));
-    const step = Math.min(S * 1.02, (W - S) / Math.max(1, cols - 1));
-    const rows = Math.ceil(cards.length / cols);
-    const left = (W - (step * (cols - 1) + S)) / 2;
+    // splattered over the whole table: two rows on a wide screen, more on a narrow one, each row offset from the
+    // one above so the cards zigzag across instead of lining up, then knocked off their spots and turned
+    const rows = Math.max(2, Math.ceil(cards.length / Math.max(2, Math.floor(W / (S * 1.15)))));
+    const cols = Math.ceil(cards.length / rows);
+    const rowStep = S * (W < 600 ? 0.92 : 0.78); // a narrow table has less room sideways, so less pile up
     const order = keep ? cards : [...cards].sort(() => Math.random() - 0.5);
     order.forEach((c, i) => {
       const old = spot.get(c);
-      const col = cards.indexOf(c) % cols, row = Math.floor(cards.indexOf(c) / cols);
+      const n = cards.indexOf(c), col = n % cols, row = Math.floor(n / cols);
+      const slot = (col + 0.5 + (row % 2 ? 0.22 : -0.22)) / cols;
       spot.set(c, {
-        x: Math.max(0, Math.min(W - S, left + col * step + (old && keep ? old.x - (left + col * step) : rnd(-S * 0.1, S * 0.1)))),
-        y: row * step * 0.92 + rnd(0, S * 0.12),
-        r: old && keep ? old.r : rnd(-11, 11),
+        x: Math.max(0, Math.min(W - S, (W - S) * slot + (old && keep ? 0 : rnd(-S * 0.18, S * 0.18)))),
+        y: old && keep ? old.y : row * rowStep + rnd(0, S * 0.28),
+        r: old && keep ? old.r : rnd(-18, 18),
       });
       c.style.zIndex = String(i + 1);
     });
-    deck.style.height = `${(rows - 1) * step * 0.92 + S * 1.16}px`;
+    deck.style.height = `${(rows - 1) * rowStep + S * 1.36}px`;
     cards.forEach(place);
   };
 
@@ -60,10 +62,12 @@ if (deck) {
     const ease = getComputedStyle(document.body).getPropertyValue('--qv-ease').trim();
     deck.classList.remove('is-pending');
     [...cards].sort(() => Math.random() - 0.5).forEach((c, i) => {
-      const r = spot.get(c)!.r;
+      const { x, r } = spot.get(c)!;
+      // every card leaves the same hand, over the middle of the table, and is flung out to its spot
+      const fromX = (deck.clientWidth - c.offsetWidth) / 2 - x;
       c.animate(
         [
-          { transform: `translateY(${-drop - rnd(0, 120)}px) rotate(${r + rnd(-40, 40)}deg)`, opacity: 0 },
+          { transform: `translate(${fromX}px, ${-drop - rnd(0, 120)}px) rotate(${r + rnd(-60, 60)}deg) scale(0.85)`, opacity: 0 },
           { opacity: 1, offset: 0.25 },
           { transform: `rotate(${r}deg)`, opacity: 1 },
         ],
