@@ -731,7 +731,7 @@ const yearOf = (t: string) => {
   const y = t.match(/\d{4}/g);
   return y ? (y[0] === y[y.length - 1] ? y[0] : `${y[0]} to ${y[y.length - 1]}`) : '';
 };
-const num = (n: number) => `<span class="qv-secnum" aria-hidden="true">${String(n).padStart(2, '0')}</span>`;
+const num = (n: number) => `<span class="qv-secnum" aria-hidden="true">${n}</span>`;
 
 const metaLine = (w: World) => `${esc(w.platform)}. ${esc(w.timeline)}`;
 
