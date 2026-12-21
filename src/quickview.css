@@ -414,6 +414,9 @@ textarea.qv-own-caret { caret-color: transparent; }
 
 /* Sign-up's thumbnail: its 32 dots cut down to the 13 that remain (src/work.ts runs the countdown) */
 .qv-thumb-paths { container-type: size; display: grid; place-items: center; background: var(--qv-card-solid); }
+/* on a phone the box gets its height from aspect-ratio, and Safari gives a size-contained box with no set height none at all:
+   there the drawing is sized by width only */
+@media (max-width: 700px) { .qv-thumb-paths { container-type: inline-size; } .qv-thumb-paths .qv-pt { --u: 1cqw; } }
 .qv-pt { --u: min(1cqw, 1.3cqh); width: calc(78 * var(--u)); display: grid; gap: calc(3 * var(--u)); justify-items: start; }
 .qv-pt-title { margin: 0 !important; font: 600 calc(5.4 * var(--u))/1.15 var(--qv-display); letter-spacing: -0.01em; color: var(--qv-ink); }
 .qv-pt-flow { display: block; width: 100%; height: auto; overflow: visible; }
@@ -1265,6 +1268,8 @@ html.lenis, html.lenis body { height: auto; }
 .qv-meta strong { font-weight: 600; }
 .qv-rise.qv-entry, .qv-rise.qv-lift { transition-duration: var(--qv-dur-4); }
 .qv-rise.qv-entry { transform: translate3d(0, var(--qv-s6), 0); }
+/* on a phone the entry is about a screen tall: a shorter rise, so it reads as a fade in rather than a jump */
+@media (max-width: 700px) { .qv-rise.qv-entry { transform: translate3d(0, var(--qv-s3), 0); } }
 @media (max-width: 700px) { .qv-entry { min-height: 0; } .qv-entry .qv-tile-wide .qv-thumb { min-height: 0; } }
 
 /* the locked entry is a plain row: name and the gate, no picture, nothing floating in */
@@ -1299,6 +1304,14 @@ html.lenis, html.lenis body { height: auto; }
 .qv-mcard:has(.qv-mfront:focus-visible) { outline: 3px solid var(--qv-link); outline-offset: 4px; border-radius: var(--qv-s3); }
 .qv-mflip:focus-visible, .qv-mback a:focus-visible { outline: 3px solid var(--qv-link); outline-offset: 2px; }
 .qv-mback[inert], .qv-mfront[inert] { pointer-events: none; }
+/* touch screens and narrower windows: one row that scrolls sideways, cards upright, a tap turns one over */
+.qv-inner .qv-deck.is-row {
+  display: grid; grid-auto-flow: column; grid-auto-columns: var(--qv-card-s); gap: var(--qv-s2);
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+  padding: var(--qv-s2) var(--qv-s1) var(--qv-s3); margin: 0 calc(var(--qv-s1) * -1);
+}
+.qv-deck.is-row::-webkit-scrollbar { display: none; }
+.qv-deck.is-row .qv-mcard { scroll-snap-align: start; scroll-margin-left: var(--qv-s1); }
 @media (max-width: 700px) { .qv-inner .qv-deck { --qv-card-s: 200px; } .qv-mback { padding: var(--qv-s2) 12px; } .qv-inner .qv-mback h3 { font-size: 15px; } .qv-mback p, .qv-mback a { font-size: 13px; } }
 /* the turn-me hint: the front's bottom right corner is folded over, showing a sliver of the card's back.
    Pointing at a card lifts the corner further, as if about to turn it. The fold is a cut in the front (clip-path)

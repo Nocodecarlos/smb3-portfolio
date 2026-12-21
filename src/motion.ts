@@ -7,6 +7,8 @@
 import Lenis from 'lenis';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const smoothable = matchMedia('(hover: hover) and (pointer: fine)').matches;
+let running = false;
 
 /** The CSS curve, cubic-bezier(x1, y1, x2, y2), as a function of progress. */
 function bezier(css: string): (t: number) => number {
@@ -64,11 +66,15 @@ function parallax() {
 }
 
 function start() {
-  if (calm.matches || lenis) return;
+  if (calm.matches || running) return;
+  running = true;
   document.documentElement.classList.add('qv-motion');
 
   const ease = bezier(token('--qv-ease'));
   const top = document.querySelector<HTMLElement>('.qv-top');
+  // smooth scrolling is for a mouse wheel or trackpad. A finger already scrolls smoothly, and on iPhone and iPad the
+  // collapsing toolbar resizes the page mid scroll, which makes a scroll library jump; touch keeps the browser's own
+  if (smoothable) {
   lenis = new Lenis({
     // the wheel follows closely: a short catch up, not a long glide, so scrolling never feels behind the hand
     lerp: 0.18,
@@ -100,6 +106,7 @@ function start() {
   // the page grows as pictures and clips load; Lenis has to know how far it can scroll
   sizer = new ResizeObserver(() => lenis?.resize());
   sizer.observe(document.body);
+  } else addEventListener('scroll', parallax, { passive: true });
 
   // the hero picture of a case study (the poster under the title) drifts
   heroes = [...document.querySelectorAll<HTMLElement>('.qv-explainer')].flatMap((box) => {
@@ -130,6 +137,8 @@ function start() {
 }
 
 function stop() {
+  running = false;
+  removeEventListener('scroll', parallax);
   document.documentElement.classList.remove('qv-motion');
   cancelAnimationFrame(raf);
   lenis?.destroy();

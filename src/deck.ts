@@ -1,6 +1,7 @@
 // Other work: the cards (layout rework, Stage 2). They are dropped on a table when the section scrolls into view:
 // one collecting cascade, random order, each landing at a slight random angle and overlapping its neighbours.
 // A card flips on click, tap or Enter to show its back; with a mouse it can also be dragged around.
+// On touch screens and narrower windows they sit in a sideways scrolling row instead (see setMode).
 // With prefers-reduced-motion set nothing falls: the cards appear already settled, and still flip.
 // Without scripts the cards sit in a plain wrapping row.
 const deck = document.querySelector<HTMLElement>('.qv-deck');
@@ -26,7 +27,6 @@ if (deck) {
     const S = parseFloat(getComputedStyle(cards[0]).width);
     // splattered over the whole table: two rows on a wide screen, more on a narrow one, each row offset from the
     // one above so the cards zigzag across instead of lining up, then knocked off their spots and turned
-    // a phone fits one card across: they zigzag down left and right, each still showing enough to tap
     const narrow = W < S * 1.8;
     const cols = narrow ? 1 : Math.ceil(cards.length / Math.max(2, Math.ceil(cards.length / Math.floor(W / (S * 1.15)))));
     const rows = Math.ceil(cards.length / cols);
@@ -47,22 +47,46 @@ if (deck) {
     cards.forEach(place);
   };
 
-  deck.classList.add('is-table');
-  scatter();
+  // a card on top turns over and back once, to show the cards have backs (skipped if someone already turned or moved one)
+  const peek = (c: HTMLElement | undefined) => {
+    if (!c || deck.querySelector('.is-flipped, .is-drag')) return;
+    c.classList.add('is-peek');
+    window.setTimeout(() => c.classList.remove('is-peek'), msOf('--qv-dur-3') + 900);
+  };
+
+  // two ways to lay the cards out. With a mouse on a wide screen they are a table you can rearrange. On touch screens
+  // and narrower windows, where they can't be dragged and a pile would run into the footer, they sit in a row
+  // that scrolls sideways, still turned over with a tap.
+  const rowWanted = matchMedia('(max-width: 1023px), (hover: none)');
+  let mode = '' as 'table' | 'row' | '';
+  const setMode = () => {
+    const m = rowWanted.matches ? 'row' : 'table';
+    if (m === mode) return;
+    mode = m;
+    deck.classList.toggle('is-table', m === 'table');
+    deck.classList.toggle('is-row', m === 'row');
+    if (m === 'table') return scatter();
+    deck.style.height = '';
+    for (const c of cards) c.style.left = c.style.top = c.style.transform = c.style.zIndex = '';
+  };
+  setMode();
+  rowWanted.addEventListener('change', setMode);
   let width = deck.clientWidth;
   new ResizeObserver(() => {
     if (deck.clientWidth === width) return;
     width = deck.clientWidth;
-    scatter(true);
+    if (mode === 'table') scatter(true);
   }).observe(deck);
 
   const fall = () => {
     if (fell) return;
     fell = true;
+    deck.classList.remove('is-pending');
+    // in the row nothing falls: the first card shows its back once
+    if (mode === 'row') return void window.setTimeout(() => peek(cards[0]), 500);
     const drop = Math.min(innerHeight * 0.7, 560);
     const dur = msOf('--qv-dur-4');
     const ease = getComputedStyle(document.body).getPropertyValue('--qv-ease').trim();
-    deck.classList.remove('is-pending');
     let last = 0;
     [...cards].sort(() => Math.random() - 0.5).forEach((c, i) => {
       const { x, r } = spot.get(c)!;
@@ -77,17 +101,12 @@ if (deck) {
         { duration: dur, delay: (last = i * rnd(110, 190)), easing: ease, fill: 'backwards' },
       );
     });
-    // once they have all landed, the card on top of the pile turns over and back once, to show the cards have backs
-    window.setTimeout(() => {
-      const top = [...cards].sort((a, b) => Number(b.style.zIndex) - Number(a.style.zIndex))[0];
-      if (!top || deck.querySelector('.is-flipped, .is-drag')) return;
-      top.classList.add('is-peek');
-      window.setTimeout(() => top.classList.remove('is-peek'), msOf('--qv-dur-3') + 900);
-    }, last + dur + 400);
+    // once they have all landed, the card on top of the pile
+    window.setTimeout(() => peek([...cards].sort((a, b) => Number(b.style.zIndex) - Number(a.style.zIndex))[0]), last + dur + 400);
   };
 
   if (!calm.matches && 'IntersectionObserver' in window) {
-    deck.classList.add('is-pending');
+    if (mode === 'table') deck.classList.add('is-pending');
     const io = new IntersectionObserver(
       (e) => {
         if (!e.some((x) => x.isIntersecting)) return;
@@ -119,13 +138,14 @@ if (deck) {
     const c = t.closest<HTMLElement>('.qv-mcard');
     if (!c || t.closest('a')) return;
     flip(c);
+    if (mode === 'row') c.style.zIndex = '';
     if (c.classList.contains('is-flipped')) c.querySelector<HTMLElement>('.qv-mflip')?.focus({ preventScroll: true });
     else c.querySelector<HTMLElement>('.qv-mfront')?.focus({ preventScroll: true });
   });
 
   // dragging: mouse and pen only. A finger on a card scrolls the page, and a tap flips it.
   deck.addEventListener('pointerdown', (e) => {
-    if (e.pointerType === 'touch' || e.button !== 0) return;
+    if (mode !== 'table' || e.pointerType === 'touch' || e.button !== 0) return;
     const c = (e.target as Element).closest<HTMLElement>('.qv-mcard');
     if (!c || (e.target as Element).closest('a, .qv-mflip')) return;
     const p = spot.get(c)!;

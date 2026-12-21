@@ -356,3 +356,18 @@ Carlos liked the typed questions, then tuned the cursor: "make the gradient go 5
 4. **Result:** cards are 240px on desktop, where every back fits, and 200px on phones, where they zigzag one across so each stays tappable. Each front has its bottom right corner folded over, showing the card's lit underside, and pointing at a card lifts the fold further. Once the cascade lands, the card on top of the pile turns over and back once. With reduced motion the fold stays and the peek is skipped.
 
 **[Mistake]** The first fold was invisible: I mixed the flap colour from a token that is a gradient, so the colour was thrown out. I caught it in a close-up screenshot and switched to the solid card colour.
+
+## Dec 21, 2026: /work on his phone (after the layout rework went live)
+
+**[Designer's eye] [Interaction] [Layout]**
+
+1. **What I had built:** I had tested the phone layout only in desktop Chrome at phone sizes. The Other work cards splattered on phones too, in a one-across zigzag.
+2. **What Carlos saw (on his own phone):** the sign-up thumbnail was missing on mobile but fine on desktop. The Covenant Eyes entries seemed to jump up and down, and he didn't see them fade in. The card pile ran into the footer, and since cards can't be dragged by touch, "that really only works on desktop. So for mobiles, we're just gonna do the standard carousel view that we had", keeping the cards flippable by tapping. (tidied from dictation)
+3. **What he asked for:** fix the thumbnail and the jumping, and put the cards in a sideways scrolling row on phones, and on iPads too.
+4. **Result:**
+   - **Thumbnail:** the sign-up picture is now sized by its width on phones. Its box used a sizing rule Safari treats differently from Chrome.
+   - **Jumping:** smooth scroll is off on touch screens. A finger already scrolls smoothly, and the iOS toolbar resizing mid-scroll makes a scroll library jump.
+   - **Fade:** the entries' rise on phones is 24px instead of 48px, so it reads as a fade-in rather than a hop.
+   - **Cards:** on touch screens and windows under 1024px they sit upright in a row that scrolls sideways. A tap turns a card over, and the first card turns over once when the row comes into view. The splatter and dragging stay for a mouse on a wide screen.
+
+**[Mistake]** I verified on emulated phones in Chrome, which doesn't show Safari's behaviour. All three problems were on a real iPhone.
