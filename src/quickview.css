@@ -1253,8 +1253,9 @@ html.lenis, html.lenis body { height: auto; }
 
 /* ---------- /work: the choreography (layout rework, Stage 2 final) ---------- */
 /* an employer case study takes the whole screen: its picture and its words, one at a time, arriving slowly */
-.qv-entry { display: grid; padding: var(--qv-s1) 0; }
-.qv-entry + .qv-entry { margin-top: var(--qv-s3); }
+.qv-entry { display: grid; padding: 0; }
+/* the Covenant Eyes projects, the locked one included, sit one step apart */
+.qv-work > :is(.qv-entry, .qv-feature) { margin: var(--qv-s3) 0 0; }
 .qv-entry .qv-tile-wide .qv-thumb { min-height: min(520px, 60svh); }
 .qv-entry .qv-card-body { padding-right: var(--qv-s3); }
 .qv-meta { display: grid; gap: var(--qv-s2) var(--qv-s3); margin: var(--qv-s3) 0 0; font-size: 15px; line-height: 1.5; }
@@ -1264,7 +1265,7 @@ html.lenis, html.lenis body { height: auto; }
 .qv-meta strong { font-weight: 600; }
 .qv-rise.qv-entry, .qv-rise.qv-lift { transition-duration: var(--qv-dur-4); }
 .qv-rise.qv-entry { transform: translate3d(0, var(--qv-s6), 0); }
-@media (max-width: 700px) { .qv-entry { min-height: 0; padding: var(--qv-s2) 0; } .qv-entry .qv-tile-wide .qv-thumb { min-height: 0; } }
+@media (max-width: 700px) { .qv-entry { min-height: 0; } .qv-entry .qv-tile-wide .qv-thumb { min-height: 0; } }
 
 /* the locked entry is a plain row: name and the gate, no picture, nothing floating in */
 .qv-lock-tile > .qv-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
