@@ -604,9 +604,8 @@ function lockForm(l: Locked, up: string, linkedin: string | undefined, id: strin
 
 /** A locked case study's card on the overview: wide, the padlock where the picture would be. */
 function lockedTile(c: Content, l: Locked, up: string): string {
-  const ex = explainerOf(l.slug);
-  const chip = ex ? chipOf({ slug: l.slug, title: l.title }, ex, up + ex.src, `${l.slug}/`, 'Go to the case study') : '';
-  return `<div class="qv-tile qv-tile-wide qv-lock-tile" data-lock-tile="${esc(l.slug)}"${l.peek ? ` data-peek="${esc(up + l.peek)}"` : ''}>
+  const chip = '';
+  return `<div class="qv-tile qv-tile-wide qv-lock-tile" data-lock-tile="${esc(l.slug)}">
       <div class="qv-card">
         <div class="qv-thumb qv-lock-pic">${padlock(`t-${l.slug}`)}<span class="qv-lock-badge">${LOCK_ICON}Password protected</span>${chip}</div>
         <div class="qv-card-body">
@@ -776,52 +775,38 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
       : clip(m);
   const moved = index.moved ?? [];
   // the moved case studies, first in the smaller projects' row: their picture, their line, a link to the case study
-  const movedCard = (w: World) => {
-    const thumb = thumbOf(w);
-    const ex = index.explainers?.[w.slug];
-    return `<li class="qv-more-card">
-        <div class="qv-more-pic">${thumb ? `<img loading="lazy" src="${esc(rel(thumb))}" alt="${esc(w.title)}">` : ''}${ex ? chipOf(w, ex, rel(ex.src), `${w.slug}/`) : ''}</div>
-        ${nameRow(esc(w.title), STATUS[w.slug])}
-        <p>${esc(w.cardLine ?? w.tagline)}</p>
-        <a href="${esc(w.slug)}/">Read the case study${ICON.right}</a>
+  // Other work: little square cards. The front is the picture and nothing else; the back says what it is (src/deck.ts)
+  interface Mini { title: string; line: string; img?: string; alt: string; href?: string; label: string; status?: Status; out: boolean }
+  const flipIcon = '<svg class="qv-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const mini = (m: Mini) => `<li class="qv-mcard">
+        <button type="button" class="qv-mface qv-mfront" aria-label="${esc(m.title)}: turn the card over">${m.img ? `<img loading="lazy" draggable="false" src="${esc(rel(m.img))}" alt="${esc(m.alt)}">` : ''}</button>
+        <div class="qv-mface qv-mback">
+          ${nameRow(esc(m.title), m.status)}
+          <p>${esc(m.line)}</p>
+          ${m.href ? `<a href="${esc(m.href)}">${esc(m.label)}${m.out ? ICON.out : ICON.right}</a>` : ''}
+          <button type="button" class="qv-mflip" aria-label="Turn the card back over">${flipIcon}</button>
+        </div>
       </li>`;
-  };
+  const fromWorld = (w: World): Mini => ({
+    title: w.title, line: w.cardLine ?? w.tagline, img: thumbOf(w), alt: w.title, href: `${w.slug}/`, label: 'Read the case study', status: STATUS[w.slug], out: false,
+  });
   const after = index.movedAfter ?? {};
-  const movedCards = moved
-    .filter((slug) => !after[slug])
-    .map((slug) => worlds.find((w) => w.slug === slug))
-    .filter((w): w is World => !!w)
-    .map(movedCard);
-  // the ones that follow a smaller project, by that project's title
-  const followers = (title: string) =>
-    Object.keys(after)
-      .filter((slug) => after[slug] === title)
-      .map((slug) => worlds.find((w) => w.slug === slug))
-      .filter((w): w is World => !!w)
-      .map(movedCard);
-  // the smaller projects, one line each; the ones with case studies are above
+  const byRef = (slug: string) => worlds.find((w) => w.slug === slug);
+  const movedFirst = moved.filter((slug) => !after[slug]).map(byRef).filter((w): w is World => !!w).map(fromWorld);
+  const followers = (title: string) => Object.keys(after).filter((slug) => after[slug] === title).map(byRef).filter((w): w is World => !!w).map(fromWorld);
+  const minis: Mini[] = [
+    ...movedFirst,
+    ...index.more.filter((m) => !m.hidden).flatMap((m) => [
+      { title: m.title, line: m.line, img: m.image, alt: m.alt ?? '', href: m.href, label: m.linkLabel ?? 'See it on Contra', status: STATUS_MORE[m.title], out: true } as Mini,
+      ...followers(m.title),
+    ]),
+  ];
   const more = `<section class="qv-more" aria-labelledby="qv-more-label">
     <div class="qv-more-head">
-      <h3 id="qv-more-label">${num(3)}${esc(index.moreLabel)}</h3>
-      <!-- the carousel's arrows (src/work.ts); without them it still scrolls sideways -->
-      <div class="qv-more-nav" hidden>
-        <button type="button" data-dir="-1" aria-label="Previous projects">${ICON.left}</button>
-        <button type="button" data-dir="1" aria-label="Next projects">${ICON.right}</button>
-      </div>
+      <h2 id="qv-more-label">${num(3)}${esc(index.moreLabel)}</h2>
     </div>
-    <ul class="qv-more-row">
-      ${movedCards.join('\n      ')}
-      ${index.more
-        .filter((m) => !m.hidden)
-        .flatMap(
-          (m) => [`<li class="qv-more-card">
-        <div class="qv-more-pic${m.placeholder ? ' soon' : ''}">${m.image ? `<img loading="lazy" src="${esc(rel(m.image))}" alt="${esc(m.alt ?? '')}">` : '<span aria-hidden="true">Clip coming soon</span>'}</div>
-        ${nameRow(esc(m.title), STATUS_MORE[m.title])}
-        <p>${esc(m.line)}</p>
-        ${m.href ? `<a href="${esc(m.href)}">${esc(m.linkLabel ?? 'See it on Contra')}${ICON.out}</a>` : ''}
-      </li>`, ...followers(m.title)],
-        )
-        .join('\n      ')}
+    <ul class="qv-deck">
+      ${minis.map(mini).join('\n      ')}
     </ul>
   </section>`;
   // the case studies: the featured ones lead, wide; the rest keep the grid, the ones with a clip first
@@ -830,12 +815,14 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
   const sideWide = (index.sideFeatured ?? []).map((slug) => worlds.find((w) => w.slug === slug)).filter((w): w is World => !!w);
   const others = worlds.filter((w) => !index.featured.includes(w.slug) && !moved.includes(w.slug) && !sideWide.includes(w));
   const restWork = [...others.filter((w) => index.clips[w.slug]).sort((a, b) => clipOrder(a) - clipOrder(b)), ...others.filter((w) => !index.clips[w.slug])];
-  const tile = (w: World, wide: boolean) => {
+  const tile = (w: World, wide: boolean, meta = '') => {
     const thumb = thumbOf(w);
-    const outcomes = w.outcomes.length ? `<ul class="qv-card-outcomes">${w.outcomes.map((o) => `<li>${inline(o)}</li>`).join('')}</ul>` : '';
+    // with a facts line (meta), the role and the first result are in it, so they aren't said twice
+    const rest = meta ? w.outcomes.slice(1) : w.outcomes;
+    const outcomes = rest.length ? `<ul class="qv-card-outcomes">${rest.map((o) => `<li>${inline(o)}</li>`).join('')}</ul>` : '';
     const text = `${nameRow(esc(w.cardTitle ?? w.title), STATUS[w.slug])}
         <p class="qv-card-line">${esc(w.cardLine ?? w.tagline)}</p>
-        <p class="qv-card-role">${esc(w.role)}</p>`;
+        ${meta ? '' : `<p class="qv-card-role">${esc(w.role)}</p>`}`;
     // a case study with an explainer: a "Watch" chip on its picture opens the video (src/explainer.ts); the rest of the card
     // is still one link to the case study, laid over the card so the chip, a button, can sit above it
     const ex = index.explainers?.[w.slug];
@@ -848,7 +835,7 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
       ? `<div class="qv-tile qv-tile-wide">
       ${open}
         ${pic}
-        <div class="qv-card-body">${text}${outcomes}</div>
+        <div class="qv-card-body">${text}${meta}${outcomes}</div>
       ${shut}
     </div>`
       : `<div class="qv-tile">
@@ -859,19 +846,14 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
       ${outcomes}
     </div>`;
   };
-  // the employer case studies as index rows: the project, year, role, platform and one result, each read from the case study's own fields
-  const row = (w: World) => {
-    const name = w.products ?? w.cardTitle ?? w.title;
-    const line = w.cardTitle ? w.cardLine ?? w.tagline : w.cardLine ?? w.title;
+  // the employer case studies: each arrives on its own, a full viewport, picture and words, with its facts in one line
+  // (year, role, platform and one result, each read from the case study's own fields; a status only where the copy gives one)
+  const meta = (w: World) => {
     const proof = w.outcomes[0];
-    return `<li class="qv-row"><a href="${esc(w.slug)}/">
-        <span class="qv-row-name">${nameRow(esc(name), STATUS[w.slug])}<span class="qv-row-line">${esc(line)}</span></span>
-        <span class="qv-cell"><span class="qv-k">Year</span><span class="qv-v">${esc(yearOf(w.timeline))}</span></span>
-        <span class="qv-cell"><span class="qv-k">Role</span><span class="qv-v">${esc(w.role)}</span></span>
-        <span class="qv-cell"><span class="qv-k">Platform</span><span class="qv-v">${esc(w.platform)}</span></span>
-        <span class="qv-cell qv-row-proof"><span class="qv-k">Result</span><span class="qv-v">${proof ? inline(proof) : ''}</span></span>
-      </a></li>`;
+    const f = (k: string, v: string) => (v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : '');
+    return `<dl class="qv-meta">${f('Year', esc(yearOf(w.timeline)))}${f('Role', esc(w.role))}${f('Platform', esc(w.platform))}${f('Result', proof ? inline(proof) : '')}</dl>`;
   };
+  const entry = (w: World) => `<div class="qv-entry">${tile(w, true, meta(w))}</div>`;
   const body = `
 <main class="qv-inner qv-home">
   <!-- the hero is the ask, centered on the first screen: the quote, then the question box itself, ready to type in.
@@ -910,12 +892,7 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
   </section>
   <section class="qv-work" aria-labelledby="qv-work-label">
     <h2 id="qv-work-label">${num(1)}${esc(index.featuredLabel)}</h2>
-    <div class="qv-index">
-      <div class="qv-index-head" aria-hidden="true"><span>Project</span><span>Year</span><span>Role</span><span>Platform</span><span>Result</span></div>
-      <ol class="qv-rows">
-      ${featured.map(row).join('\n      ')}
-      </ol>
-    </div>
+    ${featured.map(entry).join('\n    ')}
     <div class="qv-feature">
       ${(index.locked ?? []).map((l) => lockedTile(c, l, up)).join('\n      ')}
     </div>
@@ -927,8 +904,8 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
     <div class="qv-grid qv-grid-two">
     ${restWork.map((w) => tile(w, false)).join('\n    ')}
     </div>
-    ${more}
   </section>
+  ${more}
   ${contactHtml(c, up)}
 </main>`;
   return page(

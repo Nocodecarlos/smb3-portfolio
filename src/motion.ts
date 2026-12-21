@@ -46,9 +46,10 @@ const RISE = [
   '.qv-summary',
   '.qv-work > h2',
   '.qv-index',
-  '.qv-tile',
+  '.qv-tile:not(.qv-lock-tile)',
   '.qv-rest > h2',
-  '.qv-more',
+  '.qv-more-head',
+  '.qv-entry',
   '.qv-contact',
 ].join(',');
 
@@ -72,7 +73,7 @@ function start() {
     duration: ms('--qv-dur-3') / 1000 + 0.5,
     easing: ease,
     // overlays, boxes that scroll by themselves and the menus keep their own scrolling
-    prevent: (node) => !!node.closest?.('.qv-ask, .qv-zoom, .qv-vid, .qv-tall, .qv-toc nav, .qv-sidenav, .qv-more-row, textarea'),
+    prevent: (node) => !!node.closest?.('.qv-ask, .qv-zoom, .qv-vid, .qv-tall, .qv-toc nav, .qv-sidenav, .qv-mback, textarea'),
   });
   // a link to a place on this page glides there, and stops where the browser's own jump would, clear of the sticky header
   const onClick = (e: MouseEvent) => {
@@ -114,13 +115,14 @@ function start() {
         const el = e.target as HTMLElement;
         io?.unobserve(el);
         el.classList.add('is-in');
-        window.setTimeout(() => el.classList.remove('qv-rise', 'is-in'), ms('--qv-dur-3') + 100);
+        window.setTimeout(() => el.classList.remove('qv-rise', 'is-in'), parseFloat(getComputedStyle(el).transitionDuration) * 1000 + 100);
       }
     },
     { rootMargin: '0px 0px -8% 0px', threshold: 0.05 },
   );
   for (const el of document.querySelectorAll<HTMLElement>(RISE)) {
     if (el.closest('.qv-hero, [hidden]') || el.getBoundingClientRect().top < innerHeight * 0.92) continue;
+    if (el.matches('.qv-tile') && el.closest('.qv-entry')) continue; // the entry carries its tile
     el.classList.add('qv-rise');
     io.observe(el);
   }

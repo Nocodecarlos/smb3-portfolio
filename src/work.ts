@@ -10,6 +10,7 @@ import { setupExplainers } from './explainer';
 import { createCutter } from './pathcut';
 import './casestudy';
 import './motion';
+import './deck';
 
 // The plain /work pages (written at build time by scripts/agent-pages.ts) load
 // only this: the case studies' look, a picture zoom like the game's, and the same
@@ -201,24 +202,6 @@ if (clips.length && !matchMedia('(prefers-reduced-motion: reduce)').matches && '
     { rootMargin: '200px 0px' },
   );
   clips.forEach((v) => watch.observe(v));
-}
-
-// ---- More I've built: the carousel's arrows scroll it a card at a time, and grey out at either end
-const moreRow = document.querySelector<HTMLElement>('.qv-more-row');
-const moreNav = document.querySelector<HTMLElement>('.qv-more-nav');
-if (moreRow && moreNav) {
-  const [prev, next] = moreNav.querySelectorAll<HTMLButtonElement>('button');
-  const step = () => (moreRow.querySelector('li')?.getBoundingClientRect().width ?? 230) + 14;
-  const sync = () => {
-    prev.disabled = moreRow.scrollLeft <= 2;
-    next.disabled = moreRow.scrollLeft + moreRow.clientWidth >= moreRow.scrollWidth - 2;
-    // nothing to scroll: no arrows
-    moreNav.hidden = moreRow.scrollWidth <= moreRow.clientWidth + 2;
-  };
-  for (const b of [prev, next]) b.addEventListener('click', () => moreRow.scrollBy({ left: Number(b.dataset.dir) * step() }));
-  moreRow.addEventListener('scroll', sync, { passive: true });
-  new ResizeObserver(sync).observe(moreRow);
-  sync();
 }
 
 // ---- Sign-up's thumbnail: its paths cut down, looping while it is on screen (src/pathcut.ts holds the animation; the case
