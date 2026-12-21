@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import type { OutputChunk } from 'rollup';
 import type { Plugin } from 'vite';
 import type { Site, World } from '../src/content/types';
+import { applyTemplate, TEMPLATES } from './case-study-template';
 import { END, FLOW_H, FLOW_W, makeFlow, pathD, shapeAt, START_X } from '../src/flow.ts';
 
 // The portfolio as plain, fast, text-first pages, written at build time from the
@@ -1081,7 +1082,10 @@ function projectPage(c: Content, w: World, url: string, assets: Assets): string 
   const { site, worlds } = c;
   const up = '../../';
   const rel = (src: string) => up + src;
-  const art = w.article ? mdHtml(w.article, rel, 'h3') : null;
+  let art = w.article ? mdHtml(w.article, rel, 'h3') : null;
+  // the case study template (scripts/case-study-template.ts), on the pages that have been moved over to it
+  const tpl = art && TEMPLATES[w.slug] ? applyTemplate(w, TEMPLATES[w.slug], art, { esc, inline }) : null;
+  if (tpl) art = { html: tpl.html, toc: tpl.toc };
   const hl = highlightsHtml(w, rel);
   const next = worlds[(worlds.indexOf(w) + 1) % worlds.length];
   const links = w.links.map((l) => `<a href="${esc(l.url)}">${esc(l.label)}${ICON.out}</a>`).join(' ');
@@ -1093,11 +1097,12 @@ function projectPage(c: Content, w: World, url: string, assets: Assets): string 
     <h2>${esc(w.title)}</h2>
     <p class="qv-tagline">${esc(w.tagline)}</p>
     <p class="qv-meta">${metaLine(w)}</p>
-    <p class="qv-role"><b>Role:</b> ${esc(w.role)}${w.products ? `<br><b>Products:</b> ${esc(w.products)}` : ''}</p>
+    ${tpl ? tpl.spec : `<p class="qv-role"><b>Role:</b> ${esc(w.role)}${w.products ? `<br><b>Products:</b> ${esc(w.products)}` : ''}</p>`}
     ${explainerPoster(w, rel)}
     <!-- the sections menu on the left; on the right, three ways to take in the case study (src/views.ts) -->
     ${viewbarHtml(w.title, art?.toc ?? [], !!hl, !!w.episode)}
     <div class="qv-view" id="qv-view-depth" role="tabpanel" aria-labelledby="qv-tab-depth">
+      ${tpl ? tpl.sidenav : ''}
       <section class="qv-summary">
         <h3>At a glance</h3>
         <p>${inline(w.summary)}</p>
@@ -1111,7 +1116,8 @@ function projectPage(c: Content, w: World, url: string, assets: Assets): string 
     ${hl ? `<div class="qv-view" id="qv-view-highlights" role="tabpanel" aria-labelledby="qv-tab-highlights" hidden>${hl}</div>` : ''}
     ${hl && w.episode ? `<div class="qv-view" id="qv-view-listen" role="tabpanel" aria-labelledby="qv-tab-listen" hidden>${listenHtml(w, rel)}</div>` : ''}
   </article>
-  ${next && next !== w ? `<a class="qv-next" href="../${esc(next.slug)}/"><span>Next project</span>${esc(next.title)}${ICON.right}</a>` : ''}
+  ${tpl ? '<div class="qv-progress" aria-hidden="true"><i></i></div>' : ''}
+  ${tpl ? tpl.now(next && next !== w ? next : undefined, ICON.right) : next && next !== w ? `<a class="qv-next" href="../${esc(next.slug)}/"><span>Next project</span>${esc(next.title)}${ICON.right}</a>` : ''}
   ${contactHtml(c, up)}
 </main>`;
   return page(

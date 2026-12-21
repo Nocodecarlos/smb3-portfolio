@@ -1226,3 +1226,49 @@ html.qv-ask-open, html.qv-ask-open body { overflow: hidden; }
   .qv-k { display: block; color: var(--qv-muted); }
   .qv-row-name { margin-bottom: var(--qv-s1); }
 }
+
+/* ---------- Stage 3: the case study template ---------- */
+/* spec table: directly under the title block */
+.qv-spec { width: 100%; margin: var(--qv-s3) 0 0; border-collapse: collapse; font-size: 15px; line-height: 1.5; }
+.qv-spec th, .qv-spec td { padding: 12px 0; text-align: left; vertical-align: top; border-top: 1px solid var(--qv-line); }
+.qv-spec tr:last-child th, .qv-spec tr:last-child td { border-bottom: 1px solid var(--qv-line); }
+.qv-spec th { width: 7.5rem; padding-right: var(--qv-s2); font-weight: 500; color: var(--qv-muted); }
+.qv-spec td { color: var(--qv-ink); }
+.qv-spec ul { margin: 0; padding: 0; list-style: none; }
+.qv-spec li { margin: 0 0 4px; }
+.qv-spec li:last-child { margin-bottom: 0; }
+.qv-inner .qv-spec li::marker { content: none; }
+
+/* numbered figures */
+.qv-fignum { margin-right: 0.5em; font-weight: 600; color: var(--qv-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* decisions and trade offs: bold lead, one decision each */
+.qv-decisions { list-style: none; padding: 0 !important; margin: 0 0 var(--qv-s3); }
+.qv-inner .qv-decisions li { margin: 0; padding: var(--qv-s2) 0; border-top: 1px solid var(--qv-line); }
+.qv-inner .qv-decisions li:last-child { border-bottom: 1px solid var(--qv-line); }
+.qv-inner .qv-decisions li::marker { content: none; }
+.qv-decisions strong { color: var(--qv-head); }
+
+/* where it is now: the closing block, with the next case study */
+.qv-now { margin-top: var(--qv-gap-block); padding-top: var(--qv-s4); border-top: 1px solid var(--qv-line); }
+.qv-inner .qv-now h3 { margin: 0 0 var(--qv-s2); font-size: var(--qv-fs-section); line-height: 1.08; filter: url(#carve-l); }
+@media (prefers-color-scheme: dark) { .qv-inner .qv-now h3 { filter: url(#carve-l-dark); } }
+.qv-now a.qv-next { margin-top: var(--qv-s4); }
+
+/* reading progress: a thin line across the top of the window */
+.qv-progress { position: fixed; z-index: 10; top: 0; left: 0; right: 0; height: 3px; pointer-events: none; }
+.qv-progress i { display: block; height: 100%; background: var(--qv-link); transform-origin: 0 50%; transform: scaleX(0); }
+
+/* side nav: in the left margin on wide windows, sticky, the section you are in marked; on narrower ones the
+   "Jump to a section" menu does this job, so it is not shown */
+.qv-sidenav { display: none; }
+@media (min-width: 1260px) {
+  .qv-sidenav { display: block; position: sticky; top: calc(var(--qv-top-h, 64px) + var(--qv-s3)); float: left; width: 200px; margin-left: -236px; max-height: calc(100vh - var(--qv-top-h, 64px) - var(--qv-s5)); overflow-y: auto; }
+  .qv-sidenav ol { list-style: none; margin: 0; padding: 0; }
+  .qv-inner .qv-sidenav li { margin: 0; }
+  .qv-inner .qv-sidenav li::marker { content: none; }
+  .qv-inner .qv-sidenav a { display: flex; gap: 10px; padding: 6px 8px; border-radius: 8px; font-size: 14px; line-height: 1.4; color: var(--qv-muted); text-decoration: none; }
+  .qv-inner .qv-sidenav a:hover { color: var(--qv-ink); }
+  .qv-inner .qv-sidenav a[aria-current="true"] { color: var(--qv-ink); font-weight: 600; background: var(--qv-well); box-shadow: var(--qv-well-shadow); }
+  .qv-sidenav .qv-secnum { flex: none; margin: 0; font-variant-numeric: tabular-nums; }
+}
