@@ -20,3 +20,6 @@ explainers/videos.private.mjs
 explainers/scripts-groups.json
 explainers/groups.html
 explainers/audio/groups/
+
+# Layout rework: before/after screenshots, kept local
+staging-baseline/
