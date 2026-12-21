@@ -60,6 +60,11 @@
   --qv-gap-section: clamp(var(--qv-s6), 13vw, var(--qv-s7)); /* between the page's big groups */
   /* the one button: 44 high, 18 across, radius 12, sans 600 at 15 (icon-only ones are 44 square) */
   --qv-btn-h: 44px; --qv-btn-px: 18px; --qv-btn-r: 12px;
+  /* motion: one curve and three durations, used by every transition and by the scroll and reveal scripts (src/motion.ts reads them from here) */
+  --qv-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --qv-dur-1: 150ms; /* a press, a hover */
+  --qv-dur-2: 300ms; /* a panel, a change of state */
+  --qv-dur-3: 700ms; /* a reveal, a scroll */
 
   margin: 0;
   min-height: 100vh;
@@ -176,7 +181,7 @@
   box-shadow: var(--qv-key-shadow);
   cursor: pointer;
   user-select: none;
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  transition: transform var(--qv-dur-1) var(--qv-ease), box-shadow var(--qv-dur-1) var(--qv-ease);
 }
 .qv-toc summary:hover, .qv-top a.qv-key:hover, .qv-contact-links a:not(.qv-plain):hover, .qv-figbtn:hover { transform: translateY(-1px); }
 .qv-toc summary:active, .qv-top a.qv-key:active, .qv-contact-links a:not(.qv-plain):active, .qv-figbtn:active { transform: translateY(1px); background: var(--qv-well); box-shadow: var(--qv-well-shadow); }
@@ -199,7 +204,7 @@
   border-radius: var(--qv-btn-r);
   box-shadow: var(--qv-accent-shadow);
   cursor: pointer;
-  transition: transform 0.12s ease, filter 0.12s ease;
+  transition: transform var(--qv-dur-1) var(--qv-ease), filter var(--qv-dur-1) var(--qv-ease);
 }
 .qv-close:hover, .qv-contact-links a.qv-cta:hover { transform: translateY(-1px); filter: brightness(1.06); }
 .qv-close:active, .qv-contact-links a.qv-cta:active { transform: translateY(1px); filter: brightness(0.88); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3); }
@@ -312,12 +317,12 @@ textarea.qv-own-caret { caret-color: transparent; }
 .qv-story { max-width: 640px; margin: 0 0 var(--qv-s4); }
 .qv-story p { margin: 0 0 16px !important; }
 .qv-inner .qv-hero-or { margin: 8px 0 14px; text-align: center; font-size: 15px; line-height: 1.2; }
-.qv-hero-or a { color: var(--qv-muted); text-decoration: none; padding: 4px 8px; border-radius: 6px; cursor: pointer; transition: color .2s ease; }
+.qv-hero-or a { color: var(--qv-muted); text-decoration: none; padding: 4px 8px; border-radius: 6px; cursor: pointer; transition: color var(--qv-dur-1) var(--qv-ease); }
 .qv-hero-or a:hover, .qv-hero-or a:focus-visible { color: var(--qv-ink); text-decoration: underline; text-underline-offset: 3px; }
 .qv-inner .qv-metrics { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 24px; width: 100%; list-style: none; padding: 0; margin: clamp(28px, 6vh, 56px) 0 0; text-align: center; }
 .qv-inner .qv-metrics li { margin: 0; font-size: 17px; line-height: 1.35; color: var(--qv-ink); }
 /* each result links to its case study: the whole column is the target, quiet until hovered */
-.qv-inner .qv-metrics li a { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; padding: 6px 8px 8px; margin: -6px -8px -8px; border-radius: 12px; color: inherit; text-decoration: none; transition: background .2s ease; }
+.qv-inner .qv-metrics li a { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; padding: 6px 8px 8px; margin: -6px -8px -8px; border-radius: 12px; color: inherit; text-decoration: none; transition: background var(--qv-dur-1) var(--qv-ease); }
 .qv-inner .qv-metrics li a { transition: none; }
 /* the hover is in the words: a pink-to-purple gradient fades in over each line of text, so the result reads as clickable
    (the gradient is three times as wide as the text and slides: at rest only its plain-ink third shows, on hover its pink-purple third) */
@@ -330,7 +335,7 @@ textarea.qv-own-caret { caret-color: transparent; }
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
-  transition: background-position .55s ease;
+  transition: background-position var(--qv-dur-2) var(--qv-ease);
 }
 .qv-metrics .qv-metric-where { --m-base: var(--qv-muted); }
 .qv-metrics li a:hover b, .qv-metrics li a:hover em, .qv-metrics li a:hover .qv-metric-label, .qv-metrics li a:hover .qv-metric-where,
@@ -352,14 +357,14 @@ textarea.qv-own-caret { caret-color: transparent; }
 .qv-page .qv-intro { font-size: 21px; line-height: 1.55; color: var(--qv-ink); margin: 0 0 40px !important; }
 .qv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 @media (min-width: 900px) { .qv-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; } }
-.qv-tile { padding: 12px 12px 20px; transition: transform 0.2s ease; }
+.qv-tile { padding: 12px 12px 20px; transition: transform var(--qv-dur-1) var(--qv-ease); }
 .qv-tile:has(.qv-card:hover) { transform: translateY(-2px); }
 .qv-inner :is(a, div).qv-card { display: block; color: inherit; text-decoration: none; border-radius: 12px; }
 .qv-card:focus-visible { outline: 3px solid var(--qv-link); outline-offset: 4px; }
 /* the picture runs edge to edge across the top of the card (into the tile's padding); the words keep theirs */
 .qv-thumb { aspect-ratio: 16 / 10; margin: -12px -12px 16px; overflow: hidden; border-radius: 17px 17px 0 0; border-bottom: 1px solid var(--qv-card-edge); background: var(--qv-well); }
 .qv-inner :is(a, div).qv-card { border-radius: 17px 17px 12px 12px; }
-.qv-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; transition: transform 0.3s ease; }
+.qv-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; transition: transform var(--qv-dur-2) var(--qv-ease); }
 .qv-card:hover .qv-thumb img { transform: scale(1.03); }
 .qv-card > :not(.qv-thumb), .qv-card-outcomes { margin-left: 8px !important; margin-right: 8px !important; }
 .qv-inner .qv-card h3 { margin: 6px 8px 6px; }
@@ -370,14 +375,14 @@ textarea.qv-own-caret { caret-color: transparent; }
 .qv-card-outcomes li::before { content: ""; position: absolute; left: 2px; top: 0.55em; width: 6px; height: 6px; border-radius: 2px; background: var(--qv-link); }
 
 /* a case study's thumbnail as a clip (Pause, Capy): same box as the pictures */
-.qv-thumb .qv-clip { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease; }
+.qv-thumb .qv-clip { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform var(--qv-dur-2) var(--qv-ease); }
 .qv-card:hover .qv-thumb .qv-clip { transform: scale(1.03); }
 /* Launch the Capy: its portrait recording in an iPhone mockup, standing on a soft blur of the game's own colors */
 .qv-phone-stage { position: relative; isolation: isolate; height: 100%; overflow: hidden; }
 .qv-phone-stage::before { content: ""; position: absolute; inset: -40px; z-index: -1; background: var(--stage) center / cover; filter: blur(26px) saturate(1.2); opacity: 0.7; }
 .qv-phone {
   position: absolute; top: 6%; left: 50%; height: 88%; aspect-ratio: 524 / 1086; transform: translateX(-50%);
-  filter: drop-shadow(0 16px 22px rgba(10, 15, 30, 0.45)); transition: transform 0.3s ease;
+  filter: drop-shadow(0 16px 22px rgba(10, 15, 30, 0.45)); transition: transform var(--qv-dur-2) var(--qv-ease);
 }
 /* the clip sits in the mockup's screen (its transparent window, public/content/work-index/iphone-frame.png),
    a hair larger than the window so no gap shows at its edge; the frame lies on top */
@@ -470,7 +475,7 @@ textarea.qv-own-caret { caret-color: transparent; }
 .qv-toc { position: relative; display: inline-block; margin: 10px 0 8px; }
 .qv-toc summary { list-style: none; }
 .qv-toc summary::-webkit-details-marker { display: none; }
-.qv-toc summary::after { content: ""; width: 7px; height: 7px; margin: -3px 2px 0 2px; border: solid var(--qv-muted); border-width: 0 1.75px 1.75px 0; transform: rotate(45deg); transition: transform 0.15s; }
+.qv-toc summary::after { content: ""; width: 7px; height: 7px; margin: -3px 2px 0 2px; border: solid var(--qv-muted); border-width: 0 1.75px 1.75px 0; transform: rotate(45deg); transition: transform var(--qv-dur-1); }
 .qv-toc[open] summary::after { margin-top: 3px; transform: rotate(-135deg); }
 /* the list floats over the page, so opening it never moves the story */
 .qv-toc nav {
@@ -582,7 +587,7 @@ textarea.qv-own-caret { caret-color: transparent; }
 .qv-viewbar { position: relative; z-index: 6; }
 .qv-views button {
   position: relative; display: inline-flex; align-items: center; justify-content: center; width: var(--qv-btn-h); height: var(--qv-btn-h); padding: 0;
-  color: var(--qv-muted); cursor: pointer; background: none; border: 1px solid transparent; border-radius: var(--qv-btn-r); transition: color 0.15s ease;
+  color: var(--qv-muted); cursor: pointer; background: none; border: 1px solid transparent; border-radius: var(--qv-btn-r); transition: color var(--qv-dur-1) var(--qv-ease);
 }
 .qv-views button svg { width: 20px; height: 20px; overflow: visible; }
 /* each icon is one line drawn three times: muted, then the blue the selected tab wears, then the
@@ -595,14 +600,14 @@ textarea.qv-own-caret { caret-color: transparent; }
 .qv-views-thread { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 2; }
 .qv-views-thread path { fill: none; stroke: var(--qv-link); stroke-linecap: round; stroke-linejoin: round; }
 .qv-views button:hover { color: var(--qv-ink); }
-.qv-views button { transition: color 0.15s ease, background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease; }
+.qv-views button { transition: color var(--qv-dur-1) var(--qv-ease), background-color var(--qv-dur-2) var(--qv-ease), border-color var(--qv-dur-2) var(--qv-ease), box-shadow var(--qv-dur-2) var(--qv-ease); }
 .qv-views button[aria-selected="true"] { color: var(--qv-ink); background: var(--qv-key); border-color: var(--qv-key-edge); box-shadow: var(--qv-key-shadow); }
 .qv-views button:focus-visible { outline: 3px solid var(--qv-link); outline-offset: 1px; }
 /* icons only; each one's name floats above it on hover or keyboard focus */
 .qv-views-label {
   position: absolute; bottom: calc(100% + 10px); left: 50%; z-index: 5; padding: 6px 10px; border-radius: 8px;
   font: 500 13px/1 var(--qv-body); white-space: nowrap; color: var(--qv-bg); background: var(--qv-ink);
-  opacity: 0; transform: translate(-50%, 4px); pointer-events: none; transition: opacity 0.15s ease, transform 0.15s ease;
+  opacity: 0; transform: translate(-50%, 4px); pointer-events: none; transition: opacity var(--qv-dur-1) var(--qv-ease), transform var(--qv-dur-1) var(--qv-ease);
 }
 .qv-views-label::after { content: ""; position: absolute; top: 100%; left: 50%; margin-left: -5px; border: 5px solid transparent; border-top-color: var(--qv-ink); }
 .qv-views button:hover .qv-views-label, .qv-views button:focus-visible .qv-views-label { opacity: 1; transform: translate(-50%, 0); }
@@ -612,10 +617,10 @@ textarea.qv-own-caret { caret-color: transparent; }
   position: absolute; top: calc(100% + 12px); right: 0; z-index: 4; display: flex; align-items: center; gap: 10px;
   width: max-content; max-width: min(360px, 100%); padding: 10px 8px 10px 14px; border-radius: 12px; box-sizing: border-box;
   color: var(--qv-bg); background: var(--qv-ink); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
-  animation: qv-hint-in 0.35s ease both;
+  animation: qv-hint-in var(--qv-dur-2) var(--qv-ease) both;
 }
 .qv-views-hint[hidden] { display: none; }
-.qv-views-hint.out { opacity: 0; transform: translateY(-4px); transition: opacity 0.25s ease, transform 0.25s ease; }
+.qv-views-hint.out { opacity: 0; transform: translateY(-4px); transition: opacity var(--qv-dur-2) var(--qv-ease), transform var(--qv-dur-2) var(--qv-ease); }
 .qv-views-hint::before { content: ""; position: absolute; bottom: 100%; right: var(--qv-hint-x, 60px); border: 7px solid transparent; border-bottom-color: var(--qv-ink); }
 .qv-views-hint p { margin: 0; font: 400 14px/1.4 var(--qv-body); }
 .qv-views-hint b { font-weight: 600; }
@@ -655,7 +660,7 @@ textarea.qv-own-caret { caret-color: transparent; }
 .qv-player-play {
   display: grid; place-items: center; width: var(--qv-btn-h); height: var(--qv-btn-h); padding: 0; color: #fff; cursor: pointer;
   background: var(--qv-accent); border: 1px solid var(--qv-accent-edge); border-radius: var(--qv-btn-r); box-shadow: var(--qv-accent-shadow);
-  transition: transform 0.15s ease, filter 0.15s ease;
+  transition: transform var(--qv-dur-1) var(--qv-ease), filter var(--qv-dur-1) var(--qv-ease);
 }
 .qv-player-play:hover { filter: brightness(1.08); }
 .qv-player-play:active { transform: scale(0.96); }
@@ -678,7 +683,7 @@ textarea.qv-own-caret { caret-color: transparent; }
 .qv-player-time { display: flex; justify-content: space-between; margin: 4px 0 0; font: 500 12px/1.5 var(--qv-mono); color: var(--qv-muted); font-variant-numeric: tabular-nums; }
 
 /* next project */
-.qv-inner a.qv-next { display: block; margin-top: var(--qv-s5); padding: 20px 22px; font-size: 28px; line-height: 1.2; text-decoration: none; transition: transform 0.2s ease; }
+.qv-inner a.qv-next { display: block; margin-top: var(--qv-s5); padding: 20px 22px; font-size: 28px; line-height: 1.2; text-decoration: none; transition: transform var(--qv-dur-1) var(--qv-ease); }
 .qv-inner a.qv-next:hover { transform: translateY(-2px); }
 .qv-next span { display: block; margin-bottom: 6px; text-shadow: none; }
 
@@ -824,7 +829,7 @@ textarea.qv-own-caret { caret-color: transparent; }
   display: inline-flex; align-items: center; gap: 8px; height: 44px; margin-top: 10px; padding: 0 18px; box-sizing: border-box;
   font: 600 15px/1 var(--qv-body); color: #fff; white-space: nowrap;
   background: var(--qv-accent); border: 1px solid var(--qv-accent-edge); border-radius: 12px; box-shadow: var(--qv-accent-shadow);
-  cursor: pointer; transition: transform 0.15s ease, filter 0.15s ease;
+  cursor: pointer; transition: transform var(--qv-dur-1) var(--qv-ease), filter var(--qv-dur-1) var(--qv-ease);
 }
 .qv-ask-go:hover { filter: brightness(1.08); }
 .qv-ask-go:active { transform: translateY(1px); }
@@ -838,7 +843,7 @@ html.qv-ask-open, html.qv-ask-open body { overflow: hidden; }
   background-color: var(--qv-bg);
   background-image: var(--qv-grain), var(--qv-glow-b), var(--qv-glow-a), var(--qv-wash);
   background-repeat: repeat, no-repeat, no-repeat, no-repeat;
-  animation: qv-ask-in 0.28s ease both;
+  animation: qv-ask-in var(--qv-dur-2) var(--qv-ease) both;
   isolation: isolate;
 }
 /* the cursor lens (src/trail.ts), under everything in the overlay */
@@ -849,7 +854,7 @@ html.qv-ask-open, html.qv-ask-open body { overflow: hidden; }
 /* just the ×, no container: the 42px box stays as the tap target */
 .qv-ask-close {
   width: var(--qv-btn-h); height: var(--qv-btn-h); padding: 0; font-size: 22px; line-height: 1; color: var(--qv-ink); cursor: pointer;
-  background: none; border: 0; border-radius: var(--qv-btn-r); box-shadow: none; opacity: 0.7; transition: opacity 0.15s ease;
+  background: none; border: 0; border-radius: var(--qv-btn-r); box-shadow: none; opacity: 0.7; transition: opacity var(--qv-dur-1) var(--qv-ease);
 }
 .qv-ask-close:hover { opacity: 1; }
 .qv-ask-close:focus-visible, .qv-ask-chip:focus-visible, .qv-ask-send:focus-visible { outline: 3px solid var(--qv-link); outline-offset: 2px; }
@@ -865,7 +870,7 @@ html.qv-ask-open, html.qv-ask-open body { overflow: hidden; }
 .qv-ask-chip {
   min-height: var(--qv-btn-h); box-sizing: border-box; padding: 12px var(--qv-btn-px); text-align: left; font: 600 15px/1.45 var(--qv-body); color: var(--qv-ink); cursor: pointer;
   background: var(--qv-key); border: 1px solid var(--qv-key-edge); border-radius: var(--qv-btn-r); box-shadow: var(--qv-key-shadow);
-  transition: transform 0.12s ease;
+  transition: transform var(--qv-dur-1) var(--qv-ease);
 }
 .qv-ask-chip:hover { transform: translateY(-1px); }
 .qv-ask-chip:active { transform: translateY(1px); background: var(--qv-well); box-shadow: var(--qv-well-shadow); }
@@ -916,7 +921,7 @@ html.qv-ask-open, html.qv-ask-open body { overflow: hidden; }
 .qv-ask-mic {
   flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; cursor: pointer;
   color: var(--qv-muted); background: none; border: 1px solid transparent; border-radius: var(--qv-btn-r);
-  transition: color 0.2s ease, background 0.2s ease;
+  transition: color var(--qv-dur-1) var(--qv-ease), background var(--qv-dur-1) var(--qv-ease);
 }
 .qv-ask-mic svg { overflow: visible; }
 /* past its tallest the box scrolls while dictating; the line above the newest one fades out at the top */
@@ -974,7 +979,7 @@ html.qv-ask-open, html.qv-ask-open body { overflow: hidden; }
 }
 
 /* the snarky line under the padlock when someone tries to force it: red, like an error */
-.qv-lock-scold { margin: 0; font: 500 13px/1.45 var(--qv-sans, inherit); text-align: center; color: #c23b2f; opacity: 0; transform: translateY(-4px); pointer-events: none; transition: opacity 0.25s, transform 0.25s; }
+.qv-lock-scold { margin: 0; font: 500 13px/1.45 var(--qv-sans, inherit); text-align: center; color: #c23b2f; opacity: 0; transform: translateY(-4px); pointer-events: none; transition: opacity var(--qv-dur-2), transform var(--qv-dur-2); }
 .qv-lock-scold a { color: inherit; text-decoration: underline; pointer-events: auto; }
 .qv-lock-scold.is-on { opacity: 1; transform: none; pointer-events: auto; }
 .qv-lock-pic .qv-lock-scold { position: absolute; left: 14px; right: 14px; bottom: 14px; z-index: 4; }
@@ -988,7 +993,7 @@ html.qv-ask-open, html.qv-ask-open body { overflow: hidden; }
 .qv-lock-field {
   display: flex; align-items: center; gap: 6px; padding: 5px 5px 5px 16px; border-radius: 14px;
   background: var(--qv-well); box-shadow: var(--qv-well-shadow); border: 1px solid transparent;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color var(--qv-dur-1) var(--qv-ease), box-shadow var(--qv-dur-1) var(--qv-ease);
 }
 .qv-lock-field:focus-within { border-color: var(--qv-link); box-shadow: var(--qv-well-shadow), 0 0 0 3px color-mix(in srgb, var(--qv-link) 22%, transparent); }
 .qv-lock-field input {
@@ -1126,7 +1131,7 @@ html.qv-ask-open, html.qv-ask-open body { overflow: hidden; }
   font: 600 15px/1 var(--qv-body); color: var(--chip-ink); cursor: pointer;
   background: var(--chip-bg); border: 1px solid var(--chip-edge); border-radius: var(--qv-btn-r);
   /* no backdrop blur here: it sits over the card's video, and blurring what's behind it makes the browser draw the video another way */
-  box-shadow: 0 6px 16px var(--chip-shadow); transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+  box-shadow: 0 6px 16px var(--chip-shadow); transition: transform var(--qv-dur-1) var(--qv-ease), background var(--qv-dur-1) var(--qv-ease), color var(--qv-dur-1) var(--qv-ease);
 }
 /* a little past the chip counts as pressing it, so a smaller one is still easy to hit */
 .qv-watch::after { content: ''; position: absolute; inset: -6px; }
@@ -1143,12 +1148,12 @@ html.qv-ask-open, html.qv-ask-open body { overflow: hidden; }
   position: relative; display: block; width: 100%; margin: 26px 0 6px; padding: 0; overflow: hidden; cursor: pointer; aspect-ratio: 16 / 9;
   background: var(--qv-well); border: 1px solid var(--qv-card-edge); border-radius: 16px; box-shadow: var(--qv-card-shadow);
 }
-.qv-explainer img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.35s ease; }
+.qv-explainer img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform var(--qv-dur-2) var(--qv-ease); }
 .qv-explainer:hover img { transform: scale(1.02); }
 .qv-explainer-play {
   position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; display: grid; place-items: center; color: var(--chip-ink); transform: translate(-50%, -50%);
   background: var(--chip-bg); border: 1px solid var(--chip-edge); border-radius: 50%; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-  box-shadow: 0 10px 28px var(--chip-shadow); transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+  box-shadow: 0 10px 28px var(--chip-shadow); transition: transform var(--qv-dur-1) var(--qv-ease), background var(--qv-dur-1) var(--qv-ease), color var(--qv-dur-1) var(--qv-ease);
 }
 .qv-explainer-play .qv-i { display: block; width: 30px; height: 30px; margin: 0; } /* the triangle's own weight sits a touch right of its box, so no extra nudge */
 .qv-explainer:hover .qv-explainer-play { background: var(--qv-accent, #2f6fe4); color: #fff; transform: translate(-50%, -50%) scale(1.06); }
@@ -1209,7 +1214,7 @@ html.qv-ask-open, html.qv-ask-open body { overflow: hidden; }
 .qv-index-head { padding: 0 0 var(--qv-s1); font: 500 14px/1.5 var(--qv-body); color: var(--qv-muted); border-bottom: 1px solid var(--qv-line); }
 .qv-rows { list-style: none; margin: 0; padding: 0; }
 .qv-inner .qv-rows .qv-row { margin: 0; border-bottom: 1px solid var(--qv-line); }
-.qv-inner .qv-row > a { padding: var(--qv-s3) var(--qv-s1); margin: 0 calc(var(--qv-s1) * -1); border-radius: var(--qv-btn-r); color: var(--qv-ink); text-decoration: none; font-size: 15px; line-height: 1.5; transition: background-color 0.15s ease; }
+.qv-inner .qv-row > a { padding: var(--qv-s3) var(--qv-s1); margin: 0 calc(var(--qv-s1) * -1); border-radius: var(--qv-btn-r); color: var(--qv-ink); text-decoration: none; font-size: 15px; line-height: 1.5; transition: background-color var(--qv-dur-1) var(--qv-ease); }
 .qv-inner .qv-row > a:hover { background: var(--qv-well); }
 .qv-inner .qv-row > a:focus-visible { outline: 3px solid var(--qv-link); outline-offset: 2px; }
 .qv-row-name { display: block; }
@@ -1271,4 +1276,23 @@ html.qv-ask-open, html.qv-ask-open body { overflow: hidden; }
   .qv-inner .qv-sidenav a:hover { color: var(--qv-ink); }
   .qv-inner .qv-sidenav a[aria-current="true"] { color: var(--qv-ink); font-weight: 600; background: var(--qv-well); box-shadow: var(--qv-well-shadow); }
   .qv-sidenav .qv-secnum { flex: none; margin: 0; font-variant-numeric: tabular-nums; }
+}
+
+/* ---------- Stage 5: the one motion system (src/motion.ts) ---------- */
+/* the reveal: a section or picture below the first screen fades up once. The script adds .qv-rise only when motion
+   is allowed, so without it (or without scripts) everything is simply there. */
+.qv-rise { opacity: 0; transform: translate3d(0, var(--qv-s3), 0); transition: opacity var(--qv-dur-3) var(--qv-ease), transform var(--qv-dur-3) var(--qv-ease); }
+.qv-rise.is-in { opacity: 1; transform: none; }
+/* Lenis */
+html.lenis, html.lenis body { height: auto; }
+.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+.lenis [data-lenis-prevent] { overscroll-behavior: contain; }
+/* the hero picture drifts a few pixels against the scroll; its own hover zoom steps aside so the two don't fight */
+.qv-motion .qv-explainer img { transform: translate3d(0, var(--qv-py, 0px), 0) scale(1.06); transition: none; will-change: transform; }
+.qv-motion .qv-explainer:hover img { transform: translate3d(0, var(--qv-py, 0px), 0) scale(1.06); }
+@media (prefers-reduced-motion: reduce) {
+  .qv-rise { opacity: 1; transform: none; transition: none; }
+  .qv-explainer img { transform: none !important; }
+  /* the Ask box's cursor colours drift slowly; held still */
+  .qv-ask-caret, .qv-ask-caret::before { animation: none; }
 }

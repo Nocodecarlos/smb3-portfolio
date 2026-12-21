@@ -9,6 +9,7 @@ import { setupPadlockPlay } from './padlock';
 import { setupExplainers } from './explainer';
 import { createCutter } from './pathcut';
 import './casestudy';
+import './motion';
 
 // The plain /work pages (written at build time by scripts/agent-pages.ts) load
 // only this: the case studies' look, a picture zoom like the game's, and the same

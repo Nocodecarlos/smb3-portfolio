@@ -10,6 +10,7 @@
     "seal": "node scripts/seal.ts"
   },
   "dependencies": {
+    "lenis": "^1.3.32",
     "phaser": "^3.90.0",
     "posthog-js": "^1.444.2"
   },
