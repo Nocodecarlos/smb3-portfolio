@@ -717,6 +717,21 @@ ${o.body}
 `;
 }
 
+// ---------- /work index: status tags and index rows ----------
+// A tag only where a project's own copy makes its state clear (sources in the Stage 2 summary); no tag otherwise.
+type Status = 'Live' | 'Building' | 'Concept';
+const STATUS: Record<string, Status> = { pause: 'Live', 'pause-christmas': 'Live', 'rhino-home-services': 'Live', capy: 'Live' };
+const STATUS_MORE: Record<string, Status> = { 'Fitbod AI trainer prototype': 'Concept' };
+const statusTag = (s?: Status) => (s ? `<span class="qv-status">${s}</span>` : '');
+/** A name with its status tag beside it. The tag sits outside the heading so the heading's carved look stays on the name. */
+const nameRow = (name: string, s?: Status) => `<div class="qv-namerow"><h3>${name}</h3>${statusTag(s)}</div>`;
+/** The year or years in a timeline: "Q2 – Q4 2024" is 2024, "2025–2026" is 2025 to 2026. */
+const yearOf = (t: string) => {
+  const y = t.match(/\d{4}/g);
+  return y ? (y[0] === y[y.length - 1] ? y[0] : `${y[0]} to ${y[y.length - 1]}`) : '';
+};
+const num = (n: number) => `<span class="qv-secnum" aria-hidden="true">${String(n).padStart(2, '0')}</span>`;
+
 const metaLine = (w: World) => `${esc(w.platform)}. ${esc(w.timeline)}`;
 
 function overviewPage(c: Content, url: string, assets: Assets): string {
@@ -765,7 +780,7 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
     const ex = index.explainers?.[w.slug];
     return `<li class="qv-more-card">
         <div class="qv-more-pic">${thumb ? `<img loading="lazy" src="${esc(rel(thumb))}" alt="${esc(w.title)}">` : ''}${ex ? chipOf(w, ex, rel(ex.src), `${w.slug}/`) : ''}</div>
-        <h3>${esc(w.title)}</h3>
+        ${nameRow(esc(w.title), STATUS[w.slug])}
         <p>${esc(w.cardLine ?? w.tagline)}</p>
         <a href="${esc(w.slug)}/">Read the case study${ICON.right}</a>
       </li>`;
@@ -786,7 +801,7 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
   // the smaller projects, one line each; the ones with case studies are above
   const more = `<section class="qv-more" aria-labelledby="qv-more-label">
     <div class="qv-more-head">
-      <h3 id="qv-more-label">${esc(index.moreLabel)}</h3>
+      <h3 id="qv-more-label">${num(3)}${esc(index.moreLabel)}</h3>
       <!-- the carousel's arrows (src/work.ts); without them it still scrolls sideways -->
       <div class="qv-more-nav" hidden>
         <button type="button" data-dir="-1" aria-label="Previous projects">${ICON.left}</button>
@@ -800,7 +815,7 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
         .flatMap(
           (m) => [`<li class="qv-more-card">
         <div class="qv-more-pic${m.placeholder ? ' soon' : ''}">${m.image ? `<img loading="lazy" src="${esc(rel(m.image))}" alt="${esc(m.alt ?? '')}">` : '<span aria-hidden="true">Clip coming soon</span>'}</div>
-        <h3>${esc(m.title)}</h3>
+        ${nameRow(esc(m.title), STATUS_MORE[m.title])}
         <p>${esc(m.line)}</p>
         ${m.href ? `<a href="${esc(m.href)}">${esc(m.linkLabel ?? 'See it on Contra')}${ICON.out}</a>` : ''}
       </li>`, ...followers(m.title)],
@@ -817,7 +832,7 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
   const tile = (w: World, wide: boolean) => {
     const thumb = thumbOf(w);
     const outcomes = w.outcomes.length ? `<ul class="qv-card-outcomes">${w.outcomes.map((o) => `<li>${inline(o)}</li>`).join('')}</ul>` : '';
-    const text = `<h3>${esc(w.cardTitle ?? w.title)}</h3>
+    const text = `${nameRow(esc(w.cardTitle ?? w.title), STATUS[w.slug])}
         <p class="qv-card-line">${esc(w.cardLine ?? w.tagline)}</p>
         <p class="qv-card-role">${esc(w.role)}</p>`;
     // a case study with an explainer: a "Watch" chip on its picture opens the video (src/explainer.ts); the rest of the card
@@ -842,6 +857,19 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
       ${shut}
       ${outcomes}
     </div>`;
+  };
+  // the employer case studies as index rows: the project, year, role, platform and one result, each read from the case study's own fields
+  const row = (w: World) => {
+    const name = w.products ?? w.cardTitle ?? w.title;
+    const line = w.cardTitle ? w.cardLine ?? w.tagline : w.cardLine ?? w.title;
+    const proof = w.outcomes[0];
+    return `<li class="qv-row"><a href="${esc(w.slug)}/">
+        <span class="qv-row-name">${nameRow(esc(name), STATUS[w.slug])}<span class="qv-row-line">${esc(line)}</span></span>
+        <span class="qv-cell"><span class="qv-k">Year</span><span class="qv-v">${esc(yearOf(w.timeline))}</span></span>
+        <span class="qv-cell"><span class="qv-k">Role</span><span class="qv-v">${esc(w.role)}</span></span>
+        <span class="qv-cell"><span class="qv-k">Platform</span><span class="qv-v">${esc(w.platform)}</span></span>
+        <span class="qv-cell qv-row-proof"><span class="qv-k">Result</span><span class="qv-v">${proof ? inline(proof) : ''}</span></span>
+      </a></li>`;
   };
   const body = `
 <main class="qv-inner qv-home">
@@ -880,15 +908,20 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
     <div class="qv-story">${index.hero.story.map((p) => `<p>${esc(p)}</p>`).join('')}</div>
   </section>
   <section class="qv-work" aria-labelledby="qv-work-label">
-    <h2 id="qv-work-label">${esc(index.featuredLabel)}</h2>
+    <h2 id="qv-work-label">${num(1)}${esc(index.featuredLabel)}</h2>
+    <div class="qv-index">
+      <div class="qv-index-head" aria-hidden="true"><span>Project</span><span>Year</span><span>Role</span><span>Platform</span><span>Result</span></div>
+      <ol class="qv-rows">
+      ${featured.map(row).join('\n      ')}
+      </ol>
+    </div>
     <div class="qv-feature">
-      ${featured.map((w) => tile(w, true)).join('\n      ')}
       ${(index.locked ?? []).map((l) => lockedTile(c, l, up)).join('\n      ')}
     </div>
   </section>
   <!-- side projects: smaller, below the day job -->
   <section class="qv-rest" aria-labelledby="qv-rest-label">
-    <h2 id="qv-rest-label">${esc(index.sideLabel)}</h2>
+    <h2 id="qv-rest-label">${num(2)}${esc(index.sideLabel)}</h2>
     ${sideWide.length ? `<div class="qv-feature">${sideWide.map((w) => tile(w, true)).join('\n      ')}</div>` : ''}
     <div class="qv-grid qv-grid-two">
     ${restWork.map((w) => tile(w, false)).join('\n    ')}

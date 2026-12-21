@@ -1184,3 +1184,43 @@ html.qv-ask-open, html.qv-ask-open body { overflow: hidden; }
   .qv-watch .qv-i { width: 12px; height: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .qv-vid { animation: none; } .qv-explainer img, .qv-watch { transition: none; } }
+
+/* ---------- Stage 2: the /work index (rows, numbered sections, status tags) ---------- */
+/* a section's number sits in front of its name, quiet in colour, the same size */
+.qv-secnum { margin-right: 0.45em; color: var(--qv-muted); font-variant-numeric: tabular-nums; }
+.qv-more-head h3 .qv-secnum { margin-right: 0.45em; }
+
+/* a name and its status tag: the tag is a small plain label, not colour coded */
+.qv-namerow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.qv-inner .qv-namerow h3 { margin: 0; }
+.qv-inner .qv-card .qv-namerow, .qv-inner .qv-tile-wide .qv-card .qv-namerow { margin: 6px 8px 6px; }
+.qv-inner .qv-tile-wide .qv-card .qv-card-body .qv-namerow { margin: 6px 0 10px; }
+.qv-inner .qv-more-card .qv-namerow { margin: 10px 4px 3px; }
+.qv-inner .qv-card .qv-namerow h3, .qv-inner .qv-more-card .qv-namerow h3, .qv-inner .qv-tile-wide .qv-card .qv-namerow h3 { margin: 0; }
+.qv-status { flex: none; padding: 3px 10px; font: 600 14px/1.4 var(--qv-body); color: var(--qv-muted); background: var(--qv-well); box-shadow: var(--qv-well-shadow); border-radius: 8px; }
+
+/* the index: one row per employer project, read across */
+.qv-index { margin: 0 0 var(--qv-s4); }
+.qv-index-head, .qv-row > a {
+  display: grid; grid-template-columns: minmax(0, 1.6fr) 5.5rem minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr); gap: 0 var(--qv-s3); align-items: start;
+}
+.qv-index-head { padding: 0 0 var(--qv-s1); font: 500 14px/1.5 var(--qv-body); color: var(--qv-muted); border-bottom: 1px solid var(--qv-line); }
+.qv-rows { list-style: none; margin: 0; padding: 0; }
+.qv-inner .qv-rows .qv-row { margin: 0; border-bottom: 1px solid var(--qv-line); }
+.qv-inner .qv-row > a { padding: var(--qv-s3) var(--qv-s1); margin: 0 calc(var(--qv-s1) * -1); border-radius: var(--qv-btn-r); color: var(--qv-ink); text-decoration: none; font-size: 15px; line-height: 1.5; transition: background-color 0.15s ease; }
+.qv-inner .qv-row > a:hover { background: var(--qv-well); }
+.qv-inner .qv-row > a:focus-visible { outline: 3px solid var(--qv-link); outline-offset: 2px; }
+.qv-row-name { display: block; }
+.qv-inner .qv-row .qv-namerow h3 { font-size: 28px; line-height: 1.15; filter: url(#carve-l); }
+.qv-row-line { display: block; margin-top: 6px; font-size: 15px; line-height: 1.5; color: var(--qv-muted); }
+.qv-cell { display: block; min-width: 0; padding-top: 6px; }
+.qv-k { display: none; }
+.qv-row-proof strong { font-weight: 600; }
+@media (prefers-color-scheme: dark) { .qv-inner .qv-row .qv-namerow h3 { filter: url(#carve-l-dark); } }
+@media (max-width: 820px) {
+  .qv-index-head { display: none; }
+  .qv-index-head, .qv-row > a { grid-template-columns: minmax(0, 1fr); gap: var(--qv-s1) 0; }
+  .qv-cell { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 0 var(--qv-s2); padding-top: 0; }
+  .qv-k { display: block; color: var(--qv-muted); }
+  .qv-row-name { margin-bottom: var(--qv-s1); }
+}
