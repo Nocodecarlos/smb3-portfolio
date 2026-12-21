@@ -26,14 +26,16 @@ if (deck) {
     const S = parseFloat(getComputedStyle(cards[0]).width);
     // splattered over the whole table: two rows on a wide screen, more on a narrow one, each row offset from the
     // one above so the cards zigzag across instead of lining up, then knocked off their spots and turned
-    const rows = Math.max(2, Math.ceil(cards.length / Math.max(2, Math.floor(W / (S * 1.15)))));
-    const cols = Math.ceil(cards.length / rows);
-    const rowStep = S * (W < 600 ? 0.92 : 0.78); // a narrow table has less room sideways, so less pile up
+    // a phone fits one card across: they zigzag down left and right, each still showing enough to tap
+    const narrow = W < S * 1.8;
+    const cols = narrow ? 1 : Math.ceil(cards.length / Math.max(2, Math.ceil(cards.length / Math.floor(W / (S * 1.15)))));
+    const rows = Math.ceil(cards.length / cols);
+    const rowStep = S * (narrow ? 0.62 : 0.78);
     const order = keep ? cards : [...cards].sort(() => Math.random() - 0.5);
     order.forEach((c, i) => {
       const old = spot.get(c);
       const n = cards.indexOf(c), col = n % cols, row = Math.floor(n / cols);
-      const slot = (col + 0.5 + (row % 2 ? 0.22 : -0.22)) / cols;
+      const slot = narrow ? (row % 2 ? 0.92 : 0.08) : (col + 0.5 + (row % 2 ? 0.22 : -0.22)) / cols;
       spot.set(c, {
         x: Math.max(0, Math.min(W - S, (W - S) * slot + (old && keep ? 0 : rnd(-S * 0.18, S * 0.18)))),
         y: old && keep ? old.y : row * rowStep + rnd(0, S * 0.28),

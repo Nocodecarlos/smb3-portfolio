@@ -1275,7 +1275,7 @@ html.lenis, html.lenis body { height: auto; }
 .qv-more { margin: var(--qv-gap-section) 0 0; }
 .qv-more-head { margin-bottom: var(--qv-s3); }
 .qv-more-head h2 { margin: 0; }
-.qv-inner .qv-deck { --qv-card-s: 200px; display: flex; flex-wrap: wrap; gap: var(--qv-s3); list-style: none; margin: 0; padding: 0; position: relative; }
+.qv-inner .qv-deck { --qv-card-s: 240px; display: flex; flex-wrap: wrap; gap: var(--qv-s3); list-style: none; margin: 0; padding: 0; position: relative; }
 .qv-deck.is-table { display: block; }
 .qv-mcard { width: var(--qv-card-s); height: var(--qv-card-s); perspective: 900px; list-style: none; margin: 0; padding: 0; }
 .qv-deck.is-table .qv-mcard { position: absolute; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
@@ -1288,7 +1288,7 @@ html.lenis, html.lenis body { height: auto; }
 .qv-mcard.is-flipped .qv-mfront { transform: rotateY(-180deg); }
 .qv-mcard.is-flipped .qv-mback { transform: none; }
 .qv-mcard.is-drag .qv-mface { box-shadow: 0 14px 30px rgba(0, 0, 0, 0.26); }
-.qv-mback .qv-namerow { margin: 0; }
+.qv-mback .qv-namerow { margin: 0; padding-right: var(--qv-s4); } /* clear of the turn back button */
 .qv-inner .qv-mback h3 { font-size: 17px; line-height: 1.25; letter-spacing: -0.01em; filter: none; margin: 0; }
 .qv-mback p { margin: 0 !important; font-size: 14px; line-height: 1.4; color: var(--qv-muted); }
 .qv-mback a { margin: auto 0 0; font-size: 14px; }
@@ -1297,5 +1297,5 @@ html.lenis, html.lenis body { height: auto; }
 .qv-mflip:hover { background: var(--qv-well); }
 .qv-mfront:focus-visible, .qv-mflip:focus-visible, .qv-mback a:focus-visible { outline: 3px solid var(--qv-link); outline-offset: 2px; }
 .qv-mback[inert], .qv-mfront[inert] { pointer-events: none; }
-@media (max-width: 700px) { .qv-inner .qv-deck { --qv-card-s: 152px; } }
+@media (max-width: 700px) { .qv-inner .qv-deck { --qv-card-s: 200px; } .qv-mback { padding: var(--qv-s2) 12px; } .qv-inner .qv-mback h3 { font-size: 15px; } .qv-mback p, .qv-mback a { font-size: 13px; } }
 @media (prefers-reduced-motion: reduce) { .qv-mface { transition: none; } }
