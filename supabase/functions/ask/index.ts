@@ -14,7 +14,13 @@ import { declineLine } from './declines.ts';
 const MODEL = 'claude-opus-5-5';
 const SITE = 'https://nocodecarlos.github.io/smb3-portfolio/';
 const CONTEXT_URL = `${SITE}llms-full.txt`;
-const ORIGINS = ['https://nocodecarlos.github.io', 'http://localhost:5173', 'http://localhost:4173'];
+const ORIGINS = [
+  'https://nocodecarlos.co',
+  'https://www.nocodecarlos.co',
+  'https://nocodecarlos.github.io',
+  'http://localhost:5173',
+  'http://localhost:4173',
+];
 
 const MAX_QUESTION = 600;
 const MAX_TURNS = 3; // earlier questions and answers sent along with a follow-up
