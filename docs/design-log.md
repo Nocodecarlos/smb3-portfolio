@@ -2,6 +2,25 @@
 
 How Carlos's judgment shaped what the AI made. Newest first.
 
+## Dec 30, 2026: World 1-6, Thankfull up in the crayon mountains
+
+**[Layout] [Interaction] [Craft] [Voice]**
+
+1. **What Carlos asked for:** the last open stop on the map. He brought a reference level in Figma and said "it's a lot of platforming, a lot of jumping with the billboards," with "10, 12 billboards for people to read," built "based on all of our design that we've done so far." He picked Thankfull because "it's one app that I think looks very, very nice."
+2. **What I built:** a course in the reference's order: steps up on posts, a lift on a rail, note blocks, the green hill, two hanging platforms, one long rail ride, a last lift down, and the end floor. It has 12 billboards, taken from his case study.
+3. **My calls for him to accept or revert:**
+   - The course is longer than the reference (262 tiles against 160), because a billboard needs a platform wide enough to stand on and read.
+   - The hills behind it are Thankfull's crayon mountains, in the app's own colors, rising and falling like the splash he asked for ("behave like waves"). The rails are drawn with the app's dark pen line, with a button sewn at each end.
+   - The website section has no billboard. The other ten design sections, where it is now, and what he learned do.
+   - Four boards show his before and after side by side.
+   - It plays World 1-1's music until it has a track of its own.
+
+**[Mistake]** What I fixed before he saw it:
+   - The light blue platforms disappeared against the teal mountains, so the fixed platforms are pink and gold.
+   - Lifts looked the same as platforms that don't move. Green now only means a lift, following his rule of one signal per meaning.
+   - One phone screenshot on a wide board was too small to see. That's where the before and after pairs came from.
+   - The turtles' wings were the same pink feather as the cape power-up. They're white now.
+
 ## Dec 30, 2026: Ramblr joins Thankfull on the pile, and both ship together
 
 **[Layout] [Voice]**

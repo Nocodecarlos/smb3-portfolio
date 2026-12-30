@@ -1,5 +1,7 @@
 import { setContext, track } from '../analytics';
 import Phaser from 'phaser';
+import { drawCrayonRange } from '../art/crayon';
+import { Lift, type LiftSpec } from '../game/lift';
 import { ART, BLOCK_FIT, CANDY_POST, FELT, PIPE_INSET, PIPE_SIDE, POST, SOIL, SOIL_H, SOIL_SEAM, SOIL_W, SKY, Z, feltImage, feltOnGround, feltPipe, feltPlatform, feltPost, feltSprite, haze, preloadFelt, setupFelt } from '../art/felt';
 import { HeroRig, preloadHeroes } from '../art/hero';
 import { CAPY, preloadCapy, setupCapy } from '../art/capy';
@@ -51,11 +53,18 @@ export interface CourseLevel {
   ground: [number, number][];
   /** Far layers that scroll slower than the course: how fast each moves against it (0 stays put, 1 is the course). `hills` adds a distant knit range. */
   parallax?: { sky: number; clouds: number; hills?: number };
+  /** `crayon` draws the far range as Thankfull's crayon mountains, rising and falling like the app's. */
+  range?: 'crayon';
   /** Knit ground with slopes (in place of `ground`): each piece's top edge as [tile x, tiles above the ground row]. */
   terrain?: [number, number][][];
   /** Full-colour bushes in front of the hero's walk behind the course, so it's clear they went behind: [px x, w, h of the bush art]. */
   stubs?: [number, number, number][];
-  platforms: { x: number; y: number; w: number; h: number; color: string }[];
+  /** `posts` are the tiles along it (from its left edge) where a post holds it up; `ropes` hang it from above the same way. */
+  platforms: { x: number; y: number; w: number; h: number; color: string; posts?: number[]; ropes?: number[] }[];
+  /** Felt platforms that ride a rail once you step on (World 1-6). */
+  lifts?: LiftSpec[];
+  /** A course up on platforms, with pits for ground (World 1-6): signs and plants stand on the platforms, and a fall puts you back on the last one. */
+  aloft?: boolean;
   blocks: [string, number, number][];
   notes: [number, number][];
   pickups: [string, number, number][];
@@ -178,6 +187,7 @@ export class CourseScene extends Phaser.Scene {
   private easySeen = new Set<object>();
   /** A hanging pipe that takes you up (World 1-5): its mouth, and the pipe top you come out of. */
   private lift?: { x0: number; x1: number; bottom: number; out: { x: number; top: number }; hint: Phaser.GameObjects.Text };
+  private rails: Lift[] = [];
   private terrain?: Terrain;
   private castle?: Castle;
   /** The tall white platform: S on top flips to the secret editor world. */
@@ -204,7 +214,8 @@ export class CourseScene extends Phaser.Scene {
   private busy = false;
   private finished = false;
   private inRoom = false;
-  private safe = { x: 0, y: 0 };
+  /** Where a fall puts you back. On a platform (`perch`) you're set down on it, not knocked back off. */
+  private safe: { x: number; y: number; perch?: boolean } = { x: 0, y: 0 };
   /** Where an auto-scrolling screen's left edge is, in world px. */
   private autoX = 0;
   /** Scene time when the course was built (the auto-scroll waits a moment after it). */
@@ -235,6 +246,7 @@ export class CourseScene extends Phaser.Scene {
     this.busy = this.finished = this.inRoom = this.inSky = this.skyBound = false;
     this.exits = {};
     this.warp = this.skyPipe = this.sling = this.terrain = this.castle = this.lift = this.fx = undefined;
+    this.rails = [];
     this.easySeen = new Set();
   }
 
@@ -316,6 +328,8 @@ export class CourseScene extends Phaser.Scene {
     /** Where things stand at x: the sky section's cloud floor, the slope there, or the flat ground row. */
     const sky = L.skySection;
     const groundAt = (x: number) => this.castle?.groundAt(x, this.H - 24) ?? (sky && x >= this.SX ? sky.floor * T : (this.terrain?.surface(x) ?? G));
+    /** Where signs and plants stand: on an aloft course that's the top platform there. */
+    const standAt = (x: number) => (L.aloft ? Math.min(groundAt(x), ...L.platforms.filter((p) => x >= p.x * T && x <= (p.x + p.w) * T).map((p) => p.y * T)) : groundAt(x));
 
     if (L.castle) {
       this.castle = new Castle(this, L.castle, this.RX, solidRect);
@@ -345,7 +359,17 @@ export class CourseScene extends Phaser.Scene {
       if (px) far(cloud, px.clouds).setDepth(-13); // behind the black goal wall, which doesn't move
       drifting.push(cloud);
     }
-    if (px?.hills) {
+    if (px?.hills && L.range === 'crayon') {
+      const span = WIDTH + (this.W - WIDTH) * px.hills;
+      drawCrayonRange(this, span, G, this.H + BAR, -12.5).forEach((strips, i) => {
+        for (const img of strips) {
+          img.setScrollFactor(px.hills!, FAR_Y).setPosition(img.x + (1 - px.hills!) * zoomX, img.y + (1 - FAR_Y) * (zoomY - groundScroll));
+          this.farLayers.push(img);
+        }
+        // each range heaves at its own pace, like the app's splash
+        this.tweens.add({ targets: strips, y: `-=${7 - i}`, yoyo: true, repeat: -1, duration: 4200 - i * 500, delay: i * 700, ease: 'Sine.easeInOut' });
+      });
+    } else if (px?.hills) {
       // a soft rolling range with mushroom villages and a castle, as long as this slow layer travels
       const span = WIDTH + (this.W - WIDTH) * px.hills;
       // the first castle comes into view near the end, about a third across the screen by the goal: you're getting there
@@ -358,9 +382,9 @@ export class CourseScene extends Phaser.Scene {
     // Plants stand on the ground line (their felt art has empty rows underneath)
     // on knit ground the big bushes sink in a little, so their round bottoms sit behind its stitched edge
     const sink = terrain ? 3 : 0;
-    for (const [x, , w, h] of L.scenery.bushes) haze(feltOnGround(this, x, groundAt(x + w / 2) + sink, `bush2-${w}x${h}`).setDepth(-6), 0.22, 0.85);
+    for (const [x, , w, h] of L.scenery.bushes) haze(feltOnGround(this, x, standAt(x + w / 2) + sink, `bush2-${w}x${h}`).setDepth(-6), 0.22, 0.85);
     for (const [x, w, h] of L.stubs ?? []) feltOnGround(this, x, groundAt(x + w / 2) + sink, `bush2-${w}x${h}`).setDepth(-6);
-    for (const [x] of L.scenery.shrubs) swaying.push(feltOnGround(this, x * T, groundAt(x * T + 8), 'shrub').setDepth(-6));
+    for (const [x] of L.scenery.shrubs) swaying.push(feltOnGround(this, x * T, standAt(x * T + 8), 'shrub').setDepth(-6));
     // felt pines and snowmen standing in the snow, a touch hazed like the bushes
     for (const [k, x, h] of L.decor ?? []) {
       const key = `winter-${k}`;
@@ -375,6 +399,8 @@ export class CourseScene extends Phaser.Scene {
       const y = p.y * T;
       const w = p.w * T;
       const h = p.h * T;
+      for (const at of p.posts ?? []) feltPost(this, x + at * T - 5, y + h - 4, 10, this.H + BAR - y - h + 4).setDepth(-4.6);
+      for (const at of p.ropes ?? []) this.rope(x + at * T, y + 3);
       feltPlatform(this, x, y, w, h, p.color);
       if (p.color.toLowerCase() === '#f4faf4' && !this.door) this.door = { x0: x, x1: x + w, top: y };
       const top = this.add.rectangle(x + w / 2, y + 3, w, 6).setVisible(false);
@@ -382,6 +408,8 @@ export class CourseScene extends Phaser.Scene {
       const b = top.body as Phaser.Physics.Arcade.StaticBody;
       b.checkCollision.down = b.checkCollision.left = b.checkCollision.right = false;
     }
+
+    for (const spec of L.lifts ?? []) this.rails.push(new Lift(this, spec));
 
     // ---- Ground ----
     for (const [x, w] of L.ground) {
@@ -477,7 +505,8 @@ export class CourseScene extends Phaser.Scene {
 
     // ---- Enemies ----
     for (const [k, x, y] of L.enemies) {
-      const walker = k === 'walker';
+      const flyer = k === 'flyer';
+      const walker = k === 'walker' || flyer;
       const e = this.enemies.create(x * T + 8, (y + 1) * T - (walker ? 10 : 8), FELT, walker ? 'hiker-0' : 'bug-0') as Phaser.Physics.Arcade.Sprite;
       e.setScale(1 / ART).setDepth(6);
       // walkers are turtle puppets whose feet step; the plush bug waddles
@@ -489,6 +518,15 @@ export class CourseScene extends Phaser.Scene {
       (e.body as Phaser.Physics.Arcade.Body).setSize(12 * ART, (walker ? 18 : 12) * ART).setOffset(2 * ART, (walker ? 2 : 4) * ART);
       e.setVelocityX(-24);
       e.setData('walker', walker);
+      if (flyer) {
+        // a turtle on feather wings, hovering up and down where it is until it's stomped
+        // white, not the pink of the feather you pick up, so they don't read as one
+        const wings = [-1, 1].map((side) => feltImage(this, e.x, e.y, 'feather').setDepth(side < 0 ? 5.9 : 6.1));
+        for (const w of wings) w.preFX?.addColorMatrix().grayscale(1).brightness(1.55, true);
+        e.setData('wings', wings).setData('y0', e.y).setVelocityX(0);
+        (e.body as Phaser.Physics.Arcade.Body).setAllowGravity(false);
+        e.once(Phaser.GameObjects.Events.DESTROY, () => wings.forEach((w) => w.destroy()));
+      }
       if (L.polish) {
         // soft toys: the turtle sways and flips like paper, the bug squashes with each waddle
         const rig = e.getData('rig') as HeroRig | undefined;
@@ -540,14 +578,16 @@ export class CourseScene extends Phaser.Scene {
       this.physics.world.on(Phaser.Physics.Arcade.Events.WORLD_STEP, settle);
     }
 
+    if (this.rails.length) this.physics.world.on(Phaser.Physics.Arcade.Events.WORLD_STEP, (dt: number) => this.rails.forEach((r) => r.step(dt, this.player.body)));
+
     this.startedAt = this.time.now;
     if (L.autoscroll) this.autoX = at ? Phaser.Math.Clamp(at.x - 100, 0, this.W - WIDTH) : 0;
     this.useMainCamera();
     // the fortress's entry is a low tunnel, with no room for the world billboard
-    if (!L.castle) this.introSign(groundAt);
+    if (!L.castle) this.introSign(standAt);
     // over an auto-scroller's gaps the billboard posts run down out of sight
     const overGround = (x: number) => L.ground.some(([gx, w]) => x >= gx * T && x < (gx + w) * T);
-    this.story.buildSigns(L.autoscroll ? () => G : groundAt, L.autoscroll ? (x) => (overGround(x) ? G : this.H + 8) : groundAt, snowy ? CANDY_POST : POST);
+    this.story.buildSigns(L.autoscroll ? () => G : standAt, L.autoscroll ? (x) => (overGround(x) ? G : this.H + 8) : standAt, snowy ? CANDY_POST : POST);
     if (snowy) this.snowfall();
     if (L.polish) this.polish(swaying, drifting, px ? far : undefined);
     if (this.readBefore) this.story.restoreRead(this.readBefore);
@@ -771,6 +811,18 @@ export class CourseScene extends Phaser.Scene {
     feltPipe(this, h - ptop).setPosition(px0, ptop).setDepth(2.5);
     this.solids.add(this.add.rectangle(px0 + 16, ptop + T, 32, 2 * T).setVisible(false));
     this.skyPipe = { x0: px0, x1: px0 + 32, top: ptop };
+  }
+
+  /** A teal yarn rope from out of sight down to a hanging platform, with a ring where it's tied on. */
+  private rope(x: number, y: number) {
+    const g = this.add.graphics().setDepth(-4.6);
+    g.fillStyle(0x24170e, 0.35).fillRect(x + 0.6, -HEIGHT, 3, y + HEIGHT);
+    g.fillStyle(0x12838f, 1).fillRect(x - 1.5, -HEIGHT, 3, y + HEIGHT);
+    // the twist
+    g.lineStyle(0.9, 0x5fd3dc, 0.9);
+    for (let ry = 0; ry < y - 6; ry += 4) g.lineBetween(x - 1.3, ry + 2.6, x + 1.3, ry);
+    g.setDepth(-4.6);
+    this.add.graphics().setDepth(-3.9).lineStyle(3, 0x24170e, 1).strokeCircle(x, y, 3.4).lineStyle(1.7, 0xe9f7f8, 1).strokeCircle(x, y, 3.4);
   }
 
   /** The Capy slingshot by the goal: stand on it and hold S to pull back, let go to fly. */
@@ -1058,6 +1110,22 @@ export class CourseScene extends Phaser.Scene {
     this.busy = false;
   }
 
+  /** The platform (on an aloft course, the ground too) the hero stands on: the spot nearest them that's clear of its edges. */
+  private perch(p: Player): { x: number } | undefined {
+    const L = this.level;
+    const y = p.body.bottom;
+    const spans = L.platforms.map((q) => [q.x * T, (q.x + q.w) * T, q.y * T]);
+    if (L.aloft) {
+      for (const [x, w] of L.ground) spans.push([x * T, (x + w) * T, L.groundRow * T]);
+      for (const top of L.terrain ?? []) spans.push([top[0][0] * T, top[top.length - 1][0] * T, y]);
+    }
+    const on = spans.find(([x0, x1, top]) => p.x > x0 - 6 && p.x < x1 + 6 && Math.abs(y - top) < 3);
+    if (!on) return undefined;
+    const [x0, x1] = on;
+    const inset = Math.min(28, (x1 - x0) / 2);
+    return { x: Phaser.Math.Clamp(p.x, x0 + inset, x1 - inset) };
+  }
+
   /** Open a dialog or picture with the game paused, then hand the keys back. */
   private async read(open: () => Promise<void>) {
     if (this.busy || ui.blocking) return;
@@ -1099,6 +1167,8 @@ export class CourseScene extends Phaser.Scene {
    */
   private autoWalk(p: Player) {
     if (!ui.easy || this.finished || this.behind) return 0;
+    // riding a lift, they stand still until it gets there
+    if (this.rails.some((r) => r.carrying(p.x) && p.x > r.x + r.w * 0.35)) return 0;
     const stop = this.easyStop(p);
     if (stop) {
       if (!held(this.controls.right) && !held(this.controls.jump)) return 0;
@@ -1226,13 +1296,19 @@ export class CourseScene extends Phaser.Scene {
     }
 
     // Pits (and, on an auto-scroller, being pinned to a wall by the screen's edge)
-    if (p.body.blocked.down && !this.inRoom && !this.inSky) this.safe = { x: p.x, y: p.y };
+    if (p.body.blocked.down && !this.inRoom && !this.inSky) {
+      const perch = this.perch(p);
+      // up on platforms, only solid footing counts: never a lift on its rail or a note block
+      if (perch || !this.level.aloft) this.safe = { x: perch?.x ?? p.x, y: p.y, perch: !!perch };
+    }
     const pinned = this.autoScroll(p);
     if (p.y > this.H + 24 || pinned) {
       sfx.hurt();
-      p.setPosition(this.safe.x - 12, this.safe.y - 24);
+      p.setPosition(this.safe.x - (this.safe.perch ? 0 : 12), this.safe.y - 24);
       p.setVelocity(0, 0);
       p.hurt(p.x + 1);
+      if (this.safe.perch) p.setVelocity(0, 0);
+      for (const r of this.rails) r.reset();
       // the screen backs up so you land in view
       if (this.level.autoscroll) this.autoX = Phaser.Math.Clamp(Math.min(this.autoX, this.safe.x - 80), 0, this.W - WIDTH);
       if (this.behind) this.comeOut();
@@ -1275,6 +1351,15 @@ export class CourseScene extends Phaser.Scene {
         }
         continue;
       }
+      if (e.getData('wings')) {
+        const y = (e.getData('y0') as number) + Math.sin(this.time.now / 620 + e.x) * 20;
+        e.setVelocity(0, Phaser.Math.Clamp((y - e.y) * 6, -60, 60));
+        const left = this.player.x < e.x;
+        const flying = e.getData('rig') as HeroRig;
+        flying.setFacing(left);
+        flying.animate(this.game.loop.delta / 1000, 0.3, true);
+        continue;
+      }
       let dir = Math.sign(b.velocity.x) || -1;
       if (b.blocked.left) dir = 1;
       else if (b.blocked.right) dir = -1;
@@ -1300,6 +1385,13 @@ export class CourseScene extends Phaser.Scene {
     for (const e of this.enemies.getChildren() as Phaser.Physics.Arcade.Sprite[]) {
       const rig = e.getData('rig') as HeroRig | undefined;
       if (rig && e.body) rig.root.setPosition(e.x, (e.body as Phaser.Physics.Arcade.Body).bottom);
+      // the wings beat behind its shell, one either side
+      (e.getData('wings') as Phaser.GameObjects.Image[] | undefined)?.forEach((w, i) => {
+        const back = this.player.x < e.x ? 1 : -1;
+        const beat = Math.sin(this.time.now / 90) * 18;
+        // the art leans up and to the right from its quill, so it's flipped for a turtle facing right
+        w.setOrigin(back < 0 ? 0.85 : 0.15, 0.85).setPosition(e.x + back * (3 + i * 2), e.y + 2).setFlipX(back < 0).setAngle(back * (i * 26 - 34 + beat));
+      });
     }
   };
 
@@ -1537,6 +1629,7 @@ export class CourseScene extends Phaser.Scene {
       sfx.stomp();
       this.fx?.dust.emitParticleAt(e.x, eb.bottom - 2, 6);
       this.player.bounce();
+      if (this.clipWings(e)) return; // the first stomp takes the wings, and it walks from then on
       if (!e.getData('walker')) {
         e.setData('dead', true);
         e.anims.stop();
@@ -1556,9 +1649,21 @@ export class CourseScene extends Phaser.Scene {
     if (!ui.easy) this.player.hurt(e.x);
   }
 
+  /** Takes a winged turtle's wings, if it has them: it drops, and walks like the rest. */
+  private clipWings(e: Phaser.Physics.Arcade.Sprite) {
+    const wings = e.getData('wings') as Phaser.GameObjects.Image[] | undefined;
+    if (!wings) return false;
+    wings.forEach((w) => this.tweens.add({ targets: w, y: w.y - 14, angle: w.angle * 3, alpha: 0, duration: 450, onComplete: () => w.destroy() }));
+    e.setData('wings', undefined);
+    (e.body as Phaser.Physics.Arcade.Body).setAllowGravity(true);
+    e.setVelocity(-24, 0);
+    return true;
+  }
+
   /** Hit by a slide: tumbles off, spinning, and is gone. */
   private knockOver(e: Phaser.Physics.Arcade.Sprite, dir: number) {
     sfx.stomp();
+    this.clipWings(e);
     e.setData('dead', true);
     const rig = e.getData('rig') as HeroRig | undefined;
     if (rig) {
@@ -1638,6 +1743,7 @@ export class CourseScene extends Phaser.Scene {
     if (a.getData('dead') || b.getData('dead')) return;
     const victim = a.getData('shell') === 'slide' ? b : b.getData('shell') === 'slide' ? a : undefined;
     if (!victim) return;
+    this.clipWings(victim);
     victim.setData('dead', true);
     sfx.stomp();
     this.tweens.killTweensOf(victim);

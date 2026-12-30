@@ -232,14 +232,16 @@ export function feltPlatform(scene: Phaser.Scene, x: number, y: number, w: numbe
   const s = ART;
   // A solid, rounded drop shadow (chunky, like a felt cut-out on a backing).
   // Shadow and face share a depth so later platforms overlap earlier ones, as in the file order.
-  scene.add.graphics().setDepth(-4).fillStyle(0x24170e, 1).fillRoundedRect(x + 4, y + 4, w, h, 5);
+  const shadow = scene.add.graphics().setDepth(-4).fillStyle(0x24170e, 1).fillRoundedRect(x + 4, y + 4, w, h, 5);
   // the blue platform's own art has a scale pattern; it's drawn as the plain white felt, dyed blue, so it's flat like the rest
+  // (and so is any colour with no art of its own, like World 1-6's gold)
   const flat = frame === 'platform-acddeb' || !scene.textures.get(FELT).has(frame);
   const face = scene.add
     .nineslice(x, y, FELT, flat ? 'platform-f4faf4' : frame, w * s, h * s, 9 * s, 9 * s, 9 * s, 9 * s)
     .setOrigin(0)
     .setScale(1 / s)
-    .setDepth(-4);
-  if (flat) face.setTint(0xacddeb);
+    .setDepth(-4)
+    .setData('shadow', shadow); // for a platform that moves
+  if (flat) face.setTint(parseInt(color.slice(1), 16));
   return face;
 }

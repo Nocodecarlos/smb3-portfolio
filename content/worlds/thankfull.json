@@ -3,11 +3,11 @@
   "title": "Thankfull",
   "thumb": "content/thankfull/thumb.jpg",
   "tagline": "A gratitude diary and vision board that feel like objects you own.",
+  "headline": "What if a gratitude app felt like an actual diary?",
   "icon": "content/thankfull/icon.png",
   "role": "Product design, art direction & build",
   "timeline": "Dec 2026",
   "platform": "iPhone and iPad, SwiftUI",
-  "order": 5.5,
   "theme": "sky",
   "card": "heart",
   "summary": "A free gratitude diary and vision board I designed and directed, with Claude Code as my engineering partner. Leather, dot grid paper, poster board and crayon, with no accounts and as little standard iOS showing as possible. The leather diary was already in Figma.",
@@ -23,7 +23,216 @@
     }
   ],
   "article": "I wanted a place to write down what I'm grateful for and have the app bring it back to me later. Then the idea grew. I wanted my whole family to make our vision boards for 2027 together, so that went into the same app, and I wanted it on everybody's phone by December 31.\n\nThere was one rule from the first message: \"the UI has to feel very physical, like an actual diary.\" I didn't want another list with checkboxes. I wanted leather, golden pages, and a board you could stick things on.\n\nI had the leather diary and the teal look in Figma. I built the rest with Claude Code, mostly by dictating what I saw and what bothered me about it. This is how it went, including one feature we built, tested and threw out.\n\n**Tools:** Figma, Claude Code, SwiftUI, Metal, iCloud, TestFlight\n\n![Four iPhone screens: a teal diary page, the 2027 vision board, drawing on the board with crayons, and a pink diary page](content/thankfull/hero.jpg)\n*The diary, the vision board, drawing with crayons, and the diary in pink leather.*\n\n## 1. Two objects, one app\n\nThe diary gets one page per day, with the date already written on it, and you turn the pages. You pick the leather. You can add a few words, stickers or a photo, and the photo can go in plain, as an instant print with a frame around it, or as a sticker.\n\nThe vision board is the slower one. I described it as \"a sit down, cozy mini game\": what do I want my life to look like?\n\nI also kept the practical side small. The app is free, there's no sign-in, and everything stays on your device and in your own iCloud. The reminders are the point of the whole thing, so you choose how often something you wrote comes back, from three times a day to once a week.\n\n![The diary open on iPad, with teal leather, gold page edges and dot grid pages](content/thankfull/ipad-diary.jpg)\n*On iPad you get the whole open book.*\n\n## 2. One pen for everything\n\nThe first version was brown everywhere, with Apple's standard icons. I sent Claude back to my Figma file for the teal, and asked for icons that weren't stock: \"Even if we have to stroke them and draw them ourselves, I'd rather have that.\"\n\nThe second version had the right color and a landscape behind the book. The icons were good. The background was the problem: \"I think it feels too clip arty.\"\n\nSo I brought references. One was Ticklist, an app by someone I admire, because \"it really feels so hand-drawn and crafty.\" I also shared Plenty of Fish for its heading font, one year, and Claude Duet for its layout and icons. Then I asked for the feeling of those icons on everything else, with borders that are a little shaky.\n\n![Version 2: flat hills, a sun and pine trees behind the diary](content/thankfull/rounds/r1-before.jpg)\n*v2: teal, with a flat landscape behind the book.*\n![Version 3: the same diary on dotted paper, with hand-drawn borders and a serif heading](content/thankfull/rounds/r1-after.jpg)\n*v3: dotted paper, one pen for every line, and a new heading font.*\n\nClaude drew every border with the same uneven pen and compared about 20 serifs to the one I liked. It landed on Gloock. This was the round where the app found its look, and everything after it had something to be measured against.\n\n## 3. The board people already buy\n\nI had asked for cardboard, and Claude gave me cardboard. Once I saw it next to the new look, I knew I'd asked for the wrong material.\n\n> \"It's like a poster texture, like those posters that you buy on like Home Depot that are white, but they have like this little texture where you make a presentation.\"\n\nThat's the board people buy for this. It also happens to be white, so photos stand out more.\n\n![Version 3 of the board: brown cardboard](content/thankfull/rounds/r2-before.jpg)\n*What I asked for: cardboard.*\n![Version 4 of the board: white poster board with a pressed texture](content/thankfull/rounds/r2-after.jpg)\n*What I meant: white poster board.*\n\n## 4. Coloring in the icons\n\nThe current tab was marked twice, with a filled icon and a bubble around it. I didn't think we needed both, since the filled icon already tells you where you are. I asked Claude to drop the bubble and spend that attention on something more fun:\n\n> \"As you switch between the apps, they get color in as if they were getting color in with crayons.\"\n\nI was specific about the imperfections. I wanted to see white lines in between, spots that got missed, and strokes going a little outside the border. I also wanted it to be quick, because you see it every time you change tabs. It takes half a second.\n\n![Six moments of the tab bar: the diary icon loses its color while the vision board icon is scribbled in with crayon](content/thankfull/crayon.jpg)\n*Moving from the diary to the vision board. The old color fades while the new one is scribbled in.*\n\nThe settings had the opposite problem. They still opened a plain iOS menu, and in an app like this it felt like walking off the set. \"It just kind of breaks that magic.\" So the choices now open on the app's own paper, and you pick one by scribbling in a circle. A few screens still belong to Apple, like the photo picker and the share sheet, and those stay.\n\n![The reminder choices on a paper sheet, with hand-drawn circles](content/thankfull/reminders.jpg)\n*Eight choices, on our own paper.*\n\n## 5. Mountains that move like waves\n\nThe splash screen took two passes, for two different reasons.\n\nFirst it was the look. The hills were smooth shapes from my own Figma file, and by now they were the one place the crayon hadn't reached. I asked for an irregular shape, a crayon feel, and mountains that \"behave like waves.\"\n\n![The first splash: smooth, flat hills](content/thankfull/rounds/r3-before.jpg)\n*Before: smooth hills sliding sideways.*\n![The new splash: crayon mountains with paper grain](content/thankfull/rounds/r3-after.jpg)\n*After: four ranges of crayon that rise, fall and weave through each other.*\n\nThen I opened it on my own phone and it stuttered.\n\n> \"I think the texture works. The animation works really well too, but just the movement feels very spotty, like it's buffering.\"\n\nSaying what worked first kept the look safe and gave Claude one thing to solve. My guess was the image size, and I was wrong about that. The app was drawing about 150 crayon shapes per frame at the same moment it was opening the diary. Claude moved the drawing to the graphics chip, and in simulator recordings it went from about 39 frames a second to over 70.\n\n## 6. Room to spread out, and a way back\n\nA phone screen is small for a whole year of plans. I wanted more space on the board, but I didn't want an infinite canvas, because those get hard to drag around. So I asked for a limit, and for something I'd seen in Strategyzer's boards: a little map in the bottom right corner, so you always know where you are.\n\nThe board is now two and a half times wider and taller, with edges. On iPad I asked for it to fill the screen, and I also asked for the drawing tools from the iPhone, dressed up like the rest of our app.\n\n![The vision board filling an iPad, with a small map in the corner](content/thankfull/ipad-board.jpg)\n*The board on iPad, with the map in the corner.*\n\n![Drawing a sun and waves in crayon on the board](content/thankfull/ipad-drawing.jpg)\n*Pencil, pen, crayon, marker and eraser, in our own tray.*\n\nPictures needed a way in too. Most of what ends up on a vision board comes from the web, so I asked to copy a picture, hold the board and paste. It had to look \"like I just got it out of a magazine,\" with irregular shapes. That detail mattered. A clean, even outline looks like a sticker, and the app already had stickers. This one gets a few crooked scissor cuts and leftover bits of the page.\n\n![A landscape cut out with uneven straight cuts, next to handwritten notes on a board](content/thankfull/cutout.jpg)\n*A magazine cutout on the board, as shown in the welcome pages.*\n\n## 7. Handwriting is personal\n\nI asked if there was a handwriting font that felt \"more crafty, loose, but not as kid oriented.\" Claude tried 30 and came back with five next to the one we had, and asked me to pick.\n\n![Six handwriting fonts, each shown plain, with crayon texture and as a photo caption](content/thankfull/handwriting.jpg)\n*The one we had, and the five Claude brought back.*\n\nI didn't pick one. It's a diary, and nobody's handwriting is the same, so I asked what it would look like to give people the choice. There are four now, and you choose one each time you write.\n\nThe same thing happened with the big 2027 on the board. It was printed there and you couldn't touch it. I asked for it to be a starting point that behaves like everything else, so you can rename it, move it, resize it or delete it.\n\n## 8. Keep only the T\n\nI'd always pictured the icon as a single T. The first one said Th and I let it stay. After living with it for a few rounds, the h was \"a little bit busy,\" so it went. I asked for the splash's crayon texture behind it, and \"a little cursive tip upwards\" at the end of the bar.\n\n![Four app icons: Th on smooth hills, then three versions of a T with a curl on crayon mountains](content/thankfull/icon-iterations.jpg)\n*The old icon, two tries, and the final one on the right. The curl got smaller, and a darker mountain went behind the letter so it reads at small sizes.*\n\n## 9. The gap nobody asked about\n\nRight before the first submission, something bothered me on the diary. There was a thin gap on the left side of the screen, where the book just stopped.\n\n> \"We shouldn't see that gap, because the notebook looks weirdly cut off.\"\n\nIt was only a few points wide, but it had been there since the first version, and it gave the trick away. A leather book doesn't end in a straight slice. Now the other half of the book runs off the screen and you can see the spine. In the same round I asked for dot grid pages, like the paper notebooks people already love.\n\n![Before: the diary stops short of the left edge, on blank pages](content/thankfull/rounds/r4-before.jpg)\n*Before: a thin gap on the left, and blank pages.*\n![After: the book runs off the screen with its spine showing, on dot grid pages](content/thankfull/rounds/r4-after.jpg)\n*After: the spine shows, the book keeps going, and the pages have dots.*\n\n## 10. The feature I threw out\n\nGratitude is better with somebody else, so after submitting version 1.0 I asked for a way to invite a loved one and \"share thankful notes back and forth.\"\n\nClaude took that literally and built a Notes tab, where two people send each other little cards. It looked good. Getting it to run was another story: the invitation froze on my iPad, then crashed on my phone. Once it was fixed and I could look at the feature itself, I didn't want it.\n\n> \"I don't want another section for notes. I basically just want to be able to share my diary of thankful notes with someone, and same with the vision board.\"\n\nPart of that is on me, because \"notes\" is the word I used. But seeing it built made the problem obvious. It asked you to write everything twice, once for yourself and once for the other person. The thing worth sharing was already in the app.\n\n![The rejected version: a Notes tab with cards sent between two people](content/thankfull/rounds/r5-before.jpg)\n*Rejected: a fourth tab, with cards going back and forth.*\n![The new version: reading Mom's diary as a pink leather book](content/thankfull/rounds/r5-after.jpg)\n*What replaced it: you open their diary and read it.*\n\nSo the Notes tab is gone. When you invite someone, they can read your diary and see your vision board, and they decide if they want to share theirs back. You can keep any page to yourself by marking it \"Just for me.\" The part I like the most is the boards. If you both share, they hang side by side on the same wall.\n\n![Reading a shared diary, two vision boards side by side, and the Just for me option](content/thankfull/sharing.jpg)\n*Their diary, both boards on one wall, and a page kept private. The people and pages are made up.*\n\nI tested it from my phone to another iPad in the family, and the boards showed up. It's on TestFlight now, and it's planned as the first update after 1.0.\n\n## 11. A website from the same crayons\n\nThe App Store needs a privacy page, so I asked for a short landing page with the same design system as the app. The mountains on the site run on the same drawing code as the splash screen, and the borders come from the same pen.\n\n![The Thankfull website, with crayon mountains and the handwritten logo](content/thankfull/website.jpg)\n*The landing page.*\n\n## Who did what\n\nI brought the idea, the leather diary and the teal direction from Figma, the references, and the calls on what stayed and what went. Claude wrote the code, drew the borders, the textures and most of the icons, and filled in plenty of details I hadn't thought about. Some of those were good and I kept them. Some of them were the gap, the bubble and the Notes tab.\n\nI asked for a log of every round as we went, with what I said and what changed, and that's where this page comes from. The quotes are my own messages. I dictate most of them, so a few are trimmed or tidied. The meaning is the same.\n\n## Where it is now\n\nVersion 1.0 has the diary and the vision board, and it's waiting for App Store review. Apple already came back once asking for a screen recording and more details, so I sent those. My family has the version with sharing on TestFlight.\n\nI don't have numbers yet, and I'm not planning to market this one heavily. What I want to see is simple: if we make our boards together, and if we keep looking at them through the year.\n\n## What I learned\n\nCopy the object people already use. Poster board, dot grid notebooks and crayons did more for this app than any style I could have described, because everybody knows how they're supposed to look, me included. That's also why I could tell when something was off.\n\nSplit the feedback into parts. When I said the texture worked and the movement didn't, I got a fix. If I'd only said I didn't like it, I would have gotten a new splash with new problems.\n\nAnd seeing a feature built is sometimes how you find out you don't want it. The app is better because of what replaced the Notes tab.",
-  "beats": [],
+  "level": "world-1-6",
+  "chapters": [
+    {
+      "id": "problem",
+      "at": 0,
+      "title": "THE IDEA",
+      "subtitle": "Two objects, one app"
+    },
+    {
+      "id": "design",
+      "at": 37,
+      "title": "THE DESIGN",
+      "subtitle": "Leather, paper and crayon"
+    },
+    {
+      "id": "results",
+      "at": 228,
+      "title": "THE RESULTS",
+      "subtitle": "On TestFlight with my family"
+    }
+  ],
+  "beats": [
+    {
+      "id": "t-objects",
+      "type": "copy",
+      "chapter": "problem",
+      "headline": "Two objects, one app",
+      "body": "I wanted a place to write down what I'm grateful for and have the app bring it back to me later. Then the idea grew. I wanted my whole family to make our vision boards for 2027 together, so that went into the same app.\n\nThere was one rule from the first message: \"the UI has to feel very physical, like an actual diary.\"",
+      "image": {
+        "src": "content/thankfull/ipad-diary.jpg",
+        "caption": "On iPad you get the whole open book.",
+        "alt": "The diary open on iPad, with teal leather, gold page edges and dot grid pages"
+      },
+      "place": {
+        "as": "sign",
+        "at": 29.75
+      }
+    },
+    {
+      "id": "t-pen",
+      "type": "copy",
+      "chapter": "design",
+      "headline": "One pen for everything",
+      "body": "The first version was brown everywhere, with Apple's standard icons. The second had the right color, but the background was the problem: \"I think it feels too clip arty.\"\n\nSo I brought references, and asked for the feeling of those icons on everything else, with borders that are a little shaky. This was the round where the app found its look.",
+      "image": {
+        "src": "content/thankfull/signs/pen.jpg",
+        "caption": "v2, then v3: dotted paper, one pen for every line, and a new heading font.",
+        "alt": "Two versions of the diary: on flat clip-art hills, then on dotted paper with hand-drawn borders"
+      },
+      "place": {
+        "as": "sign",
+        "at": 39
+      }
+    },
+    {
+      "id": "t-board",
+      "type": "copy",
+      "chapter": "design",
+      "headline": "The board people already buy",
+      "body": "I had asked for cardboard, and Claude gave me cardboard. Once I saw it next to the new look, I knew I'd asked for the wrong material.\n\nWhat I meant was white poster board, with that little texture. That's the board people buy for this. It also happens to be white, so photos stand out more.",
+      "image": {
+        "src": "content/thankfull/signs/board.jpg",
+        "caption": "What I asked for, and what I meant.",
+        "alt": "Two vision boards: brown cardboard, then white poster board"
+      },
+      "place": {
+        "as": "sign",
+        "at": 72
+      }
+    },
+    {
+      "id": "t-crayon",
+      "type": "copy",
+      "chapter": "design",
+      "headline": "Coloring in the icons",
+      "body": "The current tab was marked twice, with a filled icon and a bubble around it. I asked Claude to drop the bubble and spend that attention on something more fun:\n\n\"As you switch between the apps, they get color in as if they were getting color in with crayons.\" I wanted to see white lines in between, spots that got missed, and strokes going a little outside the border.",
+      "image": {
+        "src": "content/thankfull/crayon.jpg",
+        "caption": "Moving from the diary to the vision board.",
+        "alt": "The tab bar: the diary icon loses its color while the vision board icon is scribbled in with crayon"
+      },
+      "place": {
+        "as": "sign",
+        "at": 85
+      }
+    },
+    {
+      "id": "t-mountains",
+      "type": "copy",
+      "chapter": "design",
+      "headline": "Mountains that move like waves",
+      "body": "The hills on the splash screen were the one place the crayon hadn't reached. I asked for an irregular shape, a crayon feel, and mountains that \"behave like waves.\"\n\nThen I opened it on my own phone and it stuttered. The texture worked, the movement didn't. Saying what worked first kept the look safe and gave Claude one thing to solve.",
+      "image": {
+        "src": "content/thankfull/signs/mountains.jpg",
+        "caption": "Before, smooth hills. After, four ranges of crayon that rise, fall and weave through each other.",
+        "alt": "Two splash screens: smooth flat hills, then crayon mountains with paper grain"
+      },
+      "place": {
+        "as": "sign",
+        "at": 97
+      }
+    },
+    {
+      "id": "t-room",
+      "type": "copy",
+      "chapter": "design",
+      "headline": "Room to spread out, and a way back",
+      "body": "A phone screen is small for a whole year of plans. I wanted more space on the board, but I didn't want an infinite canvas, because those get hard to drag around.\n\nSo I asked for a limit, and for a little map in the bottom right corner, so you always know where you are.",
+      "image": {
+        "src": "content/thankfull/ipad-board.jpg",
+        "caption": "The board on iPad, with the map in the corner.",
+        "alt": "The vision board filling an iPad, with a small map in the corner"
+      },
+      "place": {
+        "as": "sign",
+        "at": 113.75
+      }
+    },
+    {
+      "id": "t-handwriting",
+      "type": "copy",
+      "chapter": "design",
+      "headline": "Handwriting is personal",
+      "body": "I asked if there was a handwriting font that felt \"more crafty, loose, but not as kid oriented.\" Claude tried 30 and came back with five next to the one we had, and asked me to pick.\n\nI didn't pick one. It's a diary, and nobody's handwriting is the same. There are four now, and you choose one each time you write.",
+      "image": {
+        "src": "content/thankfull/handwriting.jpg",
+        "caption": "The one we had, and the five Claude brought back.",
+        "alt": "Six handwriting fonts, each shown plain, with crayon texture and as a photo caption"
+      },
+      "place": {
+        "as": "sign",
+        "at": 129.75
+      }
+    },
+    {
+      "id": "t-icon",
+      "type": "copy",
+      "chapter": "design",
+      "headline": "Keep only the T",
+      "body": "I'd always pictured the icon as a single T. The first one said Th and I let it stay. After living with it for a few rounds, the h was \"a little bit busy,\" so it went.\n\nI asked for the splash's crayon texture behind it, and \"a little cursive tip upwards\" at the end of the bar.",
+      "image": {
+        "src": "content/thankfull/icon-iterations.jpg",
+        "caption": "The old icon, two tries, and the final one on the right.",
+        "alt": "Four app icons: Th on smooth hills, then three versions of a T with a curl on crayon mountains"
+      },
+      "place": {
+        "as": "sign",
+        "at": 146.75
+      }
+    },
+    {
+      "id": "t-gap",
+      "type": "copy",
+      "chapter": "design",
+      "headline": "The gap nobody asked about",
+      "body": "Right before the first submission, something bothered me on the diary. There was a thin gap on the left side of the screen, where the book just stopped.\n\nIt was only a few points wide, but it gave the trick away. A leather book doesn't end in a straight slice. Now the other half of the book runs off the screen and you can see the spine.",
+      "image": {
+        "src": "content/thankfull/signs/gap.jpg",
+        "caption": "Before and after: the spine shows, the book keeps going, and the pages have dots.",
+        "alt": "Two diary screens: a thin gap on the left, then the book running off the screen with its spine showing"
+      },
+      "place": {
+        "as": "sign",
+        "at": 193.75
+      }
+    },
+    {
+      "id": "t-notes",
+      "type": "copy",
+      "chapter": "design",
+      "headline": "The feature I threw out",
+      "body": "I asked for a way to share thankful notes with a loved one, and Claude built a Notes tab. It looked good, and I didn't want it. It asked you to write everything twice, and the thing worth sharing was already in the app.\n\nSo the Notes tab is gone. When you invite someone, they can read your diary and see your vision board, and they decide if they want to share theirs back.",
+      "image": {
+        "src": "content/thankfull/sharing.jpg",
+        "caption": "Their diary, both boards on one wall, and a page kept private. The people and pages are made up.",
+        "alt": "Reading a shared diary, two vision boards side by side, and the Just for me option"
+      },
+      "place": {
+        "as": "sign",
+        "at": 218.75
+      }
+    },
+    {
+      "id": "t-now",
+      "type": "copy",
+      "chapter": "results",
+      "headline": "Where it is now",
+      "body": "Version 1.0 has the diary and the vision board, and it's waiting for App Store review. My family has the version with sharing on TestFlight.\n\nI don't have numbers yet. What I want to see is simple: if we make our boards together, and if we keep looking at them through the year.",
+      "image": {
+        "src": "content/thankfull/hero.jpg",
+        "caption": "The diary, the vision board, drawing with crayons, and the diary in pink leather.",
+        "alt": "Four iPhone screens of Thankfull"
+      },
+      "place": {
+        "as": "sign",
+        "at": 230
+      }
+    },
+    {
+      "id": "t-learned",
+      "type": "copy",
+      "chapter": "results",
+      "headline": "What I learned",
+      "body": "Copy the object people already use. Poster board, dot grid notebooks and crayons did more for this app than any style I could have described, because everybody knows how they're supposed to look, me included.\n\nAnd seeing a feature built is sometimes how you find out you don't want it. The app is better because of what replaced the Notes tab.",
+      "place": {
+        "as": "sign",
+        "at": 239
+      }
+    }
+  ],
   "lessons": [
     "Name the object people already use, and copy that",
     "Say which part works before you say what's wrong",

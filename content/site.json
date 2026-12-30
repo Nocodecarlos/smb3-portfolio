@@ -23,7 +23,7 @@
       {"id": "w3", "type": "world", "x": 1699, "y": 103, "world": "capy", "number": 3},
       {"id": "w4", "type": "world", "x": 1696, "y": 380, "world": "portfolio", "number": 4},
       {"id": "w5", "type": "world", "x": 854, "y": 1228, "number": 5, "world": "pause-christmas"},
-      {"id": "w6", "type": "world", "x": 1413, "y": 1228, "number": 6, "title": "World 6", "body": "This stop is still being built. Check back soon."},
+      {"id": "w6", "type": "world", "x": 1413, "y": 1228, "number": 6, "world": "thankfull"},
       {"id": "s1", "type": "step", "x": 1144, "y": 118},
       {"id": "s2", "type": "step", "x": 867, "y": 382},
       {"id": "s3", "type": "step", "x": 1989, "y": 115},
