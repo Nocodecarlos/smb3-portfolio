@@ -2,6 +2,29 @@
 
 How Carlos's judgment shaped what the AI made. Newest first.
 
+## Dec 30, 2026: Ramblr joins Thankfull on the pile, and both ship together
+
+**[Layout] [Voice]**
+
+1. **What Carlos supplied:** the full Ramblr write-up, with five rounds in his own words, and its images. He asked to ship it together with Thankfull.
+2. **What I built:** the case study page from his text, and a second card on top of the pile. The two new cards land last, side by side over the middle.
+3. **My calls for him to accept or revert:**
+   - The card shows the scribble icon. His file named the App Store screens (`hero.jpg`), but a square crop cuts through the phones and the headlines.
+   - I cut "in 13 days" and the sentence with the first screen and first download dates, following his rule about effort instead of speed.
+   - The card has a Live tag, because the Mac app is out.
+   - The Decisions section and the status row reuse his own sentences.
+
+## Dec 30, 2026: Thankfull joins Other projects, on top of the pile
+
+**[Designer's eye] [Layout] [Voice]**
+
+1. **What Carlos asked for:** he brought two new case studies for Other projects and said they "should probably be stacked on top of some other ones." Thankfull is the first; he supplied the write-up and the images.
+2. **What I did first:** I made the Thankfull card always the topmost one, but left it in the grid with the rest.
+3. **What changed before he saw it (my catch, checked against his ask):** the card landed in a corner and barely touched the others, and the seventh card left one alone on a third row. The six older cards now keep the two rows he had approved, and new cards land last, over the middle of the pile. On phones they come first in the sideways row.
+4. **My calls for him to accept or revert:** the card's picture is the 2027 vision board, cropped from his iPad screenshot. I cut two lines about how fast the app was built, following his rule about showing effort instead of speed. The Decisions section and the status row reuse his own sentences.
+
+**[Mistake]** "On top" was true in the code and not on the screen. A card can be the highest layer and still not look stacked on anything.
+
 ## Dec 18, 2026: The Sony TV was Carlos's find, not Claude's
 
 **[Mistake] [Voice]**

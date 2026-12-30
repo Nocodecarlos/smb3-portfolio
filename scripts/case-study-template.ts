@@ -26,6 +26,99 @@ export interface Template {
 }
 
 export const TEMPLATES: Record<string, Template> = {
+  ramblr: {
+    "product": "Ramblr",
+    "status": [
+      "The Mac app is live as a free download",
+      "The iPhone app is in App Review as I write this, with the launch planned for the middle of January"
+    ],
+    "decisionsBefore": "what-i-learned",
+    "decisions": [
+      {
+        "lead": "If I'm dictating, I'm in a hurry, so the short version should be the one that shows up first."
+      },
+      {
+        "lead": "I asked for the whole keyboard to switch,",
+        "rest": [
+          "\"so that it is also clear evidence that now we're speaking in Spanish and recording in Spanish.\"",
+          "If you picked the wrong one, you know before you start talking."
+        ]
+      },
+      {
+        "lead": "I kept pushing, we tested it on my phone, and there was a way: mute the mic between messages.",
+        "rest": [
+          "Now the dot shows up when you're talking and goes away when you're done, and in between Ramblr can't hear anything."
+        ]
+      },
+      {
+        "lead": "Whatever breaks, you shouldn't have to say it twice.",
+        "rest": [
+          "If a call comes in while you're talking, it says \"A call came in. Your words are saved.\" If the text doesn't land in the field, the keyboard offers to insert it again."
+        ]
+      },
+      {
+        "lead": "Give each language its own keys, so picking the language and starting to talk are the same move."
+      },
+      {
+        "lead": "So I dropped the store and made it a download.",
+        "rest": [
+          "I tried the store version, and the text didn't paste by itself anymore, which is most of what makes it good."
+        ]
+      }
+    ],
+    "whereNow": [
+      "The Mac app is live as a free download. The iPhone app is in App Review as I write this, with the launch planned for the middle of January.",
+      "I don't have numbers from other people yet, and I'd rather tell you that than make something up."
+    ]
+  },
+  thankfull: {
+    "product": "Thankfull",
+    "status": [
+      "waiting for App Store review",
+      "My family has the version with sharing on TestFlight"
+    ],
+    "decisionsBefore": "what-i-learned",
+    "decisions": [
+      {
+        "lead": "The app is free, there's no sign-in, and everything stays on your device and in your own iCloud."
+      },
+      {
+        "lead": "I asked Claude to drop the bubble and spend that attention on something more fun:",
+        "rest": [
+          "\"As you switch between the apps, they get color in as if they were getting color in with crayons.\""
+        ]
+      },
+      {
+        "lead": "So the choices now open on the app's own paper, and you pick one by scribbling in a circle.",
+        "rest": [
+          "A few screens still belong to Apple, like the photo picker and the share sheet, and those stay."
+        ]
+      },
+      {
+        "lead": "I wanted more space on the board, but I didn't want an infinite canvas, because those get hard to drag around.",
+        "rest": [
+          "So I asked for a limit, and for something I'd seen in Strategyzer's boards: a little map in the bottom right corner, so you always know where you are."
+        ]
+      },
+      {
+        "lead": "It's a diary, and nobody's handwriting is the same, so I asked what it would look like to give people the choice.",
+        "rest": [
+          "There are four now, and you choose one each time you write."
+        ]
+      },
+      {
+        "lead": "So the Notes tab is gone.",
+        "rest": [
+          "When you invite someone, they can read your diary and see your vision board, and they decide if they want to share theirs back."
+        ]
+      }
+    ],
+    "whereNow": [
+      "Version 1.0 has the diary and the vision board, and it's waiting for App Store review.",
+      "My family has the version with sharing on TestFlight.",
+      "I don't have numbers yet, and I'm not planning to market this one heavily."
+    ]
+  },
   'pause-christmas': {
     product: 'Pause',
     status: ['The theme goes live on December 1', 'Results in January'],

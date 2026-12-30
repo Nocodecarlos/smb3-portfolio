@@ -21,6 +21,11 @@ if (deck) {
     c.style.transform = `rotate(${p.r}deg)`;
   };
 
+  // the newest work (work-index.json "onTop") lands last, on top, over the middle of the pile; the rest make the grid under it
+  const tops = cards.filter((c) => c.hasAttribute('data-top'));
+  const under = cards.filter((c) => !c.hasAttribute('data-top'));
+  const topLast = (list: HTMLElement[]) => [...list].sort((a, b) => Number(a.hasAttribute('data-top')) - Number(b.hasAttribute('data-top')));
+
   /** the table: a loose grid, each card pushed off its cell and turned a little, so they overlap like a spill */
   const scatter = (keep = false) => {
     const W = deck.clientWidth;
@@ -28,17 +33,18 @@ if (deck) {
     // splattered over the whole table: two rows on a wide screen, more on a narrow one, each row offset from the
     // one above so the cards zigzag across instead of lining up, then knocked off their spots and turned
     const narrow = W < S * 1.8;
-    const cols = narrow ? 1 : Math.ceil(cards.length / Math.max(2, Math.ceil(cards.length / Math.floor(W / (S * 1.15)))));
-    const rows = Math.ceil(cards.length / cols);
+    const cols = narrow ? 1 : Math.ceil(under.length / Math.max(2, Math.ceil(under.length / Math.floor(W / (S * 1.15)))));
+    const rows = Math.ceil(under.length / cols);
     const rowStep = S * (narrow ? 0.62 : 0.78);
-    const order = keep ? cards : [...cards].sort(() => Math.random() - 0.5);
+    const order = topLast(keep ? cards : [...cards].sort(() => Math.random() - 0.5));
     order.forEach((c, i) => {
       const old = spot.get(c);
-      const n = cards.indexOf(c), col = n % cols, row = Math.floor(n / cols);
-      const slot = narrow ? (row % 2 ? 0.92 : 0.08) : (col + 0.5 + (row % 2 ? 0.22 : -0.22)) / cols;
+      const t = tops.indexOf(c);
+      const n = under.indexOf(c), col = n % cols, row = Math.floor(n / cols);
+      const slot = t >= 0 ? (t + 1) / (tops.length + 1) : narrow ? (row % 2 ? 0.92 : 0.08) : (col + 0.5 + (row % 2 ? 0.22 : -0.22)) / cols;
       spot.set(c, {
         x: Math.max(0, Math.min(W - S, (W - S) * slot + (old && keep ? 0 : rnd(-S * 0.18, S * 0.18)))),
-        y: old && keep ? old.y : row * rowStep + rnd(0, S * 0.28),
+        y: old && keep ? old.y : (t >= 0 ? (rows - 1) / 2 : row) * rowStep + rnd(0, S * 0.28),
         r: old && keep ? old.r : rnd(-18, 18),
       });
       c.style.zIndex = String(i + 1);
@@ -88,7 +94,7 @@ if (deck) {
     const dur = msOf('--qv-dur-4');
     const ease = getComputedStyle(document.body).getPropertyValue('--qv-ease').trim();
     let last = 0;
-    [...cards].sort(() => Math.random() - 0.5).forEach((c, i) => {
+    topLast([...cards].sort(() => Math.random() - 0.5)).forEach((c, i) => {
       const { x, r } = spot.get(c)!;
       // every card leaves the same hand, over the middle of the table, and is flung out to its spot
       const fromX = (deck.clientWidth - c.offsetWidth) / 2 - x;

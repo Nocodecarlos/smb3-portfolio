@@ -109,9 +109,15 @@
   ],
   "featuredLabel": "Covenant Eyes",
   "moved": [
+    "thankfull",
+    "ramblr",
     "pause-christmas",
     "capy",
     "mustard-seed"
+  ],
+  "onTop": [
+    "thankfull",
+    "ramblr"
   ],
   "movedAfter": {
     "mustard-seed": "Fitbod AI trainer prototype"

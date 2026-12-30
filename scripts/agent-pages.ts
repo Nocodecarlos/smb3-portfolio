@@ -43,6 +43,8 @@ interface WorkIndex {
   moved?: string[];
   /** a moved case study that sits after a smaller project instead of at the start of the row: its slug, and the title of the project it follows */
   movedAfter?: Record<string, string>;
+  /** the newest case studies, by slug: their cards always land on top of the pile (src/deck.ts) */
+  onTop?: string[];
   /** the headings over the featured case studies and over the side projects */
   featuredLabel: string;
   sideLabel: string;
@@ -369,7 +371,8 @@ export function mdHtml(md: string, rel: (src: string) => string, h2 = 'h2'): { h
 const pitchOf = (resume: string) => resume.trim().split(/\n{2,}/)[0];
 /** The first n sentences of a paragraph (the page's opening line; the full pitch stays in the meta description and the AI files). */
 // a sentence can end inside a quote: said "Get started." is one sentence, not a break before the quote mark
-const firstSentences = (text: string, n: number) => (text.match(/[^.!?]+[.!?]+["'”’)]*(\s|$)/g) ?? [text]).slice(0, n).join('').trim();
+// and a point inside a number or an address (1.0, try-pause.com) doesn't end one
+const firstSentences = (text: string, n: number) => (text.match(/(?:[^.!?]|[.!?](?=\w))+[.!?]+["'”’)]*(\s|$)/g) ?? [text]).slice(0, n).join('').trim();
 const plain = (md: string) => md.replace(/\*\*(.+?)\*\*/g, '$1');
 
 // ---------- structured data ----------
@@ -720,7 +723,7 @@ ${o.body}
 // ---------- /work index: status tags and index rows ----------
 // A tag only where a project's own copy makes its state clear (sources in the Stage 2 summary); no tag otherwise.
 type Status = 'Live' | 'Building' | 'Concept';
-const STATUS: Record<string, Status> = { pause: 'Live', 'pause-christmas': 'Live', 'rhino-home-services': 'Live', capy: 'Live' };
+const STATUS: Record<string, Status> = { pause: 'Live', 'pause-christmas': 'Live', 'rhino-home-services': 'Live', capy: 'Live', ramblr: 'Live' };
 const STATUS_MORE: Record<string, Status> = { 'Fitbod AI trainer prototype': 'Concept' };
 const statusTag = (s?: Status) => (s ? `<span class="qv-status">${s}</span>` : '');
 /** A name with its status tag beside it. The tag sits outside the heading so the heading's carved look stays on the name. */
@@ -776,9 +779,9 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
   const moved = index.moved ?? [];
   // the moved case studies, first in the smaller projects' row: their picture, their line, a link to the case study
   // Other work: little square cards. The front is the picture and nothing else; the back says what it is (src/deck.ts)
-  interface Mini { title: string; line: string; img?: string; alt: string; href?: string; label: string; status?: Status; out: boolean }
+  interface Mini { title: string; line: string; img?: string; alt: string; href?: string; label: string; status?: Status; out: boolean; top?: boolean }
   const flipIcon = '<svg class="qv-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const mini = (m: Mini) => `<li class="qv-mcard">
+  const mini = (m: Mini) => `<li class="qv-mcard"${m.top ? ' data-top' : ''}>
         <button type="button" class="qv-mface qv-mfront" aria-label="${esc(m.title)}: turn the card over">${m.img ? `<img loading="lazy" draggable="false" src="${esc(rel(m.img))}" alt="${esc(m.alt)}">` : ''}</button>
         <div class="qv-mface qv-mback">
           ${nameRow(esc(m.title), m.status)}
@@ -788,7 +791,7 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
         </div>
       </li>`;
   const fromWorld = (w: World): Mini => ({
-    title: w.title, line: w.cardLine ?? w.tagline, img: thumbOf(w), alt: w.title, href: `${w.slug}/`, label: 'Read the case study', status: STATUS[w.slug], out: false,
+    title: w.title, line: w.cardLine ?? w.tagline, img: thumbOf(w), alt: w.title, href: `${w.slug}/`, label: 'Read the case study', status: STATUS[w.slug], out: false, top: index.onTop?.includes(w.slug),
   });
   const after = index.movedAfter ?? {};
   const byRef = (slug: string) => worlds.find((w) => w.slug === slug);
