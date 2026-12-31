@@ -1404,14 +1404,14 @@ html.lenis, html.lenis body { height: auto; }
 .qv-hcard[data-key="capy"] { --a: #138f80; --b: #d0733a; }
 .qv-hcard[data-key="covenant-eyes-work"] { --a: #5a8bff; --b: #ff9f7a; }
 .qv-hcard[data-key="rhino-home-services"] { --a: #0e86b8; --b: #5a9a2a; }
-.qv-hcard[data-key="pause-christmas"] { --a: #4fb57c; --b: #e0808a; }
+.qv-hcard[data-key="pause-christmas"] { --a: #d8707a; --b: #6fae7c; }
 .qv-hcard[data-key="Fitbod AI trainer prototype"] { --a: #d42c52; --b: #6a3dff; }
 .qv-hcard[data-key="mustard-seed"] { --a: #ffc23d; --b: #6cbf6c; }
-.qv-hcard[data-key="First 2 Apply"] { --a: #a65cff; --b: #ff8f6b; }
-.qv-hcard[data-key="AI Sprinkler Estimator"] { --a: #45d17a; --b: #5a9dff; }
+.qv-hcard[data-key="First 2 Apply"] { --a: #8d5a92; --b: #d9783a; }
+.qv-hcard[data-key="AI Sprinkler Estimator"] { --a: #5f8fb8; --b: #6a9a4c; }
 /* words on the glass: light on the darker pictures, dark on the pale ones, whatever the page's own theme */
 .qv-hcard { --wash: rgba(8, 11, 26, 0.3); --on: #f7f3ec; --on-2: #dfe4f2; }
-.qv-hcard:is([data-key="covenant-eyes"], [data-key="sign-up"], [data-key="thankfull"], [data-key="covenant-eyes-work"], [data-key="pause-christmas"], [data-key="mustard-seed"], [data-key="AI Sprinkler Estimator"], [data-key="First 2 Apply"]) {
+.qv-hcard:is([data-key="covenant-eyes"], [data-key="sign-up"], [data-key="thankfull"], [data-key="covenant-eyes-work"], [data-key="pause-christmas"], [data-key="mustard-seed"]) {
   --foot: rgba(255, 255, 255, 0.62); --foot-ink: #22283a; --wash: rgba(255, 255, 255, 0.36); --on: #171c2e; --on-2: #2c3450;
 }
 .qv-hcard:is([data-key="portfolio"], [data-key="capy"]) { --wash: rgba(8, 11, 26, 0.44); }
@@ -1419,7 +1419,6 @@ html.lenis, html.lenis body { height: auto; }
 .qv-hfront::after { content: ""; position: absolute; inset: 0; z-index: 2; background: var(--qv-bg); opacity: var(--dim, 0); pointer-events: none; }
 /* what part of each picture shows on a tall card */
 .qv-hcard[data-key="portfolio"] img { object-position: 0 50%; }
-.qv-hcard[data-key="First 2 Apply"] img { object-position: 30% 50%; }
 .qv-hcard:is([data-key="mustard-seed"], [data-key="covenant-eyes"], [data-key="pause"], [data-key="thankfull"]) img { object-position: 50% 0; }
 /* the back: the picture seen from behind, through the glass: its colors in their mirrored places, everything else blurred away */
 .qv-hback { transform: rotateY(180deg); padding: 20px; display: flex; flex-direction: column; gap: var(--qv-s1); text-align: left; background: none; }

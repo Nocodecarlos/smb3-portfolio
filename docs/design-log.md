@@ -2,6 +2,53 @@
 
 How Carlos's judgment shaped what the AI made. Newest first.
 
+## Dec 30, 2026: Launch the Capy sets the style
+
+**[Designer's eye] [Craft] [Systems]**
+
+1. **What I proposed:** the three replacements in the entry below: the stick figure, his sprinkler photo and the brass bell.
+2. **What Carlos saw:** "I like all the other ones before. Can we go back to what we had before?" The first Fitbod cover "was good" after all.
+3. **What he asked for:** for the Sprinkler Estimator and First 2 Apply, "something like Launch the Capy, crafty feel, texture world." He gave the reason too: it keeps "things alive even though those projects are no longer really alive."
+4. **What changed:**
+   - **Fitbod AI trainer:** back to the dumbbell made of voice bars.
+   - **Sprinkler Estimator:** a cardboard sprinkler with a felt cap, spraying curled paper and yarn over a paper yard.
+   - **First 2 Apply:** a cardboard radar dish tied with twine, picking up a paper envelope.
+5. **Why his version is better:** the photo and the bell were realistic, and each came from a different world. Paper, felt and cardboard tie these two to Capy and to the clay Pause at Christmas cover, so the small projects read as things made by hand.
+6. **My calls for him to accept or revert:** the radar dish and the envelope for First 2 Apply. Both crafty images are AI generated from my description of the Capy style.
+
+## Dec 30, 2026: The covers stop looking like clip art
+
+**[Designer's eye] [Craft] [Mistake]**
+
+1. **What I proposed:** the four drawn covers in the entry below.
+2. **What Carlos saw:** "they feel too clippy arty, too vibe, AI vibe coded." He kept Pause at Christmas and sent the other three back.
+3. **What he asked for:**
+   - **Fitbod AI trainer:** "use the little sticky figure that we use when it's capturing the voice."
+   - **Sprinkler Estimator:** "something that feels more realistic or hyper realistic, maybe even 3D."
+   - **First 2 Apply:** "a different icon that doesn't feel so vibe coded."
+4. **What changed:**
+   - **Fitbod AI trainer:** the prototype's stick figure, swinging the voice waves like battle ropes, redrawn large in the same four colors.
+   - **Sprinkler Estimator:** a photo Carlos took of a sprinkler running, from his irrigation company's folder.
+   - **First 2 Apply:** a brass call bell with rings spreading from it, like the radar in the product. The image is AI generated.
+5. **Why his version is better:** the figure exists only in his prototype, so it says which project this is. The photo shows the thing the estimator prices. Gradients, rounded tiles and a stock briefcase could belong to anyone.
+6. **My calls for him to accept or revert:** using his photo instead of a generated one, and the bell.
+
+## Dec 30, 2026: Four cards get a cover of their own
+
+**[Designer's eye] [Craft] [Systems]**
+
+1. **What I had:** Pause at Christmas, Fitbod AI trainer, Sprinkler Estimator and First 2 Apply used cropped screenshots as their cards.
+2. **What Carlos saw:** "they look weird how they are because the text is all cut off." He pointed to the card that already worked: Launch the Capy, "which is a very clear thumbnail image."
+3. **What changed:** four covers drawn in his Figma file ("Thumbnail Images" page), each with one big subject and no words, like Capy.
+   - **Pause at Christmas:** a pause sign made of two red clay ornaments, hanging from the app's own garland over its snow.
+   - **Fitbod AI trainer:** a dumbbell made of voice bars, over the prototype's pink wave.
+   - **Sprinkler Estimator:** a yard from above with four zones being watered, the number in his estimator's result.
+   - **First 2 Apply:** a job radar in the site's purple and orange, pointing at one new job.
+4. **Why his version is better:** a screenshot needs to be read, and a card in a fan is partly covered. One subject reads at a glance, and the deck looks like one set.
+5. **My calls for him to accept or revert:** the four ideas are mine. The ornaments and the dumbbell sit a little off center, so the next card doesn't cover them. The backs of these cards took the new colors.
+
+**[Mistake]** What I fixed before he saw it: the first sprinkler cover watered the driveway and the roof. Carlos runs an irrigation company.
+
 ## Dec 30, 2026: The last deck slides under the header and the chat
 
 **[Designer's eye] [Layout] [Mistake]**
