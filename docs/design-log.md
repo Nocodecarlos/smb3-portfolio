@@ -2,6 +2,15 @@
 
 How Carlos's judgment shaped what the AI made. Newest first.
 
+## Dec 30, 2026: The last deck slides under the header and the chat
+
+**[Designer's eye] [Layout] [Mistake]**
+
+1. **What Carlos saw:** scrolling the live page with the chat open, "the deck of expanded cards at the bottom are z-indexed higher than the chat-box and the nav bar."
+2. **What changed:** the cards keep their order among themselves, and the whole deck now passes under the header and the chat panel.
+3. **Why it matters:** the header and the chat are always within reach. Anything that covers them reads as broken.
+4. **[Mistake]** I checked the chat over the opening cards and never scrolled to the bottom with it open.
+
 ## Dec 30, 2026: The front page rounds go into the portfolio case study
 
 **[Voice] [Systems]**
