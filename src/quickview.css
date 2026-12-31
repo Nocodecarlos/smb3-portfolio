@@ -263,41 +263,6 @@ a.qv-back > .qv-i { margin: 0 0.4em 0 0; }
 .qv-hero h1 .qv-name { color: inherit; }
 .qv-inner .qv-hero-role { margin: 0; font-size: 17px; color: var(--qv-muted); }
 .qv-inner .qv-hero-claim { max-width: 28ch; margin: clamp(16px, 3vh, 28px) auto clamp(24px, 4.5vh, 48px); font-size: min(var(--qv-fs-display), 10vh); line-height: 1.02; letter-spacing: -0.03em; }
-/* the question box */
-/* the question box runs the full column, to the right edge of Play the game, so the three starters fit one row */
-.qv-ask-card .qv-hero-form { width: 100%; max-width: none; margin: 0; padding: 0; }
-.qv-hero .qv-ask-input { padding: 10px 10px 10px 22px; border-radius: 24px; text-align: left; }
-.qv-hero .qv-ask-input textarea { font-size: 18px; padding: 11px 0; }
-.qv-hero .qv-ask-send, .qv-hero .qv-ask-mic { width: var(--qv-btn-h); height: var(--qv-btn-h); border-radius: var(--qv-btn-r); }
-.qv-ask-card.qv-trail .qv-ask-send, .qv-ask-card.qv-trail .qv-ask-chip { cursor: pointer; }
-.qv-ask-card.qv-trail textarea { cursor: text; }
-/* example questions typing themselves in, over the empty box; clicks go through to the box */
-.qv-hero .qv-ask-input { position: relative; }
-.qv-ask-ghost {
-  position: absolute; left: 22px; right: 124px; top: 0; bottom: 0; display: flex; align-items: center; overflow: hidden;
-  white-space: nowrap; pointer-events: none; font: 400 18px/1.45 var(--qv-body); color: var(--qv-muted);
-}
-.qv-ask-ghost[hidden] { display: none; }
-.qv-ask-ghost.scrolled { -webkit-mask-image: linear-gradient(90deg, transparent, #000 28px); mask-image: linear-gradient(90deg, transparent, #000 28px); }
-/* the cursor: a bright gradient that keeps flowing along it, and a soft glow of the same colours */
-.qv-ask-caret {
-  /* an I-beam: a 1px stem with curved serifs top and bottom. The shape is a mask on ::before, so the gradient fills it;
-     the glow sits on the <i> itself (a filter on the parent is applied after the child's mask, so it isn't clipped) */
-  flex: none; position: relative; top: -2px; width: 9px; height: 1.3em; margin-left: -2.5px; /* stem 2px clear of the last letter, centered on the letters */
-  filter: drop-shadow(0 0 4px rgba(163, 92, 255, 0.6));
-}
-.qv-ask-caret::before {
-  content: ''; position: absolute; inset: 0;
-  background: linear-gradient(180deg, #4f7dff, #a35cff, #ff5ca8, #ffb347, #4f7dff) 0 0 / 100% 300%;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 24' preserveAspectRatio='none'%3E%3Cpath d='M1 .5C3.2.5 4.5 1.4 4.5 3.2 4.5 1.4 5.8.5 8 .5M4.5 3.2v17.6M1 23.5c2.2 0 3.5-.9 3.5-2.7 0 1.8 1.3 2.7 3.5 2.7' fill='none' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 24' preserveAspectRatio='none'%3E%3Cpath d='M1 .5C3.2.5 4.5 1.4 4.5 3.2 4.5 1.4 5.8.5 8 .5M4.5 3.2v17.6M1 23.5c2.2 0 3.5-.9 3.5-2.7 0 1.8 1.3 2.7 3.5 2.7' fill='none' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-  animation: qv-caret-flow 9s linear infinite; /* no blink: it stays solid, only its colours slowly drift */
-}
-/* the same I-beam following the reader's own typing; the browser's caret is hidden behind it */
-.qv-ask-caret-live { position: absolute; left: 0; top: 0; margin: 0; pointer-events: none; }
-.qv-ask-caret-live[hidden] { display: none; }
-textarea.qv-own-caret { caret-color: transparent; }
-@keyframes qv-caret-flow { to { background-position: 0 300%; } }
 /* "Read how": the hero fills the screen, so a small bobbing chevron at its foot points down to the work */
 .qv-scroll-cue {
   position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%);
@@ -715,12 +680,7 @@ textarea.qv-own-caret { caret-color: transparent; }
   .qv-jump nav { left: 0; right: auto; }
   .qv-ask-card.qv-hero { min-height: calc(100svh - var(--qv-top-h, 116px)); padding: 24px 20px 84px; }
   .qv-inner .qv-hero-claim { margin: 20px 0 32px; }
-  .qv-hero .qv-ask-input { padding-left: 16px; }
-  .qv-hero .qv-ask-input textarea { font-size: 16.5px; }
-  .qv-hero .qv-ask-input { gap: 4px; padding-left: 14px; }
-  .qv-hero .qv-ask-mic { width: 40px; }
   .qv-ask-input textarea:placeholder-shown { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .qv-ask-ghost { left: 14px; right: 100px; font-size: 16.5px; }
   .qv-inner .qv-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; }
   /* an odd one out takes the whole last row, centered */
   .qv-inner .qv-metrics li:last-child:nth-child(odd) { grid-column: 1 / -1; }
@@ -929,7 +889,88 @@ html.qv-ask-open, html.qv-ask-open body { overflow: hidden; }
   .qv-ask-q { max-width: 90%; }
   .qv-ask-text { font-size: 16px; }
 }
+/* ---------- the Ask companion (src/buddy.ts): his face in the corner, from the first screen on ---------- */
+.qv-buddy { position: fixed; right: 24px; bottom: 24px; z-index: 25; --d: 64px; width: var(--d); height: var(--d); opacity: 0; visibility: hidden; transform: translateY(16px) scale(0.8); transition: opacity var(--qv-dur-2) var(--qv-ease), transform var(--qv-dur-2) var(--qv-ease), visibility 0s var(--qv-dur-2); }
+.qv-buddy.is-in { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.qv-buddy.is-busy { visibility: hidden; opacity: 0; transition: none; }
+.qv-buddy-face {
+  position: absolute; inset: 0; box-sizing: border-box; padding: 4px; border: 0; border-radius: 50%; cursor: pointer; background: var(--qv-card-solid);
+  box-shadow: inset 0 0 0 1px var(--qv-card-edge), 0 0 16px -2px rgba(122, 162, 247, 0.4), 0 16px 32px -12px rgba(0, 0, 0, 0.4);
+  transition: transform var(--qv-dur-1) var(--qv-ease);
+}
+.qv-buddy-face img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.qv-buddy:hover .qv-buddy-face { transform: scale(1.06); }
+.qv-buddy-face:focus-visible { outline: 3px solid var(--qv-link); outline-offset: 3px; }
+/* what he says while the first screen is up, and again when pointed at */
+.qv-buddy-say {
+  position: absolute; right: calc(100% + 12px); bottom: 8px; box-sizing: border-box; width: 232px; display: flex; align-items: flex-start; color: var(--qv-ink); background: var(--qv-card-solid); border: 0; border-radius: 20px 20px 4px 20px;
+  box-shadow: inset 0 0 0 1px var(--qv-card-edge), 0 16px 32px -12px rgba(0, 0, 0, 0.32);
+  opacity: 0; visibility: hidden; transform: translateX(8px) scale(0.96); transform-origin: 100% 100%;
+  transition: opacity var(--qv-dur-2) var(--qv-ease), transform var(--qv-dur-2) var(--qv-ease), visibility 0s var(--qv-dur-2);
+}
+.qv-buddy.is-in:not(.is-busy):is(.is-saying, :hover, :has(:focus-visible)) .qv-buddy-say { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+
+/* a bridge over the gap to his face, so the words stay while the pointer crosses it */
+.qv-buddy-say::before { content: ''; position: absolute; inset: -12px; z-index: -1; }
+.qv-buddy-line { flex: 1; padding: 12px 0 12px 16px; font: 500 15px/1.4 var(--qv-body); color: inherit; text-align: left; background: none; border: 0; cursor: pointer; }
+.qv-buddy-x { flex: none; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; color: var(--qv-muted); background: none; border: 0; border-radius: 20px; cursor: pointer; }
+.qv-buddy-x:hover { color: var(--qv-ink); }
+.qv-buddy-x:focus-visible { outline: 3px solid var(--qv-link); outline-offset: -4px; }
+.qv-buddy.is-quiet .qv-buddy-say { display: none; }
+
+/* the same conversation, in a small panel in the corner: beside the page, not over it */
+.qv-ask.is-mini {
+  inset: auto 24px 24px auto; z-index: 26; width: 400px; height: min(744px, 100dvh - 96px); overflow: hidden; border-radius: 24px;
+  box-shadow: inset 0 0 0 1px var(--qv-card-edge), 0 0 24px -4px rgba(122, 162, 247, 0.3), 0 32px 64px -16px rgba(0, 0, 0, 0.5);
+  animation-name: qv-mini-in; transform-origin: 100% 100%;
+}
+@keyframes qv-mini-in { from { opacity: 0; transform: translateY(8px) scale(0.92); } }
+.qv-ask.is-mini > canvas { display: none; }
+.qv-ask-bar-title { flex: 1; }
+.is-mini .qv-ask-bar { gap: 0; padding: 8px 8px 0 24px; }
+.is-mini .qv-ask-col { padding: 8px 24px 16px; }
+.is-mini .qv-ask-hello { padding-top: 32px; }
+/* his photo, with the waves of his voice round it (src/waves.ts) */
+.qv-ask-me { position: relative; display: block; width: 80px; height: 80px; margin: 0 auto; padding: 0; background: none; border: 0; border-radius: 50%; }
+button.qv-ask-me { cursor: pointer; }
+.qv-ask-me:focus-visible { outline: 3px solid var(--qv-link); outline-offset: 4px; }
+.is-mini .qv-ask-me .qv-ask-face { position: relative; display: block; width: 100%; height: 100%; }
+.qv-waves { position: absolute; left: -50%; top: -50%; width: 200%; height: 200%; overflow: visible; pointer-events: none; }
+.qv-waves path { fill: var(--qv-link); opacity: 0; }
+/* talk instead of typing */
+.qv-ask-talk { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0 0 24px; padding: 0 24px 0 16px; font: 600 15px/1.4 var(--qv-body); color: var(--qv-link); background: color-mix(in srgb, var(--qv-link) 14%, transparent); border: 0; border-radius: 22px; cursor: pointer; transition: background var(--qv-dur-1) var(--qv-ease); }
+.qv-ask-talk:hover, .qv-ask-talk.is-on { background: color-mix(in srgb, var(--qv-link) 24%, transparent); }
+.qv-ask-talk:focus-visible { outline: 3px solid var(--qv-link); outline-offset: 2px; }
+.is-mini .qv-ask-hello h2 { max-width: none; margin: 32px auto 8px; font-size: 22px; }
+.is-mini .qv-ask-hello > p { margin-bottom: 16px; font-size: 15px; line-height: 1.5; }
+.is-mini .qv-ask-chips { gap: 8px; }
+.is-mini .qv-ask-chip { font-size: 15px; padding: 8px 16px; }
+.is-mini .qv-ask-form { padding: 8px 16px 16px; }
+.is-mini .qv-ask-note { margin-top: 8px; font-size: 12px; }
+.is-mini .qv-ask-q, .is-mini .qv-ask-text { font-size: 15px; }
+.is-mini .qv-ask-input textarea { font-size: 16px; }
+/* the sound button, and the ring round his face that moves with his voice */
+.qv-ask-sound { display: none; place-items: center; width: var(--qv-btn-h); height: var(--qv-btn-h); padding: 0; color: var(--qv-ink); background: none; border: 0; border-radius: var(--qv-btn-r); opacity: 0.7; cursor: pointer; }
+.is-mini .qv-ask-sound { display: grid; }
+.qv-ask-sound:hover { opacity: 1; }
+.qv-ask-sound:focus-visible { outline: 3px solid var(--qv-link); outline-offset: -2px; }
+.qv-ask-sound .off, .qv-ask-sound.is-off .on { display: none; }
+.qv-ask-sound.is-off .off { display: inline; }
+.qv-ask:not(.is-mini) .qv-ask-note-voice { display: none; }
+.is-mini .qv-ask-turn:last-child .qv-ask-avatar { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.8), 0 0 0 calc(2px + var(--voice, 0) * 8px) color-mix(in srgb, var(--qv-link) 55%, transparent); }
+@media (max-width: 640px) {
+  .qv-buddy { --d: 56px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); }
+  .qv-buddy-say { width: 216px; }
+  .qv-buddy-line { font-size: 14px; }
+  .qv-ask.is-mini { inset: auto 8px calc(8px + max(var(--kb, 0px), env(safe-area-inset-bottom))); width: auto; height: min(640px, 100dvh - 80px - var(--kb, 0px)); }
+  .qv-ask-me { width: 64px; height: 64px; }
+}
+/* on a laptop he speaks from above his face, clear of the last result */
+@media (min-width: 641px) and (max-width: 1600px) { .qv-buddy-say { right: 0; bottom: calc(100% + 12px); transform: translateY(8px) scale(0.96); } }
+@media print { .qv-buddy { display: none; } }
+
 @media (prefers-reduced-motion: reduce) {
+  .qv-buddy, .qv-buddy-say, .qv-buddy-face { transition: none; }
   .qv-ask { animation: none; }
   .qv-ask-typing i { animation: none; opacity: 0.6; }
 }
@@ -1251,7 +1292,6 @@ html.lenis, html.lenis body { height: auto; }
   .qv-rise { opacity: 1; transform: none; transition: none; }
   .qv-explainer img { transform: none !important; }
   /* the Ask box's cursor colours drift slowly; held still */
-  .qv-ask-caret, .qv-ask-caret::before { animation: none; }
 }
 
 /* ---------- /work: the choreography (layout rework, Stage 2 final) ---------- */
@@ -1277,58 +1317,219 @@ html.lenis, html.lenis body { height: auto; }
 .qv-lock-tile .qv-lock-pic { min-height: 0; margin: -12px 0 -12px -12px; }
 .qv-lock-pic { background: var(--qv-well); }
 
-/* Other work: little square cards dropped on a table (src/deck.ts). Front is the picture; the back says what it is. */
+/* Other projects: the same cards as the opening's hand, on the same arc (src/deck.ts) */
 .qv-more { margin: var(--qv-gap-section) 0 0; }
 .qv-more-head { margin-bottom: var(--qv-s3); }
 .qv-more-head h2 { margin: 0; }
-.qv-inner .qv-deck { --qv-card-s: 240px; display: flex; flex-wrap: wrap; gap: var(--qv-s3); list-style: none; margin: 0; padding: 0; position: relative; }
-.qv-deck.is-table { display: block; }
-.qv-mcard { position: relative; width: var(--qv-card-s); height: var(--qv-card-s); perspective: 900px; list-style: none; margin: 0; padding: 0; }
-.qv-deck.is-table .qv-mcard { position: absolute; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
-.qv-mcard.is-drag { cursor: grabbing; z-index: 999 !important; }
-.qv-deck.is-pending .qv-mcard { opacity: 0; }
-.qv-mface { position: absolute; inset: 0; box-sizing: border-box; margin: 0; border-radius: var(--qv-s3); overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: var(--qv-card); border: 1px solid var(--qv-card-edge); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16); transition: transform var(--qv-dur-3) var(--qv-ease), box-shadow var(--qv-dur-2) var(--qv-ease); }
-.qv-mfront { padding: 0; cursor: inherit; font: inherit; }
-.qv-mfront img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; pointer-events: none; }
-.qv-mback { transform: rotateY(180deg); padding: var(--qv-s2); display: flex; flex-direction: column; gap: var(--qv-s1); overflow: auto; }
-.qv-mcard:is(.is-flipped, .is-peek) .qv-mfront { transform: rotateY(-180deg); }
-.qv-mcard:is(.is-flipped, .is-peek) .qv-mback { transform: none; }
-.qv-mcard.is-drag { filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.3)); }
-.qv-mback .qv-namerow { margin: 0; padding-right: var(--qv-s4); } /* clear of the turn back button */
-.qv-inner .qv-mback h3 { font-size: 17px; line-height: 1.25; letter-spacing: -0.01em; filter: none; margin: 0; }
-.qv-mback p { margin: 0 !important; font-size: 14px; line-height: 1.4; color: var(--qv-muted); }
-.qv-mback a { margin: auto 0 0; font-size: 14px; }
-.qv-mflip { position: absolute; right: var(--qv-s1); top: var(--qv-s1); display: grid; place-items: center; width: var(--qv-s4); height: var(--qv-s4); padding: 0; border: 0; border-radius: var(--qv-btn-r); background: transparent; color: var(--qv-muted); cursor: pointer; }
-.qv-mflip .qv-i { width: 16px; height: 16px; }
-.qv-mflip:hover { background: var(--qv-well); }
-.qv-mcard:has(.qv-mfront:focus-visible) { outline: 3px solid var(--qv-link); outline-offset: 4px; border-radius: var(--qv-s3); }
-.qv-mflip:focus-visible, .qv-mback a:focus-visible { outline: 3px solid var(--qv-link); outline-offset: 2px; }
-.qv-mback[inert], .qv-mfront[inert] { pointer-events: none; }
-/* touch screens and narrower windows: one row that scrolls sideways, cards upright, a tap turns one over */
+.qv-inner .qv-deck { display: flex; flex-wrap: wrap; gap: var(--qv-s3); list-style: none; margin: 0; padding: 0; position: relative; }
+.qv-inner .qv-deck .qv-hcard { position: relative; flex: none; width: 200px; height: 280px; }
+.qv-inner .qv-deck.is-arc { display: block; margin: 0 calc(50% - min(50vw - 24px, 640px)); }
+.qv-deck .qv-hback { padding: 16px; }
+.qv-inner .qv-deck.is-arc .qv-hcard { position: absolute; }
+/* touch screens and narrower windows: one row that scrolls sideways, a tap turns a card over */
 .qv-inner .qv-deck.is-row {
-  display: grid; grid-auto-flow: column; grid-auto-columns: var(--qv-card-s); gap: var(--qv-s2);
-  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
-  padding: var(--qv-s2) var(--qv-s1) var(--qv-s3); margin: 0 calc(var(--qv-s1) * -1);
+  flex-wrap: nowrap; gap: var(--qv-s2); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none;
+  padding: 32px 20px 40px; margin: 0 -20px;
 }
 .qv-deck.is-row::-webkit-scrollbar { display: none; }
-.qv-deck.is-row .qv-mcard { scroll-snap-align: start; scroll-margin-left: var(--qv-s1); }
-@media (max-width: 700px) { .qv-inner .qv-deck { --qv-card-s: 200px; } .qv-mback { padding: var(--qv-s2) 12px; } .qv-inner .qv-mback h3 { font-size: 15px; } .qv-mback p, .qv-mback a { font-size: 13px; } }
-/* the turn-me hint: the front's bottom right corner is folded over, showing a sliver of the card's back.
-   Pointing at a card lifts the corner further, as if about to turn it. The fold is a cut in the front (clip-path)
-   plus a flap drawn on the card, so it never paints over a card underneath. */
-@property --qv-fold { syntax: '<length>'; inherits: true; initial-value: 28px; }
-.qv-mcard { --qv-fold: 28px; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.22)); transition: --qv-fold var(--qv-dur-2) var(--qv-ease); }
-.qv-mface { box-shadow: none; }
-.qv-mfront { clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--qv-fold)), calc(100% - var(--qv-fold)) 100%, 0 100%); }
-.qv-mcard::after {
-  content: ''; position: absolute; right: 0; bottom: 0; width: var(--qv-fold); height: var(--qv-fold); pointer-events: none;
-  /* the flap: the card's underside, lit at the fold so it reads against light pictures and the dark table alike */
-  background: linear-gradient(135deg, color-mix(in srgb, var(--qv-card-solid) 55%, #fff) 0%, color-mix(in srgb, var(--qv-card-solid) 80%, #fff) 50%, transparent 50%);
-  border-radius: 0 0 0 0; border-top-left-radius: 4px;
-  filter: drop-shadow(-2px -2px 3px rgba(0, 0, 0, 0.35));
-  transition: opacity var(--qv-dur-1) var(--qv-ease);
+.qv-deck.is-row .qv-hcard { scroll-snap-align: center; }
+
+/* ---------- /work's opening: a hand of cards the scroll plays (src/hand.ts) ----------
+   Two forms of one page. Plain (reduced motion, no scripts): hero, results, then each project as a wide card.
+   Live (.qv-live on <html>, set before the first paint): one pinned stage, with the hero, the cards, the results and the
+   projects laid over each other, and the scroll moving between them. */
+.qv-show, .qv-more { --lift: rgba(58, 36, 24, 0.32); --qv-lead: 3.35;
+  /* the glass */
+  --qv-glint: rgba(255, 255, 255, 0.9); --qv-glint-low: rgba(255, 255, 255, 0.3); --qv-glint-2: rgba(255, 255, 255, 0.7);
+  --qv-aura: rgba(102, 153, 255, 0.21);
+  --qv-step: 0.95; --qv-hold: 0.5; }
+@media (prefers-color-scheme: dark) { .qv-show, .qv-more {
+  --lift: rgba(0, 0, 0, 0.6);
+  --qv-glint: rgba(255, 255, 255, 0.55); --qv-glint-low: rgba(255, 255, 255, 0.1); --qv-glint-2: rgba(190, 212, 255, 0.4);
+  --qv-aura: rgba(150, 184, 255, 0.19);
+} }
+.qv-inner .qv-hand { list-style: none; margin: 0; padding: 0; position: relative; display: none; }
+.qv-show.is-set .qv-hand { display: block; }
+.qv-ticks, .qv-scene-group { display: none; }
+.qv-inner .qv-scene-go { display: flex; align-items: center; gap: 6px; margin: var(--qv-s3) 0 0; font: 600 15px/1.2 var(--qv-body); color: var(--qv-link); }
+.qv-scene-go .qv-i { transition: transform var(--qv-dur-1) var(--qv-ease); }
+.qv-card:hover .qv-scene-go .qv-i { transform: translateX(4px); }
+
+/* a card: a pane of frosted glass with the picture set into it. The glass is the picture itself, blurred until only its colors
+   are left (--frost, from scripts/hand-frost.mjs), so the thin rim, the foot and the whole back carry the front's colors through.
+   Two more colors of each project's own (--a, --b) light the back from its corners.
+   Outer corner 18, rim 2, inner corner 16 */
+.qv-hcard { position: absolute; left: 0; top: 0; margin: 0; will-change: transform; --pad: 2px; }
+.qv-hcard[hidden] { display: none; }
+.qv-inner .qv-hcard a { position: absolute; inset: 0; display: block; perspective: 1200px; color: inherit; text-decoration: none; border-radius: 18px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.qv-inner .qv-hcard a:focus-visible { outline: none; }
+.qv-hturn { position: absolute; inset: 0; display: block; transform-style: preserve-3d; transition: transform var(--qv-dur-3) var(--qv-ease); }
+.qv-hcard.is-held .qv-hturn { transform: translateY(calc(var(--up, 24px) * -1)) rotate(calc(var(--r) * -0.75)) scale(1.1) rotateY(180deg); }
+.qv-hcard.is-named .qv-hturn { transform: translateY(-24px); }
+.qv-hface {
+  position: absolute; inset: 0; box-sizing: border-box; display: block; overflow: hidden; border-radius: 18px;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  background: var(--frost, none) center / 100% 100%, var(--qv-card-solid);
+  box-shadow: 0 0 12px -2px var(--qv-aura), 0 24px 40px -20px var(--lift);
 }
-.qv-mcard:is(.is-flipped, .is-peek)::after { opacity: 0; }
-.qv-mcard:is(.is-flipped, .is-peek) .qv-mfront { --qv-fold: 0px; }
-@media (hover: hover) { .qv-mcard:not(.is-flipped):not(.is-drag):hover { --qv-fold: 44px; } }
-@media (prefers-reduced-motion: reduce) { .qv-mface, .qv-mcard { transition: none; } }
+/* closed up, only the top card glows: thirteen fine glows on top of each other make one loud one */
+.qv-hand.is-deck .qv-hcard:not(.is-top) .qv-hface { box-shadow: none; }
+/* the hairline: light catches the top left edge and the bottom right one */
+.qv-hface::before, .qv-live .qv-scene .qv-thumb::after {
+  content: ""; position: absolute; inset: 0; z-index: 3; padding: 1px; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(135deg, var(--qv-glint), var(--qv-glint-low) 32%, var(--qv-glint-low) 64%, var(--qv-glint-2));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.qv-hfront { padding: var(--pad); }
+.qv-hfront > :is(img, video) { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: calc(18px - var(--pad)); }
+.qv-hfront .qv-lock-pic { position: absolute; inset: 0; display: grid; place-items: center; background: none; }
+.qv-hfront .qv-lock-pic .qv-padlock { width: min(48%, 104px); }
+/* the foot: the picture melts into the frost, and the project's name is etched there */
+.qv-hname {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; box-sizing: border-box; padding: 40px 16px 14px; text-align: left;
+  font: 600 14px/1.2 var(--qv-body); color: var(--foot-ink, #f4efe6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: linear-gradient(var(--foot, rgba(16, 20, 34, 0.5)), var(--foot, rgba(16, 20, 34, 0.5))), var(--frost, none) bottom / 100% 420%;
+  -webkit-mask: linear-gradient(transparent, #000 60%); mask: linear-gradient(transparent, #000 60%);
+}
+.qv-hcard.is-right .qv-hname { text-align: right; }
+/* each project's own two colors */
+.qv-hcard[data-key="sign-up"] { --a: #8fc4ff; --b: #ffb98f; }
+.qv-hcard[data-key="covenant-eyes"] { --a: #5aa2ff; --b: #ffc58a; }
+.qv-hcard[data-key="thankfull"] { --a: #1fc3cf; --b: #ff9f6b; }
+.qv-hcard[data-key="pause"] { --a: #6a3dff; --b: #1f6bff; }
+.qv-hcard[data-key="portfolio"] { --a: #c46a00; --b: #1f9d55; }
+.qv-hcard[data-key="ramblr"] { --a: #12a184; --b: #5b66f0; }
+.qv-hcard[data-key="capy"] { --a: #138f80; --b: #d0733a; }
+.qv-hcard[data-key="covenant-eyes-work"] { --a: #5a8bff; --b: #ff9f7a; }
+.qv-hcard[data-key="rhino-home-services"] { --a: #0e86b8; --b: #5a9a2a; }
+.qv-hcard[data-key="pause-christmas"] { --a: #4fb57c; --b: #e0808a; }
+.qv-hcard[data-key="Fitbod AI trainer prototype"] { --a: #d42c52; --b: #6a3dff; }
+.qv-hcard[data-key="mustard-seed"] { --a: #ffc23d; --b: #6cbf6c; }
+.qv-hcard[data-key="First 2 Apply"] { --a: #a65cff; --b: #ff8f6b; }
+.qv-hcard[data-key="AI Sprinkler Estimator"] { --a: #45d17a; --b: #5a9dff; }
+/* words on the glass: light on the darker pictures, dark on the pale ones, whatever the page's own theme */
+.qv-hcard { --wash: rgba(8, 11, 26, 0.3); --on: #f7f3ec; --on-2: #dfe4f2; }
+.qv-hcard:is([data-key="covenant-eyes"], [data-key="sign-up"], [data-key="thankfull"], [data-key="covenant-eyes-work"], [data-key="pause-christmas"], [data-key="mustard-seed"], [data-key="AI Sprinkler Estimator"], [data-key="First 2 Apply"]) {
+  --foot: rgba(255, 255, 255, 0.62); --foot-ink: #22283a; --wash: rgba(255, 255, 255, 0.36); --on: #171c2e; --on-2: #2c3450;
+}
+.qv-hcard:is([data-key="portfolio"], [data-key="capy"]) { --wash: rgba(8, 11, 26, 0.44); }
+/* cards further down the stack sink into the page */
+.qv-hfront::after { content: ""; position: absolute; inset: 0; z-index: 2; background: var(--qv-bg); opacity: var(--dim, 0); pointer-events: none; }
+/* what part of each picture shows on a tall card */
+.qv-hcard[data-key="portfolio"] img { object-position: 0 50%; }
+.qv-hcard[data-key="First 2 Apply"] img { object-position: 30% 50%; }
+.qv-hcard:is([data-key="mustard-seed"], [data-key="covenant-eyes"], [data-key="pause"], [data-key="thankfull"]) img { object-position: 50% 0; }
+/* the back: the picture seen from behind, through the glass: its colors in their mirrored places, everything else blurred away */
+.qv-hback { transform: rotateY(180deg); padding: 20px; display: flex; flex-direction: column; gap: var(--qv-s1); text-align: left; background: none; }
+.qv-hback::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; transform: scaleX(-1);
+  background:
+    linear-gradient(var(--wash), var(--wash)),
+    radial-gradient(110% 80% at 100% 0, color-mix(in srgb, var(--a) 75%, transparent), transparent 75%),
+    radial-gradient(110% 80% at 0 100%, color-mix(in srgb, var(--b) 75%, transparent), transparent 75%),
+    var(--frost, none) center / 100% 100%, var(--qv-card-solid);
+}
+.qv-hback-t { font: 600 19px/1.15 var(--qv-display); letter-spacing: -0.015em; color: var(--on); text-wrap: balance; }
+.qv-hback-l { font-size: 14px; line-height: 1.4; color: var(--on-2); overflow: hidden; }
+.qv-hback-go { margin-top: auto; white-space: nowrap; font: 600 14px/1.3 var(--qv-body); color: var(--on); }
+.qv-hback-go .qv-i { margin-left: 0.3em; }
+/* the words keep one size on screen, whatever size the card is drawn at */
+@media (max-width: 699px) {
+  .qv-hcard.is-held .qv-hturn { transform: translateY(calc(var(--up, 24px) * -1)) rotate(calc(var(--r) * -0.75)) scale(1.1) rotateY(180deg); }
+  .qv-hback { padding: calc(12px / var(--s, 1)); }
+  .qv-hback-t { font-size: calc(16px / var(--s, 1)); }
+  .qv-hback-l { font-size: calc(12px / var(--s, 1)); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; flex-shrink: 0; }
+  .qv-hback-go { font-size: calc(12px / var(--s, 1)); }
+  .qv-hname { padding: 32px 12px 10px; font-size: 12px; white-space: normal; }
+}
+.qv-hcard:has(a:focus-visible) .qv-hface { outline: 3px solid var(--qv-link); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .qv-hturn { transition: none; } }
+
+/* a short window: the results drop their second line and the cards keep the room */
+@media (max-height: 760px) { .qv-live .qv-hero .qv-metric-where { display: none; } }
+
+/* ---- live: the pinned stage */
+.qv-live .qv-show { width: 100vw; margin: 0 calc(50% - 50vw); height: calc((100svh - var(--qv-top-h, 72px)) * (1 + var(--qv-lead) + var(--qv-hold) + (var(--scenes) - 1) * var(--qv-step))); }
+.qv-live .qv-stage { position: sticky; top: var(--qv-top-h, 72px); height: calc(100svh - var(--qv-top-h, 72px)); overflow: clip; isolation: isolate; }
+.qv-live .qv-ask-card.qv-hero { position: absolute; inset: 0; width: 100%; margin: 0; min-height: 0; justify-content: flex-start; padding-top: calc(clamp(16px, 3.4vh, 32px) + var(--air, 0px)); padding-bottom: 0; z-index: 1; overflow: visible; will-change: transform, opacity; }
+.qv-live .qv-inner .qv-hero-claim { font-size: min(var(--qv-fs-display), 9vh); margin: clamp(8px, 1.8vh, 16px) auto 0; }
+.qv-inner .qv-hero .qv-metrics { margin: clamp(24px, 4.6vh, 40px) 0 0; }
+/* the pile running off the screen is the cue */
+.qv-live .qv-scroll-cue { display: none; }
+.qv-live .qv-hand { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.qv-live .qv-show.is-set .qv-hand { display: block; }
+.qv-live .qv-hcard { pointer-events: auto; }
+.qv-live .qv-hand.is-away .qv-hcard { pointer-events: none; }
+/* who he is, under the arch */
+.qv-live .qv-inner .qv-pitch { position: absolute; left: 50%; width: min(640px, 100% - 40px); margin: 0; padding: 0; opacity: 0; z-index: 1; text-align: center; will-change: transform, opacity; }
+.qv-live .qv-inner .qv-story { max-width: none; margin: 0; }
+.qv-live .qv-inner .qv-story p { font-size: 16px; line-height: 1.5; text-wrap: pretty; }
+.qv-live .qv-inner .qv-story p:last-child { margin: 0 !important; }
+/* the projects, all in the same place */
+.qv-live .qv-show :is(.qv-work, .qv-rest) { display: contents; }
+.qv-live .qv-show :is(.qv-work, .qv-rest) > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.qv-live .qv-scene { position: absolute; inset: 0; margin: 0 !important; display: grid; place-items: center; padding: 24px 48px 64px; box-sizing: border-box; pointer-events: none; z-index: 4; }
+.qv-live .qv-scene.is-on :is(.qv-card, .qv-card-body) { pointer-events: auto; }
+.qv-live .qv-scene.is-off .qv-thumb > * { display: none; }
+.qv-live .qv-scene.is-off :is(.qv-thumb, .qv-card-body) { opacity: 0; }
+.qv-live .qv-scene .qv-tile { width: min(100%, 1240px, 178vh); padding: 0; background: none; border: 0; box-shadow: none; }
+.qv-live .qv-inner .qv-scene .qv-tile :is(a, div).qv-card { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: clamp(32px, 4.5vw, 72px); align-items: center; border-radius: 24px; }
+.qv-live .qv-scene .qv-thumb { aspect-ratio: 16 / 10.5; min-height: 0; height: auto; margin: 0; box-sizing: border-box; border: 0; padding: 2px; border-radius: 18px;
+  background: var(--frost, none) center / 100% 100%, var(--qv-card-solid); box-shadow: 0 0 20px -4px var(--qv-aura), 0 32px 64px -24px var(--lift); will-change: transform; }
+.qv-live .qv-scene .qv-thumb > :is(img, video, picture, .qv-thumb-paths, .qv-lock-pic) { border-radius: 16px; }
+.qv-live .qv-scene .qv-thumb-paths { background: linear-gradient(var(--qv-card-solid), var(--qv-card-solid)) content-box, var(--frost, none) center / 100% 100%, var(--qv-card-solid); }
+.qv-live .qv-scene .qv-card > .qv-card-body { padding: 0; will-change: transform, opacity; }
+.qv-live .qv-inner .qv-scene-group { display: block; margin: 0 0 var(--qv-s2); font: 600 17px/1.2 var(--qv-display); color: var(--qv-muted); }
+.qv-live .qv-inner .qv-scene .qv-card .qv-card-body h3 { font-size: clamp(30px, min(3.4vw, 5.6vh), 48px); line-height: 1.06; letter-spacing: -0.025em; }
+.qv-live .qv-inner .qv-scene .qv-card-line { margin-bottom: var(--qv-s3) !important; }
+.qv-live .qv-scene .qv-card-body .qv-card-outcomes { margin-top: var(--qv-s2) !important; padding-top: var(--qv-s2) !important; }
+/* the picture moves, so it is a layer of its own: over the card's link for the Watch chip's sake, letting other clicks through */
+.qv-live .qv-scene .qv-card-split .qv-thumb { z-index: 3; pointer-events: none; }
+.qv-live .qv-scene.is-on .qv-watch { pointer-events: auto; }
+/* plain: the pile follows right under the hero */
+html:not(.qv-live) .qv-ask-card.qv-hero { min-height: 0; padding-bottom: var(--qv-s4); }
+html:not(.qv-live) .qv-scroll-cue { display: none; }
+html:not(.qv-live) .qv-hand { margin: 0 calc(50% - 50vw) !important; overflow: clip; }
+/* a tick for each project, a finger tall */
+.qv-live .qv-ticks { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); display: flex; z-index: 30; opacity: 0; pointer-events: none; transition: opacity var(--qv-dur-2) var(--qv-ease); }
+.qv-live .is-dealing .qv-ticks { opacity: 1; pointer-events: auto; }
+.qv-ticks button { width: 40px; height: 44px; padding: 0 4px; border: 0; background: none; cursor: pointer; display: grid; align-items: center; }
+.qv-ticks button::before { content: ""; display: block; height: 4px; border-radius: 2px; background: var(--qv-muted); opacity: 0.35; transition: opacity var(--qv-dur-2) var(--qv-ease), background var(--qv-dur-2) var(--qv-ease); }
+.qv-ticks button:hover::before { opacity: 0.8; }
+.qv-ticks button[aria-current]::before { background: var(--qv-link); opacity: 1; }
+.qv-ticks button:focus-visible { outline: 3px solid var(--qv-link); outline-offset: -4px; border-radius: 8px; }
+/* phones and narrow windows: the picture over the words */
+@media (max-width: 860px) {
+  .qv-live .qv-scene { padding: 16px 20px 48px; }
+  .qv-live .qv-inner .qv-scene .qv-tile :is(a, div).qv-card { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  /* one screen each, so only what sells it: the name, the line and the result. The rest is in the case study */
+  .qv-live .qv-scene :is(.qv-card-role, .qv-meta > div:not(:last-child), .qv-meta + .qv-card-outcomes, .qv-card-outcomes li:nth-child(n + 3)) { display: none; }
+  .qv-live .qv-inner .qv-scene .qv-card-line { margin-bottom: var(--qv-s2) !important; }
+  .qv-live .qv-inner .qv-scene .qv-scene-go { margin-top: var(--qv-s2); }
+  .qv-live .qv-scene .qv-watch { left: auto; top: auto; right: 8px; bottom: 8px; }
+  .qv-live .qv-scene .qv-thumb { width: 100%; height: auto; aspect-ratio: 16 / 10.5; margin: 0; border-radius: 20px; }
+  .qv-live .qv-ask-card.qv-hero { padding-left: 20px; padding-right: 20px; }
+  /* the results, in two short rows: the number beside what it measures. Whose they are is on the cards */
+  .qv-live .qv-inner .qv-hero .qv-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+  .qv-live .qv-inner .qv-hero .qv-metrics li a { flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; text-align: left; }
+  .qv-live .qv-inner .qv-hero .qv-metrics b { font-size: 24px; }
+  .qv-live .qv-hero .qv-metric-num { margin: 0; flex: none; }
+  .qv-live .qv-hero .qv-metric-label { font-size: 13px; line-height: 1.25; }
+  .qv-live .qv-hero :is(.qv-metric-where, .qv-metric-num em) { display: none; }
+}
+@media (max-width: 699px) {
+  .qv-live .qv-inner .qv-story p { font-size: 15px; }
+}
+/* a short phone (Safari with its bars showing) */
+@media (max-width: 860px) and (max-height: 740px) {
+  .qv-live .qv-inner .qv-scene .qv-tile :is(a, div).qv-card { gap: 32px; }
+  .qv-live .qv-scene .qv-thumb { aspect-ratio: 16 / 9; }
+  .qv-live .qv-inner .qv-scene .qv-card .qv-card-body h3 { font-size: 27px; }
+  .qv-live .qv-inner .qv-scene-group { margin-bottom: var(--qv-s1); }
+  .qv-live .qv-scene .qv-card-line { font-size: 16px; }
+  .qv-live .qv-scene .qv-card-outcomes li:nth-child(n + 2) { display: none; }
+}
+/* plain: it follows the hand */
+html:not(.qv-live) .qv-pitch { margin: var(--qv-s4) 0 0; padding-top: 0 !important; text-align: center; }
+html:not(.qv-live) .qv-story { margin: 0 auto; }

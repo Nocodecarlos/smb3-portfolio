@@ -1,21 +1,24 @@
 import { track } from './analytics';
+import { setupBuddy } from './buddy';
 import { cursorTrail } from './trail';
+import { VOICE, answersAloud, hush, readyHello, sayHello, setSound, soundOn, speak, unlock, watchLevel, type Line } from './voice';
+import { voiceWaves } from './waves';
 
 // "Ask not what you can do for this candidate, but what this candidate can do for you."
-// The hero on /work holds the question box itself. Sending opens a full-screen overlay where the answer streams
-// in from the Supabase Edge Function in supabase/functions/ask, which writes it from Carlos's own material, and
-// the conversation carries on there.
+// His face waits in the corner of /work (src/buddy.ts). A tap opens this conversation in a small panel, beside the page and not
+// over it. The answer streams in from the Supabase Edge Function in supabase/functions/ask, which writes it from Carlos's own
+// material, and is read aloud in his voice (src/voice.ts).
 
 const ASK_URL = 'https://fcnpmjktltoagxxdquti.supabase.co/functions/v1/ask';
 const MAX_QUESTION = 600;
-// thought starters: real questions a hiring team might ask. On the hero they type themselves into the question box,
-// one after another; pressing Ask with the box empty asks the one showing. In the Ask overlay they are pills.
-const SUGGESTED: { label: string; q: string }[] = [
-  'How do we keep new users coming back?',
-  'Where would you start a design system?',
-  'Why does our mobile checkout leak?',
-].map((q) => ({ label: q, q }));
-const SUGGESTIONS = SUGGESTED.map((s) => s.q);
+// thought starters: real questions a hiring team might ask
+const SUGGESTIONS = ['How do we keep new users coming back?', 'Where would you start a design system?', 'Why does our mobile checkout leak?'];
+
+// what he says when the panel opens. The recording (src/voice.ts) says the same words, so change them together
+const HELLO = [
+  "Hey, I'm right here if you need me.",
+  "Tell me what you're working on, or ask me anything about my work, and I'll help any way I can. You can chat with me or talk to me, and I'll answer either way.",
+];
 
 interface Turn {
   q: string;
@@ -283,8 +286,10 @@ function micMorph(svg: SVGSVGElement) {
 
 const BLOCKED = 'Microphone access is blocked. Allow it in your browser to speak your question.';
 
-/** Puts a microphone before the send button in a question box; returns a cancel function (or a no-op). */
-function addMic(form: HTMLFormElement, input: HTMLTextAreaElement): () => void {
+/** Puts a microphone before the send button in a question box; returns a cancel function (or a no-op).
+ *  talking(): when they're talking with him, a pause in what they say sends it, as in a conversation.
+ *  onListen: the microphone went on or off. */
+function addMic(form: HTMLFormElement, input: HTMLTextAreaElement, talking: () => boolean = () => false, onListen: (on: boolean) => void = () => {}): () => void {
   if (!Speech) return () => {};
   const mic = document.createElement('button');
   mic.type = 'button';
@@ -297,9 +302,11 @@ function addMic(form: HTMLFormElement, input: HTMLTextAreaElement): () => void {
   const morph = micMorph(mic.querySelector('svg')!);
 
   let rec: Recognizer | null = null;
+  let pause = 0;
   // stop keeps the last words, which arrive as it ends; cancel (on send) drops anything still on its way
   const stop = () => rec?.stop();
   const cancel = () => {
+    clearTimeout(pause);
     if (!rec) return;
     rec.onresult = null;
     rec.stop();
@@ -308,6 +315,7 @@ function addMic(form: HTMLFormElement, input: HTMLTextAreaElement): () => void {
     if (on) morph.start();
     else morph.stop();
     mic.classList.toggle('listening', on);
+    onListen(on);
     if (!on) input.classList.remove('qv-dictating');
     mic.setAttribute('aria-pressed', String(on));
     mic.setAttribute('aria-label', on ? 'Stop listening' : 'Speak your question');
@@ -315,6 +323,7 @@ function addMic(form: HTMLFormElement, input: HTMLTextAreaElement): () => void {
   };
   mic.addEventListener('click', () => {
     if (rec) return stop();
+    hush(); // he stops to listen
     const r = new Speech();
     rec = r;
     r.lang = document.documentElement.lang || navigator.language || 'en-US';
@@ -331,6 +340,8 @@ function addMic(form: HTMLFormElement, input: HTMLTextAreaElement): () => void {
       input.scrollTop = input.scrollHeight;
       input.classList.toggle('qv-dictating', input.scrollHeight > input.clientHeight + 1);
       morph.speech();
+      clearTimeout(pause);
+      if (talking() && input.value.trim().length >= 3) pause = window.setTimeout(() => rec && form.requestSubmit(), 1800);
     };
     r.onerror = (e) => {
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
@@ -339,6 +350,7 @@ function addMic(form: HTMLFormElement, input: HTMLTextAreaElement): () => void {
       }
     };
     r.onend = () => {
+      clearTimeout(pause);
       rec = null;
       set(false);
       input.focus();
@@ -366,30 +378,28 @@ export function setupAsk() {
   const card = document.querySelector<HTMLElement>('[data-ask]');
   if (!card) return;
   const photo = card.dataset.photo ?? '';
-  // the hero's own question box and suggestions; the card around them is for the cursor trail
-  const heroForm = card.querySelector<HTMLFormElement>('.qv-hero-form')!;
-  const heroInput = heroForm.querySelector('textarea')!;
   const thread: Turn[] = [];
   let overlay: HTMLElement | null = null;
   let busy = false;
 
   function build(): HTMLElement {
     const el = document.createElement('div');
-    el.className = 'qv-ask';
+    el.className = 'qv-ask is-mini';
     el.setAttribute('role', 'dialog');
-    el.setAttribute('aria-modal', 'true');
     el.setAttribute('aria-labelledby', 'qv-ask-title');
     el.innerHTML = `
       <div class="qv-ask-bar">
         <p class="qv-ask-bar-title">Ask what I can do for you</p>
+        ${VOICE ? `<button class="qv-ask-sound" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19Z"/><g class="on"><path d="M15 9.2a4 4 0 0 1 0 5.6"/><path d="M17.8 6.5a8 8 0 0 1 0 11"/></g><path class="off" d="m15.5 9.5 5 5m0-5-5 5"/></svg></button>` : ''}
         <button class="qv-ask-close" type="button" aria-label="Close"><svg class="qv-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
-      <div class="qv-ask-scroll">
+      <div class="qv-ask-scroll" data-lenis-prevent>
         <div class="qv-ask-col">
           <div class="qv-ask-hello">
-            ${photo ? `<img class="qv-ask-face" src="${esc(photo)}" alt="">` : ''}
-            <h2 id="qv-ask-title">Go ahead, ask how I'd help your team.</h2>
-            <p>Describe a real or hypothetical challenge at your company, and I'll answer from my actual work. If it's outside what I've done, I'll say so.</p>
+            ${photo ? `<${VOICE ? 'button type="button" aria-label="Hear me say hello again"' : 'div'} class="qv-ask-me"><img class="qv-ask-face" src="${esc(photo)}" alt=""></${VOICE ? 'button' : 'div'}>` : ''}
+            <h2 id="qv-ask-title">${HELLO[0]}</h2>
+            <p>${HELLO[1]}</p>
+            ${Speech ? `<button type="button" class="qv-ask-talk"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Z"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/></svg><span>Talk to me</span></button>` : ''}
             <div class="qv-ask-chips">${SUGGESTIONS.map((s) => `<button type="button" class="qv-ask-chip">${esc(s)}</button>`).join('')}</div>
           </div>
           <div class="qv-ask-thread" aria-live="polite"></div>
@@ -398,12 +408,12 @@ export function setupAsk() {
       <form class="qv-ask-form">
         <div class="qv-ask-input">
           <label class="qv-visually-hidden" for="qv-ask-q">Your question</label>
-          <textarea id="qv-ask-q" rows="1" maxlength="${MAX_QUESTION}" placeholder="Describe a challenge, or ask how I'd help…"></textarea>
+          <textarea id="qv-ask-q" rows="1" maxlength="${MAX_QUESTION}" placeholder="Ask me a question…"></textarea>
           <button class="qv-ask-send" type="submit" aria-label="Ask">
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
         </div>
-        <p class="qv-ask-note">Answers are written by AI from my case studies and resume, so they may miss nuance. Questions are saved so I can keep improving them.${Speech ? ' Speaking uses your browser&#39;s speech service.' : ''}</p>
+        <p class="qv-ask-note">Answers are written by AI from my case studies and resume, so they may miss nuance.${VOICE ? '<span class="qv-ask-note-voice"> The voice is an AI copy of mine.</span>' : ''} Questions are saved so I can keep improving them.${Speech ? ' Speaking uses your browser&#39;s speech service.' : ''}</p>
       </form>`;
     const input = el.querySelector('textarea')!;
     const grow = () => {
@@ -422,93 +432,92 @@ export function setupAsk() {
       void ask(input.value);
     });
     el.querySelectorAll<HTMLButtonElement>('.qv-ask-chip').forEach((b) => b.addEventListener('click', () => void ask(b.textContent ?? '')));
-    el.querySelector('.qv-ask-close')!.addEventListener('click', () => history.back());
+    el.querySelector('.qv-ask-close')!.addEventListener('click', close);
+    const sound = el.querySelector<HTMLButtonElement>('.qv-ask-sound');
+    if (sound) {
+      const show = () => {
+        sound.classList.toggle('is-off', !soundOn());
+        sound.title = soundOn() ? 'Turn my voice off' : 'Turn my voice on';
+        sound.setAttribute('aria-label', sound.title);
+      };
+      show();
+      sound.addEventListener('click', () => {
+        setSound(!soundOn());
+        track('ask_sound', { on: soundOn() });
+        show();
+      });
+      const me = el.querySelector<HTMLElement>('.qv-ask-me');
+      const waves = me ? voiceWaves(me) : () => {};
+      watchLevel((v) => {
+        el.style.setProperty('--voice', v.toFixed(3));
+        waves(v);
+      });
+      // a tap on his photo: hello again (and it brings the sound back, if it was off)
+      me?.addEventListener('click', () => {
+        setSound(true);
+        show();
+        sayHello();
+      });
+    }
     el.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') history.back();
-      // keep Tab inside the overlay
-      if (e.key === 'Tab') {
-        const f = [...el.querySelectorAll<HTMLElement>('button, textarea, a[href]')].filter((x) => !x.hasAttribute('disabled') && x.offsetParent);
-        const first = f[0];
-        const last = f[f.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
+      if (e.key === 'Escape') close();
     });
-    addMic(el.querySelector('form')!, input);
-    // the same lens as the card, under everything in the overlay
-    cursorTrail(el, null);
+    // "Talk to me" is the same microphone, hands free: a pause sends the question
+    const talk = el.querySelector<HTMLButtonElement>('.qv-ask-talk');
+    let handsFree = false;
+    addMic(el.querySelector('form')!, input, () => handsFree || answersAloud(), (on) => {
+      if (!on) handsFree = false;
+      if (!talk) return;
+      talk.classList.toggle('is-on', on);
+      talk.querySelector('span')!.textContent = on ? "I'm listening" : 'Talk to me';
+    });
+    talk?.addEventListener('click', () => {
+      handsFree = true;
+      const mic = el.querySelector<HTMLButtonElement>('.qv-ask-mic')!;
+      if (mic.disabled) talk.querySelector('span')!.textContent = 'Your microphone is blocked';
+      mic.click();
+    });
     return el;
   }
 
+  const mouse = matchMedia('(hover: hover)').matches;
+  let greeted = false;
   function open() {
     overlay ??= build();
     if (overlay.isConnected) return;
     document.body.appendChild(overlay);
-    document.documentElement.classList.add('qv-ask-open');
-    // the back button (or gesture) closes the overlay instead of leaving the page
-    history.pushState({ qvAsk: true }, '');
-    track('ask_opened');
-    requestAnimationFrame(() => overlay!.querySelector('textarea')!.focus());
+    buddy.hide(true);
+    // he says hello the first time; after that, a tap on his photo does it
+    if (!greeted) {
+      greeted = true;
+      unlock();
+      sayHello();
+    }
+    // on a touch screen the keyboard waits until they tap the box, so the ideas are seen first
+    if (mouse) requestAnimationFrame(() => overlay!.querySelector('textarea')!.focus({ preventScroll: true }));
   }
   function close() {
     if (!overlay?.isConnected) return;
+    hush();
     overlay.remove();
-    document.documentElement.classList.remove('qv-ask-open');
-    heroInput.focus();
+    buddy.hide(false);
+    buddy.face.focus({ preventScroll: true });
   }
-  window.addEventListener('popstate', close);
-
-  // the hero: type and press Enter (Shift+Enter for a new line), or pick a suggestion
-  const heroAsk = (q: string) => {
-    heroMicStop();
-    if (q.trim().length < 3) return heroInput.focus();
-    heroInput.value = '';
-    heroGrow();
-    open();
-    void ask(q);
-  };
-  const heroGrow = () => {
-    heroInput.style.height = 'auto';
-    heroInput.style.height = `${Math.min(heroInput.scrollHeight, 180)}px`;
-  };
-  heroInput.addEventListener('input', heroGrow);
-  // the hero is centered on the screen; once laid out, its top (the name line) is pinned where centering put it, so a growing
-  // question box pushes things down rather than everything sliding up. Re-pinned when the window changes size.
-  const pinHero = () => {
-    if (heroInput.value) return;
-    card.style.justifyContent = card.style.paddingTop = '';
-    const first = card.querySelector<HTMLElement>('.qv-hero-who')!;
-    const top = first.getBoundingClientRect().top - card.getBoundingClientRect().top;
-    card.style.justifyContent = 'flex-start';
-    card.style.paddingTop = `${top}px`;
-  };
-  pinHero();
-  void document.fonts?.ready.then(pinHero);
-  addEventListener('resize', pinHero);
-  heroInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
-      e.preventDefault();
-      heroForm.requestSubmit();
-    }
-  });
-  heroForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    heroAsk(heroInput.value.trim() ? heroInput.value : showing());
-  });
-  const showing = typeExamples(heroForm, heroInput);
-  liveCaret(heroForm, heroInput);
-  const heroMicStop = addMic(heroForm, heroInput);
-  cursorTrail(card, 'form');
+  // a phone's keyboard covers the bottom of the window: the small panel stands on top of it
+  const view = window.visualViewport;
+  const lift = () => overlay?.style.setProperty('--kb', `${Math.max(0, Math.round(innerHeight - view!.height - view!.offsetTop))}px`);
+  view?.addEventListener('resize', lift);
+  view?.addEventListener('scroll', lift);
+  const buddy = setupBuddy(photo, open, readyHello);
+  cursorTrail(card, null);
 
   async function ask(raw: string) {
     const question = raw.trim().slice(0, MAX_QUESTION);
     if (!overlay || busy || question.length < 3) return;
     busy = true;
+    const aloud = answersAloud();
+    hush();
+    if (aloud) unlock();
     const input = overlay.querySelector('textarea')!;
     const send = overlay.querySelector<HTMLButtonElement>('.qv-ask-send')!;
     input.value = '';
@@ -527,7 +536,7 @@ export function setupAsk() {
       // keep the newest words in view, unless the reader scrolled up
       if (scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 160) scroller.scrollTop = scroller.scrollHeight;
     };
-    turn.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    scroller.scrollBy({ top: turn.getBoundingClientRect().top - scroller.getBoundingClientRect().top, behavior: 'smooth' });
     track('ask_sent', { length: question.length, followup: thread.length > 0 });
 
     let answer = '';
@@ -535,7 +544,7 @@ export function setupAsk() {
       const res = await fetch(ASK_URL, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ question, history: thread.slice(-3), page: location.pathname, client: clientId() }),
+        body: JSON.stringify({ question, history: thread.slice(-3), page: location.pathname, client: clientId(), ...(aloud ? { voice: true } : {}) }),
       });
       if (!res.ok || !res.body) {
         const msg = await res.json().then((j: { error?: string }) => j.error).catch(() => null);
@@ -543,10 +552,23 @@ export function setupAsk() {
       }
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
+      // a spoken answer arrives as lines of JSON: {t} is text to show, {say, ...} a finished sentence to read out
+      const lines = (res.headers.get('content-type') ?? '').includes('ndjson');
+      let part = '';
       for (;;) {
         const { done, value } = await reader.read();
         if (done) break;
-        answer += decoder.decode(value, { stream: true });
+        const text = decoder.decode(value, { stream: true });
+        if (lines) {
+          const all = (part + text).split('\n');
+          part = all.pop()!;
+          for (const l of all) {
+            if (!l) continue;
+            const m = JSON.parse(l) as { t?: string } & Partial<Line>;
+            if (m.t) answer += m.t;
+            else if (m.say && overlay.isConnected) speak(m as Line);
+          }
+        } else answer += text;
         out.innerHTML = render(answer);
         follow();
       }
@@ -560,88 +582,7 @@ export function setupAsk() {
     } finally {
       busy = false;
       send.disabled = false;
-      input.focus();
+      if (overlay.isConnected && mouse) input.focus({ preventScroll: true });
     }
   }
-}
-
-/** Types the example questions into the hero's box, one at a time: types it, holds it, erases it, types the next.
- *  Runs only while the box is empty, unfocused and on screen; returns the question fully showing (or ''). */
-function typeExamples(form: HTMLFormElement, input: HTMLTextAreaElement): () => string {
-  const ghost = form.querySelector<HTMLElement>('.qv-ask-ghost');
-  const text = ghost?.querySelector<HTMLElement>('.qv-ask-ghost-text');
-  if (!ghost || !text || matchMedia('(prefers-reduced-motion: reduce)').matches) return () => '';
-  const placeholder = input.placeholder;
-  let n = 0, shown = 0, erasing = false, timer = 0, onScreen = true;
-  const phrases = SUGGESTED.map((s) => s.label);
-  const idle = () => !input.value && document.activeElement !== input && onScreen && !document.hidden;
-  const tick = () => {
-    timer = 0;
-    if (!idle()) return;
-    const phrase = phrases[n];
-    let wait: number;
-    if (!erasing) {
-      shown++;
-      wait = shown >= phrase.length ? ((erasing = true), 1900) : 38 + Math.random() * 46 + (phrase[shown - 1] === ' ' ? 40 : 0);
-    } else {
-      shown--;
-      wait = shown <= 0 ? ((erasing = false), (n = (n + 1) % phrases.length), 450) : 22;
-    }
-    text.textContent = phrase.slice(0, Math.max(0, shown));
-    ghost.scrollLeft = ghost.scrollWidth; // on a narrow box, the end being typed stays in view
-    ghost.classList.toggle('scrolled', ghost.scrollLeft > 0); // and the start fades out at the left edge
-    ghost.classList.toggle('typing', shown > 0 && shown < phrase.length);
-    timer = window.setTimeout(tick, wait);
-  };
-  const sync = () => {
-    const on = idle();
-    ghost.hidden = !on;
-    input.placeholder = on ? '' : placeholder;
-    if (on && !timer) timer = window.setTimeout(tick, 300);
-    if (!on && timer) { clearTimeout(timer); timer = 0; }
-  };
-  for (const ev of ['focus', 'blur', 'input']) input.addEventListener(ev, sync);
-  document.addEventListener('visibilitychange', sync);
-  new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; sync(); }).observe(form);
-  sync();
-  return () => (!input.value && !erasing && shown === phrases[n].length ? SUGGESTED[n].q : '');
-}
-
-/** The gradient I-beam, drawn where the reader's own caret is in the hero box, in place of the browser's.
- *  A hidden copy of the box, with the same font, width and wrapping, finds where the caret falls. */
-function liveCaret(form: HTMLFormElement, input: HTMLTextAreaElement) {
-  const caret = form.querySelector<HTMLElement>('.qv-ask-caret-live');
-  const box = input.parentElement;
-  if (!caret || !box) return;
-  const mirror = document.createElement('div');
-  mirror.setAttribute('aria-hidden', 'true');
-  box.append(mirror);
-  const marker = document.createElement('span');
-  input.classList.add('qv-own-caret');
-  let raf = 0;
-  const place = () => {
-    raf = 0;
-    const on = document.activeElement === input && input.selectionStart === input.selectionEnd;
-    caret.hidden = !on;
-    if (!on) return;
-    const cs = getComputedStyle(input);
-    Object.assign(mirror.style, {
-      position: 'absolute', visibility: 'hidden', top: '0', left: '0', overflow: 'hidden',
-      whiteSpace: 'pre-wrap', overflowWrap: 'break-word', boxSizing: cs.boxSizing,
-      width: `${input.clientWidth}px`, padding: cs.padding, border: '0',
-      font: cs.font, letterSpacing: cs.letterSpacing, lineHeight: cs.lineHeight,
-    });
-    mirror.textContent = input.value.slice(0, input.selectionStart ?? 0);
-    marker.textContent = '\u200b';
-    mirror.append(marker);
-    const lineH = parseFloat(cs.lineHeight) || marker.offsetHeight;
-    const h = caret.offsetHeight;
-    const x = input.offsetLeft + marker.offsetLeft - 4 + 2; // the stem sits at the middle of the 9px I-beam, 2px clear of the last letter
-    const y = input.offsetTop + marker.offsetTop - input.scrollTop + (lineH - h) / 2 - 2; // up 2px: centered on the letters, not on the line box with its room for descenders
-    caret.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
-  };
-  const soon = () => { if (!raf) raf = requestAnimationFrame(place); };
-  for (const ev of ['input', 'focus', 'blur', 'keydown', 'keyup', 'pointerup', 'select', 'scroll']) input.addEventListener(ev, soon);
-  document.addEventListener('selectionchange', () => { if (document.activeElement === input) soon(); });
-  addEventListener('resize', soon);
 }

@@ -10,6 +10,7 @@ import { setupExplainers } from './explainer';
 import { createCutter } from './pathcut';
 import './casestudy';
 import './motion';
+import './hand';
 import './deck';
 
 // The plain /work pages (written at build time by scripts/agent-pages.ts) load

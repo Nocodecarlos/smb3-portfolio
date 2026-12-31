@@ -5,3 +5,7 @@ project_id = "smb3-portfolio"
 [functions.ask]
 # the page has no login; the function's own rate limits guard it
 verify_jwt = false
+
+[functions.speak]
+# no login here either: it only reads sentences that "ask" signed (supabase/functions/_shared/voice.ts)
+verify_jwt = false

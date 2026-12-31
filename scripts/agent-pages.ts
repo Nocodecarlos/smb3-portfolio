@@ -43,8 +43,15 @@ interface WorkIndex {
   moved?: string[];
   /** a moved case study that sits after a smaller project instead of at the start of the row: its slug, and the title of the project it follows */
   movedAfter?: Record<string, string>;
-  /** the newest case studies, by slug: their cards always land on top of the pile (src/deck.ts) */
-  onTop?: string[];
+  /** the hand of cards in the hero (src/hand.ts), from the middle out: a slug, or a smaller project's title. The first is the
+   *  front card; the rest alternate left and right. Phones hold the first nine. An odd number keeps it symmetrical. */
+  hand: string[];
+  /** the picture on each card in the hand, by its name in "hand" (after a change: node scripts/hand-frost.mjs) */
+  handFaces: Record<string, string>;
+  /** a card whose picture moves: the path of its .webm and .mp4, without the ending; the picture above is its still */
+  handClips?: Record<string, string>;
+  /** a short name for the foot of a card, where the title is too long */
+  handNames?: Record<string, string>;
   /** the headings over the featured case studies and over the side projects */
   featuredLabel: string;
   sideLabel: string;
@@ -733,7 +740,6 @@ const yearOf = (t: string) => {
   const y = t.match(/\d{4}/g);
   return y ? (y[0] === y[y.length - 1] ? y[0] : `${y[0]} to ${y[y.length - 1]}`) : '';
 };
-const num = (n: number) => `<span class="qv-secnum" aria-hidden="true">${n}</span>`;
 
 const metaLine = (w: World) => `${esc(w.platform)}. ${esc(w.timeline)}`;
 
@@ -778,40 +784,11 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
       : clip(m);
   const moved = index.moved ?? [];
   // the moved case studies, first in the smaller projects' row: their picture, their line, a link to the case study
-  // Other work: little square cards. The front is the picture and nothing else; the back says what it is (src/deck.ts)
-  interface Mini { title: string; line: string; img?: string; alt: string; href?: string; label: string; status?: Status; out: boolean; top?: boolean }
-  const flipIcon = '<svg class="qv-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const mini = (m: Mini) => `<li class="qv-mcard"${m.top ? ' data-top' : ''}>
-        <button type="button" class="qv-mface qv-mfront" aria-label="${esc(m.title)}: turn the card over">${m.img ? `<img loading="lazy" draggable="false" src="${esc(rel(m.img))}" alt="${esc(m.alt)}">` : ''}</button>
-        <div class="qv-mface qv-mback">
-          ${nameRow(esc(m.title), m.status)}
-          <p>${esc(m.line)}</p>
-          ${m.href ? `<a href="${esc(m.href)}">${esc(m.label)}${m.out ? ICON.out : ICON.right}</a>` : ''}
-          <button type="button" class="qv-mflip" aria-label="Turn the card back over">${flipIcon}</button>
-        </div>
-      </li>`;
-  const fromWorld = (w: World): Mini => ({
-    title: w.title, line: w.cardLine ?? w.tagline, img: thumbOf(w), alt: w.title, href: `${w.slug}/`, label: 'Read the case study', status: STATUS[w.slug], out: false, top: index.onTop?.includes(w.slug),
-  });
   const after = index.movedAfter ?? {};
   const byRef = (slug: string) => worlds.find((w) => w.slug === slug);
-  const movedFirst = moved.filter((slug) => !after[slug]).map(byRef).filter((w): w is World => !!w).map(fromWorld);
-  const followers = (title: string) => Object.keys(after).filter((slug) => after[slug] === title).map(byRef).filter((w): w is World => !!w).map(fromWorld);
-  const minis: Mini[] = [
-    ...movedFirst,
-    ...index.more.filter((m) => !m.hidden).flatMap((m) => [
-      { title: m.title, line: m.line, img: m.image, alt: m.alt ?? '', href: m.href, label: m.linkLabel ?? 'See it on Contra', status: STATUS_MORE[m.title], out: true } as Mini,
-      ...followers(m.title),
-    ]),
-  ];
-  const more = `<section class="qv-more" aria-labelledby="qv-more-label">
-    <div class="qv-more-head">
-      <h2 id="qv-more-label">${num(3)}${esc(index.moreLabel)}</h2>
-    </div>
-    <ul class="qv-deck">
-      ${minis.map(mini).join('\n      ')}
-    </ul>
-  </section>`;
+  // Other projects: every project without a scene of its own, by its name in "handFaces"
+  const followers = (title: string) => Object.keys(after).filter((slug) => after[slug] === title);
+  const rest = [...moved.filter((slug) => !after[slug]), ...index.more.filter((m) => !m.hidden).flatMap((m) => [m.title, ...followers(m.title)])];
   // the case studies: the featured ones lead, wide; the rest keep the grid, the ones with a clip first
   const clipOrder = (w: World) => Object.keys(index.clips).indexOf(w.slug);
   const featured = index.featured.map((slug) => worlds.find((w) => w.slug === slug)).filter((w): w is World => !!w);
@@ -823,14 +800,14 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
     // with a facts line (meta), the role and the first result are in it, so they aren't said twice
     const rest = meta ? w.outcomes.slice(1) : w.outcomes;
     const outcomes = rest.length ? `<ul class="qv-card-outcomes">${rest.map((o) => `<li>${inline(o)}</li>`).join('')}</ul>` : '';
-    const text = `${nameRow(esc(w.cardTitle ?? w.title), STATUS[w.slug])}
+    const text = `${nameRow(esc(w.cardTitle ?? w.title).replace(/sign-up/g, '<span class="qv-nowrap">sign-up</span>'), STATUS[w.slug])}
         <p class="qv-card-line">${esc(w.cardLine ?? w.tagline)}</p>
         ${meta ? '' : `<p class="qv-card-role">${esc(w.role)}</p>`}`;
     // a case study with an explainer: a "Watch" chip on its picture opens the video (src/explainer.ts); the rest of the card
     // is still one link to the case study, laid over the card so the chip, a button, can sit above it
     const ex = index.explainers?.[w.slug];
     const chip = ex ? chipOf(w, ex, rel(ex.src), `${w.slug}/`) : '';
-    const pic = `<div class="qv-thumb${index.clips[w.slug]?.frame ? ' qv-thumb-phone' : ''}${index.clips[w.slug]?.paths ? ' qv-thumb-paths' : ''}">${index.clips[w.slug] ? framed(index.clips[w.slug]) : thumb ? `<img loading="lazy" src="${esc(rel(thumb))}" alt="${esc(w.title)}">` : ''}${chip}</div>`;
+    const pic = `<div class="qv-thumb${index.clips[w.slug]?.frame ? ' qv-thumb-phone' : ''}${index.clips[w.slug]?.paths ? ' qv-thumb-paths' : ''}">${index.clips[w.slug] ? framed(index.clips[w.slug]) : thumb ? `<img src="${esc(rel(thumb))}" alt="${esc(w.title)}">` : ''}${chip}</div>`;
     const open = ex ? `<div class="qv-card qv-card-split"><a class="qv-card-hit" href="${esc(w.slug)}/" aria-label="${esc(w.cardTitle ?? w.title)}: read the case study"></a>` : `<a class="qv-card" href="${esc(w.slug)}/">`;
     const shut = ex ? '</div>' : '</a>';
     // wide: the picture beside the words, outcomes under them, all one link; narrow: picture on top, outcomes below the link
@@ -856,65 +833,96 @@ function overviewPage(c: Content, url: string, assets: Assets): string {
     const f = (k: string, v: string) => (v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : '');
     return `<dl class="qv-meta">${f('Year', esc(yearOf(w.timeline)))}${f('Role', esc(w.role))}${f('Platform', esc(w.platform))}${f('Result', proof ? inline(proof) : '')}</dl>`;
   };
-  const entry = (w: World) => `<div class="qv-entry">${tile(w, true, meta(w))}</div>`;
+  // ---- the hand of cards and its scenes (src/hand.ts). Each big project is a scene: with motion on, they share one pinned
+  // stage and the scroll deals them; without it (or without scripts) they are the same wide cards, one under the other
+  const go = `<p class="qv-scene-go" aria-hidden="true">Read the case study${ICON.right}</p>`;
+  const frost = JSON.parse(readFileSync(join(ROOT, 'content/hand-frost.json'), 'utf8')) as Record<string, string>;
+  const scene = (slug: string, group: string, html: string) => `<div class="qv-entry qv-scene" data-scene="${esc(slug)}"${frost[slug] ? ` style="--frost:url('${frost[slug]}')"` : ''}>
+      ${html.replace('<div class="qv-card-body">', `<div class="qv-card-body"><p class="qv-scene-group" aria-hidden="true">${esc(group)}</p>`)}
+    </div>`;
+  const project = (w: World, group: string, facts = '') => scene(w.slug, group, tile(w, true, facts).replace(/<\/div>\s*(<\/a>|<\/div>)\s*<\/div>$/, (m) => go + m));
+  const side = [...sideWide, ...restWork];
+  const locked = index.locked ?? [];
+  // the cards themselves: a picture on the front, and what it is on the back
+  interface Held { key: string; title: string; line: string; href: string; label: string; status?: Status; out: boolean; face: string }
+  const face = (key: string) => {
+    const src = index.handFaces[key];
+    if (!src) throw new Error(`work-index.json "handFaces": no picture for "${key}"`);
+    const clip = index.handClips?.[key];
+    if (clip) return `<video muted loop playsinline disablepictureinpicture preload="none" poster="${esc(v(src))}" aria-hidden="true"><source src="${esc(v(`${clip}.webm`))}" type="video/webm"><source src="${esc(v(`${clip}.mp4`))}" type="video/mp4"></video>`;
+    return `<img draggable="false" src="${esc(v(src))}" alt="">`;
+  };
+  const holdOf = (key: string): Held => {
+    const w = byRef(key);
+    if (w) return { key, title: w.cardTitle ?? w.title, line: w.cardLine ?? w.tagline, href: `${w.slug}/`, label: 'Read the case study', status: STATUS[w.slug], out: false, face: face(key) };
+    const l = locked.find((x) => x.slug === key);
+    if (l) return { key, title: l.title, line: l.tagline, href: `${l.slug}/`, label: 'Open with a password', out: false, face: `${face(key)}<div class="qv-lock-pic">${padlock(`h-${l.slug}`)}</div>` };
+    const m = index.more.find((x) => x.title === key);
+    if (!m?.href) throw new Error(`work-index.json "hand": no project called "${key}"`);
+    return { key, title: m.title, line: m.line, href: m.href, label: m.linkLabel ?? 'See it on Contra', status: STATUS_MORE[m.title], out: true, face: face(key) };
+  };
+  const frostOf = (key: string) => (frost[key] ? ` style="--frost:url('${frost[key]}')"` : '');
+  const card = (h: Held) => `<li class="qv-hcard" data-key="${esc(h.key)}"${frostOf(h.key)}><a href="${esc(h.href)}" draggable="false" aria-label="${esc(`${h.title}. ${h.line} ${h.label}`)}"><span class="qv-hturn">
+        <span class="qv-hface qv-hfront">${h.face}<span class="qv-hname">${esc(index.handNames?.[h.key] ?? h.title)}</span></span>
+        <span class="qv-hface qv-hback"><span class="qv-hback-t">${esc(h.title)}</span><span class="qv-hback-l">${esc(h.line)}</span><span class="qv-hback-go">${esc(h.label)}${h.out ? ICON.out : ICON.right}</span></span>
+      </span></a></li>`;
+  const more = `<section class="qv-more" aria-labelledby="qv-more-label">
+    <div class="qv-more-head">
+      <h2 id="qv-more-label">${esc(index.moreLabel)}</h2>
+    </div>
+    <!-- the cards without a scene, the same cards as in the hand (src/deck.ts) -->
+    <ul class="qv-deck">
+      ${rest.map(holdOf).map(card).join('\n      ')}
+    </ul>
+  </section>`;
   const body = `
 <main class="qv-inner qv-home">
-  <!-- the hero is the ask, centered on the first screen: the quote, then the question box itself, ready to type in.
-       Sending (or picking a suggestion) opens the ask overlay with the answer streaming (src/ask.ts; answers from
-       supabase/functions/ask). The grid lens follows the pointer over it (src/trail.ts), and hovering (or tapping)
-       the name bubbles up his photo (src/work.ts) -->
+  <!-- with motion welcome, the page starts as the pinned stage from the first paint (src/hand.ts) -->
+  <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('qv-live')</script>
+  <div class="qv-show" style="--scenes:${featured.length + locked.length + side.length}">
+  <div class="qv-stage">
+  <!-- his name and what he does, over the cards. Questions go to the companion in the corner (src/buddy.ts, src/ask.ts; answers
+       from supabase/functions/ask). The grid lens follows the pointer over it (src/trail.ts), and hovering (or tapping) the
+       name bubbles up his photo (src/work.ts) -->
   <section class="qv-ask-card qv-hero" data-ask data-photo="${esc(rel('content/about/carlos-bubble.jpg'))}">
     <div class="qv-hero-who">
       <h1><span class="qv-name" tabindex="0" data-photo="${esc(rel('content/about/carlos-bubble.jpg'))}">${esc(site.name)}</span></h1>
       <p class="qv-hero-role">${esc(site.title || site.roles[0])}</p>
     </div>
     <p class="qv-hero-claim">${esc(index.hero.claim)}</p>
-    <form class="qv-ask-form qv-hero-form">
-      <div class="qv-ask-input">
-        <label class="qv-visually-hidden" for="qv-hero-q">Ask how I'd help your team</label>
-        <textarea id="qv-hero-q" rows="1" maxlength="600" placeholder="Ask how I'd help your team…"></textarea>
-        <!-- example questions type themselves in here, behind a flowing gradient cursor, until the reader starts typing (src/ask.ts) -->
-        <span class="qv-ask-ghost" aria-hidden="true"><span class="qv-ask-ghost-text"></span><i class="qv-ask-caret"></i></span>
-        <!-- and the same cursor follows the reader's own typing, in place of the browser's -->
-        <i class="qv-ask-caret qv-ask-caret-live" aria-hidden="true" hidden></i>
-        <button class="qv-ask-send" type="submit" aria-label="Ask">
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
-      </div>
-    </form>
-    <!-- a quiet second way in, under the box: the address is armed on hover or touch like the header's (src/work.ts) -->
-    ${site.contact.email ? `<p class="qv-hero-or"><a href="#" data-m="${esc([...site.contact.email].reverse().join(''))}">or email me</a></p>` : ''}
-    <!-- the results, on the first screen: each number with what it measures and where it came from -->
+    <!-- the results: each number with what it measures and where it came from -->
     <ul class="qv-metrics" style="--n:${index.metrics.length}">${index.metrics.map((m) => `<li><a href="${esc(m.slug)}/" aria-label="${esc(`${m.value}${m.unit ? ` ${m.unit}` : ''} ${m.label}, ${m.project}: read the case study`)}"><span class="qv-metric-num"><b>${esc(m.value)}</b>${m.unit ? `<em>${esc(m.unit)}</em>` : ''}</span><span class="qv-metric-label">${esc(m.label)}</span><span class="qv-metric-where">${whereOf(m.project)}</span></a></li>`).join('')}</ul>
-    <!-- the other way in: a nudge to scroll down to the story and the work -->
-    <a class="qv-scroll-cue" href="#qv-read">Read how<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <!-- the other way in: a nudge to scroll down to the work -->
+    <a class="qv-scroll-cue" href="#qv-work-label">See the work<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   </section>
-  <!-- the story (the results are in the hero) -->
+  <!-- the cards, dealt under the hero -->
+  <ul class="qv-hand" aria-label="Every project, as a card">
+      ${index.hand.map(holdOf).map(card).join('\n      ')}
+  </ul>
+  <!-- who he is, under the arch of the open hand -->
   <section class="qv-pitch" id="qv-read">
     <div class="qv-story">${index.hero.story.map((p) => `<p>${esc(p)}</p>`).join('')}</div>
   </section>
   <section class="qv-work" aria-labelledby="qv-work-label">
-    <h2 id="qv-work-label">${num(1)}${esc(index.featuredLabel)}</h2>
-    ${featured.map(entry).join('\n    ')}
-    <div class="qv-feature">
-      ${(index.locked ?? []).map((l) => lockedTile(c, l, up)).join('\n      ')}
-    </div>
+    <h2 id="qv-work-label">${esc(index.featuredLabel)}</h2>
+    ${featured.map((w) => project(w, index.featuredLabel, meta(w))).join('\n    ')}
+    ${locked.map((l) => scene(l.slug, index.featuredLabel, lockedTile(c, l, up))).join('\n    ')}
   </section>
-  <!-- side projects: smaller, below the day job -->
+  <!-- side projects: below the day job -->
   <section class="qv-rest" aria-labelledby="qv-rest-label">
-    <h2 id="qv-rest-label">${num(2)}${esc(index.sideLabel)}</h2>
-    ${sideWide.length ? `<div class="qv-feature">${sideWide.map((w) => tile(w, true)).join('\n      ')}</div>` : ''}
-    <div class="qv-grid qv-grid-two">
-    ${restWork.map((w) => tile(w, false)).join('\n    ')}
-    </div>
+    <h2 id="qv-rest-label">${esc(index.sideLabel)}</h2>
+    ${side.map((w) => project(w, index.sideLabel)).join('\n    ')}
   </section>
+  <nav class="qv-ticks" aria-label="Projects">${[...featured, ...locked, ...side].map((w) => `<button type="button" aria-label="${esc(('cardTitle' in w && w.cardTitle) || w.title)}"></button>`).join('')}</nav>
+  </div>
+  </div>
   ${more}
   ${contactHtml(c, up)}
 </main>`;
   return page(
     {
       title: `${site.name} · ${site.title || site.roles[0]} · Portfolio`,
-      description: `${index.hero.claim} ${index.hero.story[0]}`,
+      description: `${index.hero.claim} ${index.hero.story[1]}`,
       up,
       canonical: `${url}work/`,
       ld: personLd(c, url),

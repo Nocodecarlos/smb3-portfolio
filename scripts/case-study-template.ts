@@ -486,6 +486,21 @@ export const TEMPLATES: Record<string, Template> = {
         "rest": [
           "If your device asks for less motion, they stay still."
         ]
+      },
+      {
+        "lead": "And I took the question box out, so the first screen has one job."
+      },
+      {
+        "lead": "My fix was to let the cards start closing from the first scroll, but a lot slower.",
+        "rest": [
+          "The page always answers your hand, and you still have time to read."
+        ]
+      },
+      {
+        "lead": "A cloned voice also needs guardrails.",
+        "rest": [
+          "Mine only reads sentences my own site wrote, and only for a few minutes after they're written, so nobody can send it words to say in my voice."
+        ]
       }
     ],
     "whereNow": [

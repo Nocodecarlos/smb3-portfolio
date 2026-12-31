@@ -23,3 +23,6 @@ explainers/audio/groups/
 
 # Layout rework: before/after screenshots, kept local
 staging-baseline/
+
+# a stand-in voice for trying the hello locally (src/voice.ts)
+public/content/voice/standin.m4a

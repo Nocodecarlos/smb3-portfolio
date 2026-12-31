@@ -2,6 +2,209 @@
 
 How Carlos's judgment shaped what the AI made. Newest first.
 
+## Dec 30, 2026: The front page rounds go into the portfolio case study
+
+**[Voice] [Systems]**
+
+1. **What Carlos asked for:** before going live, add this work to the portfolio case study, "because I think we just did some important work, some important changes."
+2. **What I added:** section 15, "Longer than seven seconds," walks from the old page to the final one with a picture of each version and his own messages. Section 16, "From a box to a conversation," covers the companion and his voice.
+3. **My calls for him to accept or revert:**
+   - The wording is mine, from his messages in this log.
+   - Section 10 now speaks of the question box in the past and points to section 16.
+   - The page says there are no numbers on the new front page yet.
+   - The first result on the project's card and the game's "Ask me anything" billboard now describe the companion.
+   - Three of these choices joined Decisions and trade offs.
+   - The recorded episode was made before this work, so it doesn't mention it.
+
+## Dec 30, 2026: The arc is never still
+
+**[Designer's eye] [Motion] [Interaction] [Mistake]**
+
+1. **What I had:** the open arc held perfectly still for about three quarters of a screen of scrolling, so there was time to read the bio.
+2. **What Carlos saw:** "it's difficult to tell that something is happening while I'm browsing down. So people may think that they're stuck and they cannot get out."
+3. **What he proposed:** two ideas, a parallax background, or the cards collapsing from the first scroll "but they collapse a lot slower, so that there's always an affordance that the scrolling is happening... and the page is reacting to that."
+4. **What changed:** we went with his second idea. The arc starts drifting shut as soon as it's open, at a slow, even pace, then picks up into the fold with no pause between. The bio rises a little with it and stays readable the whole way.
+5. **Why his version is better:** the feedback comes from the thing people are already looking at, and it points where the page is going next. A moving background would have been a second signal for the same message.
+6. **[Mistake]** I protected the reading time by freezing the page. On a scroll-driven screen, stillness reads as broken.
+7. **My call for him to accept or revert:** the stacked deck had the same kind of pause right after, so I shortened it too.
+
+## Dec 30, 2026: The bio, cut in half: by day, by night
+
+**[Designer's eye] [Voice]**
+
+1. **What was there:** his own four paragraphs, about 150 words. He came back to it himself and asked how to make it "friendly, easy to read and informative and at the same time... a short and sweet message."
+2. **What I proposed:** cut what the page already shows (the app names on the cards, the Sysco dates in the resume, Rhino in the results), about 75 words, with building first and the day job second.
+3. **What Carlos changed:** he put the day job first and gave the building its own line, "By night, I design and build my own things," and he named the game for what it is, "a playable platforming game."
+4. **Why his version is better:** "By day" and "By night" give a recruiter two clear halves in one glance. My order explained the side projects before anyone knew what he does for a living. Ending on the game also ends on the thing people can go and try.
+5. **Result:** it fits whole on every screen, phones too, where the end used to be hidden.
+
+## Dec 30, 2026: He says hello out loud
+
+**[Designer's eye] [Voice] [Interaction] [Motion]**
+
+1. **What I had:** a tap on his face opened a quiet panel. His voice was only planned for the answers, and the line in the corner couldn't be closed.
+2. **What Carlos asked for:**
+   - **[Interaction]** "We can add a dismissal button in there."
+   - **[Voice] [Motion]** On opening, "emulate as if I was talking from my photo, kind of like some waves around my photo," with the greeting in his own cloned voice, for people who only want to type too.
+   - **[Voice]** The words, which are his: "Hey, I'm right here if you need me. Tell me what you're working on..." and "you can chat with me, or you can talk to me."
+3. **What changed:**
+   - The line in the corner has a close button. His face stays.
+   - Opening the panel plays the greeting while three soft rings ripple round his photo, following how loud the voice is. They settle behind the photo when he stops.
+   - A "Talk to me" button under the greeting. A pause in what the visitor says sends the question.
+4. **Why his version is better:** the panel was a form with a photo on it. A greeting makes it feel like someone is there, and saying out loud that you can talk or type teaches both ways in.
+5. **My calls for him to accept or revert:**
+   - I tightened his greeting a little so it's short when spoken.
+   - He says it once per page visit. A tap on his photo plays it again.
+   - The greeting is one recording that ships with the site, so it starts at once and doesn't use voice credits for every visitor.
+   - Closing the line keeps it closed for the rest of the visit.
+   - The note at the bottom says the voice is an AI copy of his.
+6. **Later the same day:** Carlos recorded the greeting with his cloned voice, and it replaced the stand-in. It came out quieter than the stand-in, so the page lifts the volume and the waves are tuned to his voice. Carlos then set up the ElevenLabs key and voice, and the spoken answers worked on the first test. He listened and approved it as it was: "Sounds like me." Spoken answers are now on in the code.
+
+## Dec 30, 2026: Every result has its card on the first screen
+
+**[Designer's eye] [Interaction] [Mistake]**
+
+1. **What I had:** each result lifts its matching card on hover, but the first screen held this portfolio's card and not Rhino's. Hovering "$500K+ revenue" lifted a card nobody could see.
+2. **What Carlos saw and asked for:** swap the portfolio card for the Rhino one, "so that when I hover on the 500K revenue, that one is the one that pops up."
+3. **Why his version is better:** all four results now answer with a card. The numbers and the cards read as one thing, and the hover never comes up empty.
+4. **[Mistake]** I chose the five opening cards by how they looked and never checked them against the four results above them.
+
+## Dec 30, 2026: Carlos writes his own bio
+
+**[Designer's eye] [Voice]**
+
+1. **What I had proposed:** three paragraphs rebuilt from the facts already on the site, opening with "Building makes me happy."
+2. **What Carlos did:** rewrote it himself. He opens with a hello, "Hi there, Carlos here, thanks for taking the time to skim through my portfolio," says "designing and building," gives Academy its full name, and adds what I had flattened: a revamp of Favorites and a new Design System, and a lessons widget where I had "the Lessons work."
+3. **Why his version is better:** mine listed facts. His talks to the person reading, thanks them, and puts design next to building, which matters on a design lead's page.
+4. **My calls for him to accept or revert:** I only added the periods at the end of two paragraphs. The text column is wider, and on short windows the open arc is flatter and the text a touch smaller, so his longer version fits under the cards. Phones show the first three paragraphs, small phones the first two.
+
+## Dec 30, 2026: Round five of the cards: fewer cards first, an even opening, and a bio that leads with building
+
+**[Designer's eye] [Layout] [Motion] [Voice]**
+
+1. **What I had proposed:** round four, below: the results above the statement, seven cards peeking up, an arc that opened in a wave from left to right, and a bio that started with "At Covenant Eyes I lead design."
+2. **What Carlos saw:** too many cards for a first look. Under an arc of thirteen projects, the bio made it feel "like all of that is related to Covenant Eyes, when in fact only two" of them are. And the section numbers misread: "it reads like 3 other projects that I'm building... it just looks like a random three in there."
+3. **What he asked for:**
+   - **[Layout]** The results under the statement.
+   - **[Layout]** Launch the Capy and Ramblr off the first screen, "just to not show that many cards."
+   - **[Motion]** The cards open "to the left and to the right symmetrically," as "one motion," and the same motion "but then it's contracting."
+   - **[Voice]** A bio that still mentions Covenant Eyes, "but not right from the first go."
+   - **[Layout]** The section numbers gone.
+   - He thought about scattering the Other projects cards again, then kept the arc: "I like the way they are."
+4. **What changed:** the first screen is name, statement, results and five cards. The whole hand opens at once, evenly to both sides, and closes the same way. The bio starts with "Building makes me happy," then his day job, then the jobs before it.
+5. **Why his version is better:** the statement and the numbers that back it up now read as one thought. The even opening is one gesture where mine had cards arriving at different times. And the bio explains the cards above it: most of them are his own, and that is the point of them.
+6. **My calls for him to accept or revert:**
+   - Ramblr and Launch the Capy still slide out when the arc opens, and they're in Other projects.
+   - The bio's wording is mine, from his facts. The opening line comes from his own section title.
+   - The description search engines show still names Covenant Eyes.
+   - Phones show the first two paragraphs of the bio, small phones only the first.
+   - The five-card arc is flatter, so the end cards don't tip over.
+
+**[Mistake]** I moved the bio under the cards without rereading it there. The same words said something different once thirteen projects were sitting on top of them.
+
+## Dec 30, 2026: Round four of the cards: the words lead, and one arc that opens and closes
+
+**[Designer's eye] [Layout] [Motion] [Systems] [Craft]**
+
+1. **What I had proposed:** round three, below: whole cards under the statement with the results at the bottom, a fan that closed by sliding into a pile, and the older square cards tossed on a table in Other projects.
+2. **What Carlos saw:** the glass backs "look better. I think I'm gonna leave them like that." With the Ask box gone there was room to use, the cards were competing with the statement, the closing move didn't match the opening one, and the bio had lost its place.
+3. **What he asked for:**
+   - **[Craft]** The glow down "just a little bit, like 5%."
+   - **[Layout]** The cards closer together, lined up with the block of results.
+   - **[Layout]** The results up top, between the tagline and the statement, and the cards "peeking out" from the bottom, so "the attention really is more centered towards like the main phrase and the metrics, and then the work behind it."
+   - **[Motion]** "Imagine you are expanding the arc and then contracting the arc, but in the same motion."
+   - **[Layout]** The bio "underneath that arc, and then as you scroll down and the arc gets shorter, then the text disappears. Let's try that."
+   - **[Systems]** The same cards in Other projects, "so that we don't lose track," and no more folded corner, "because they flip automatically on hover."
+4. **What changed:** the first screen reads name, results, statement, then the tops of the cards. Scrolling lifts the cards up whole and opens them along the curve, with the bio under the arch. Then the same wave plays in reverse and the arc folds into one deck. Other projects holds the eight projects without a scene, as the same glass cards on the same arc.
+5. **Why his version is better:** a recruiter reads who he is and what he achieved before looking at pictures, and the cut-off cards are the reason to scroll. The opening and closing now read as one gesture. And there is one kind of card on the page, so there is one thing to learn.
+6. **My calls for him to accept or revert:**
+   - The glow went from 26% to 21% strength in light mode and 24% to 19% in dark. A literal 5% of it wouldn't be visible.
+   - The arc stays open for longer than before, so there is time to read the bio.
+   - Pointing at a card that is cut off lifts it all the way up, over part of the statement, so its back can be read. Scrolling puts it back.
+   - Phones show only the first paragraph of the bio.
+   - The Other projects cards can't be dragged around anymore.
+   - On phones, the speech bubble goes away after a few seconds, because it covered the middle card.
+
+**[Mistake]** Two kinds of cards on one page was my miss. I restyled the opening three times and never looked at whether Other projects still matched it.
+
+## Dec 30, 2026: Round three of the cards: glass that carries color, better pictures, and one way to ask
+
+**[Designer's eye] [Craft] [Colour] [Layout] [Interaction]**
+
+1. **What I had proposed:** round two, below: frosted glass with a grain texture and a 6px rim, Commit and Reflect in the middle, and the Ask box in the hero that moved to the corner on scroll.
+2. **What Carlos saw:**
+   - **[Craft]** The rim: "right now it's still too stark."
+   - **[Colour]** The backs: "It feels very grainy. It's lacking some color."
+   - **[Layout]** The pictures weren't each project's best. Sign-up paths has the "better UI" and "better design," so it should be the first one.
+   - The spread itself: "I think they're fine like that."
+3. **What he asked for:**
+   - **[Colour]** "Imagine if the card was transparent, it was sending the color from each card to the back, but it was blurring it out," with a gradient and more blur.
+   - **[Layout]** New pictures, each with his reason. Ramblr: "one with the keyboard in motion, because that's the whole premise of the app." Pause: the 2.0 dashboard, "a very designed dashboard." Thankfull: the diary instead of the vision board.
+   - **[Interaction]** "Get rid of the ask box on the hero and then just leave the bottom right corner face of me saying I'm here if you need me."
+4. **What changed:** the grain is gone. The back of each card is its own picture, mirrored and blurred until only the colors are left, with a gradient of two of the project's colors over it. The rim went from 6px to 2px and is cut from the same blur. Sign-up paths and Commit and Reflect traded places. Ramblr's card plays a short loop of the keyboard catching the words. The hero is his name, the statement, the cards and the results.
+5. **Why his version is better:** I had treated glass as a texture. He described what glass does, which is let color through, so now every back belongs to its front. Taking the box out left the hero with one thing to do, and gave the statement and cards more room.
+6. **My calls for him to accept or revert:**
+   - Words on the back are dark on pale cards and light on dark ones, in both themes.
+   - The Pause picture is the midnight theme, cropped from his launch art. It shows 2.0 before its January 1 release if this goes live sooner.
+   - The speech bubble stays up for the first screen, then only shows when pointed at.
+   - The full-screen Ask view is gone. Every conversation happens in the corner panel.
+   - The example questions that typed themselves in the hero went with the box. Three starters are in the panel.
+
+**[Mistake]** The grain was my reading of "frozen glass texture" in round two. I took the word texture literally and lost the color and the blur.
+
+## Dec 30, 2026: Round two of the cards: frosted glass, a tidy arc, and a voice in the corner
+
+**[Designer's eye] [Craft] [Layout] [Motion] [Interaction]**
+
+1. **What I had proposed:** round one, below: a loose pile of paper-framed cards under the statement, with the results held back until the hand opened.
+2. **What Carlos saw:** "close, but not quite." On the cards: "I don't like the look of the cards. They feel too clippy arty, too bulky." The pile read as mess, and he wasn't seeing the single stack at all.
+3. **What he asked for:**
+   - **[Craft]** "Why don't we make the cards frozen glass texture, very fine details on the edges, very fine glow on the edges."
+   - **[Layout]** "It should be an organized format of the cards," with a screenshot of an evenly fanned arc, and only "the better visually striking cards that will bring attention to the hiring managers."
+   - **[Layout]** The results back in the hero.
+   - **[Motion]** On scroll, "imagine a magician kind of expanding the cards," then one stack, then each card.
+   - **[Interaction]** The Ask box leaves the hero with the scroll, becomes a small chat in the corner, and answers "with my own voice as a conversation."
+   - He kept the hover flip: "that's really nice."
+4. **What changed:** each card is a pane of frosted glass that takes its color from its own picture, with a hairline of light and a faint glow. Seven cards open in an arc with the four results under them. Scrolling spreads the deck along that same curve, the other six slide out from the ends, and the fan closes into one squared-up deck that holds the stage before the first project.
+5. **Why his version is better:** the paper frames made real product work look like stickers, and the pile asked people to sort it out themselves. The arc says "pick one" at a glance, and the numbers are there in the first seconds, which is when a recruiter decides.
+6. **My calls for him to accept or revert:**
+   - The seven: Commit and Reflect, Sign-up paths, Thankfull, Pause, This Portfolio, Ramblr, Launch the Capy. Phones show five.
+   - Each card has its project's name at the foot.
+   - The locked project's card shows its blurred picture behind the padlock.
+   - Questions asked in the hero still open full screen, for reading. Only the corner chat speaks, and it has a sound button.
+   - In the corner chat, a pause after speaking sends the question.
+   - The note under the box says the voice is an AI copy of his.
+   - The statement and the Ask box are a little smaller, to give the cards room.
+
+**[Mistake]** What I fixed before he saw it:
+   - Thirteen fine glows on top of each other made one loud halo round the stack. Only the top card glows there now.
+   - The name strip looked like a grey smudge on pale cards. Pale pictures now get pale frost and dark words.
+   - The Ask box flew to the corner as an empty bar. His photo now shows from the start of the flight.
+   - On phones, the speech bubble landed on top of the results.
+
+## Dec 30, 2026: /work opens as a hand of cards
+
+**[Designer's eye] [Layout] [Motion] [Interaction]**
+
+1. **What Carlos saw:** the page "still feels too uh, amateur, too junior." He liked the colors and the font, "but when it comes to layout and the presentation, I still feel that it's too dull. There's not enough like impressing animation or imagery that that will call out attention from a recruiter. Keep them longer than 7 seconds."
+2. **What he brought:** two references he picked, Ambi and The Neue Academy, and what he likes in them: "the animation happens with the scroll, and things and cards, coming in and out, grow larger or smaller in size as you scroll," with attention going "to specific sections, specific elements of the site as a whole."
+3. **His concept, start to finish:** name and statement on top, "a shuffle of cards" below with Covenant Eyes in front. Hover flips a card. Scrolling spreads the deck "like you're holding it from your hand," in a semicircle, then "the cards shuffle back into a single stack," then each card becomes its project, image left and text right, and goes away for the next one. He also set the limit: don't touch the colors or the hover interactions.
+4. **What I built:** that sequence, in that order, with 13 cards. The scroll drives all of it, so it runs backwards too. Phones hold nine cards; a tap flips one and a second tap opens it. With reduced motion on, the pile lies still and the projects follow as a normal page.
+5. **My calls for him to accept or revert:**
+   - The four results moved out of the hero and sit inside the curve of the open hand. Hovering one lifts its card.
+   - The front card is Commit and Reflect, because its screen is the brightest Covenant Eyes picture. The first project after the stack is still the sign-up work.
+   - The story section now comes after the work.
+   - "Or email me" is gone from the hero. Email is still in the header and at the end.
+   - This Portfolio and Rhino Home Services went from half-width tiles to full scenes like the others.
+   - First 2 Apply is not in the hand, so the hand stays symmetrical. It is still in Other projects.
+   - Every card has a light paper frame. Phones show a shorter version of each project's text.
+
+**[Mistake]** What I fixed before he saw it:
+   - The sign-up diagram was the front card at first. It was dark and nearly empty, in the most important spot on the page.
+   - The dark cards disappeared into the dark page. That's where the paper frame came from.
+   - Jumping down the page left the text of several projects printed on top of each other.
+   - On phones, the back of a card cut its own description off.
+
 ## Dec 30, 2026: World 1-6, Thankfull up in the crayon mountains
 
 **[Layout] [Interaction] [Craft] [Voice]**

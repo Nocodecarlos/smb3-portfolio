@@ -2,9 +2,9 @@
   "hero": {
     "claim": "I design and build products for when motivation fades.",
     "story": [
-      "At Covenant Eyes I lead design for a membership product used by Christians across the US. I am a lead designer in a team with 5 other designers and 2 researchers. My work there includes the first iteration of streaks, the Lessons work, and Commit and Reflect.",
-      "Before that, at Academy, I led the Favorites work. Earlier I was at Sysco, where I started in 2017 and moved into product design in 2019.",
-      "Outside work I build and ship my own products. Pause is a screen time app built around a short puzzle before apps open. I also run Rhino Home Services, a local irrigation business in Houston that I started in 2018."
+      "Hi there, Carlos here. Thanks for taking the time to look around.",
+      "By day I lead design for a membership product at Covenant Eyes, in a team with 5 other designers and 2 researchers. Before that, I led the Favorites revamp and a new design system at Academy Sports + Outdoors.",
+      "By night, I design and build my own things, so most of what you see here I made on my own, including this portfolio, which is also a playable platforming game."
     ]
   },
   "metrics": [
@@ -107,6 +107,49 @@
     "sign-up",
     "covenant-eyes"
   ],
+  "hand": [
+    "sign-up",
+    "covenant-eyes",
+    "thankfull",
+    "pause",
+    "rhino-home-services",
+    "ramblr",
+    "capy",
+    "covenant-eyes-work",
+    "portfolio",
+    "pause-christmas",
+    "Fitbod AI trainer prototype",
+    "mustard-seed",
+    "AI Sprinkler Estimator"
+  ],
+  "handFaces": {
+    "covenant-eyes": "content/covenant-eyes/final.jpg",
+    "sign-up": "content/sign-up/10-sign-up-success-screen.jpg",
+    "thankfull": "content/work-index/card-thankfull-diary.jpg",
+    "pause": "content/work-index/card-pause-2.jpg",
+    "portfolio": "content/portfolio/map.jpg",
+    "ramblr": "content/work-index/card-ramblr.jpg",
+    "capy": "content/work-index/capy-phone-poster.jpg",
+    "covenant-eyes-work": "content/work-index/peek.jpg",
+    "rhino-home-services": "content/rhino-home-services/08-current-hero.jpg",
+    "pause-christmas": "content/pause-christmas/dashboards.jpg",
+    "Fitbod AI trainer prototype": "content/work-index/fitbod-ai-trainer.jpg",
+    "mustard-seed": "content/mustard-seed/app.jpg",
+    "AI Sprinkler Estimator": "content/work-index/sprinkler.jpg",
+    "First 2 Apply": "content/work-index/first2apply.jpg"
+  },
+  "handClips": {
+    "ramblr": "content/work-index/card-ramblr"
+  },
+  "handNames": {
+    "sign-up": "Sign-up paths",
+    "covenant-eyes-work": "Unreleased work",
+    "pause-christmas": "Pause at Christmas",
+    "capy": "Launch the Capy",
+    "rhino-home-services": "Rhino Home Services",
+    "Fitbod AI trainer prototype": "Fitbod AI trainer",
+    "AI Sprinkler Estimator": "Sprinkler Estimator"
+  },
   "featuredLabel": "Covenant Eyes",
   "moved": [
     "thankfull",
@@ -114,10 +157,6 @@
     "pause-christmas",
     "capy",
     "mustard-seed"
-  ],
-  "onTop": [
-    "thankfull",
-    "ramblr"
   ],
   "movedAfter": {
     "mustard-seed": "Fitbod AI trainer prototype"

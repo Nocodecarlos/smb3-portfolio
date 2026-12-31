@@ -10,6 +10,7 @@
 import Anthropic from 'npm:@anthropic-ai/sdk';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { declineLine } from './declines.ts';
+import { sentences, sign, spoken } from '../_shared/voice.ts';
 
 const MODEL = 'claude-opus-5-5';
 const SITE = 'https://nocodecarlos.github.io/smb3-portfolio/';
@@ -52,6 +53,9 @@ Ground every answer in the material below: his resume and case studies. Rules:
 - Keep it short: about 80 to 180 words, short paragraphs, at most one short bulleted list. Plain Markdown only: **bold**, links and "- " bullets. No headings.
 
 Below are his resume and case studies, then answers he has written himself to past questions. Follow his own answers closely when a question is similar.`;
+
+// the Ask companion reads its answers aloud in his voice (supabase/functions/speak), so there they are talk and not text
+const ALOUD = `This answer will be read aloud in Carlos's voice, in a conversation. Talk the way he would across a table: two to four short sentences, about 35 to 70 words, contractions, no lists, no bold and no symbols. Say numbers so they sound natural. If one case study fits, mention it by name as a Markdown link inside a sentence. Never read out a web address. All the rules above still hold.`;
 
 // ---------- the material: the site's AI file, kept for 10 minutes (byte-identical, so the prompt cache holds)
 let material = { text: '', at: 0 };
@@ -113,7 +117,7 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return say(405, 'Use POST.', headers);
   if (origin && !ORIGINS.includes(origin)) return say(403, 'Not allowed from this site.', headers);
 
-  let body: { question?: unknown; history?: unknown; page?: unknown; client?: unknown };
+  let body: { question?: unknown; history?: unknown; page?: unknown; client?: unknown; voice?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -167,9 +171,25 @@ Deno.serve(async (req) => {
   for (const t of history) messages.push({ role: 'user', content: t.q }, { role: 'assistant', content: t.a });
   messages.push({ role: 'user', content: question });
 
+  const aloud = body.voice === true;
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
     async start(controller) {
+      // text goes out as it is written; for a spoken answer it goes as lines of JSON, with each finished sentence signed to be read
+      const cut = sentences();
+      let prev = '';
+      const read = async (pieces: string[]) => {
+        for (const p of pieces) {
+          const line = { say: spoken(p), prev, exp: Date.now() + 5 * 60_000 };
+          if (!/[\p{L}\p{N}]/u.test(line.say)) continue;
+          prev = line.say;
+          controller.enqueue(encoder.encode(`${JSON.stringify({ ...line, sig: await sign(line) })}\n`));
+        }
+      };
+      const send = async (text: string, silent = false) => {
+        controller.enqueue(encoder.encode(aloud ? `${JSON.stringify({ t: text })}\n` : text));
+        if (aloud && !silent) await read(cut.push(text));
+      };
       let answer = '';
       let row: Record<string, unknown> = {};
       try {
@@ -184,6 +204,8 @@ Deno.serve(async (req) => {
             // stable and large: cached, so each question pays ~10% for it
             { type: 'text', text: `${INSTRUCTIONS}\n\n<material>\n${context}\n</material>`, cache_control: { type: 'ephemeral' } },
             { type: 'text', text: `<his_answers>\n${approved}\n</his_answers>`, cache_control: { type: 'ephemeral' } },
+            // after the cached parts, so typed and spoken questions share them
+            ...(aloud ? [{ type: 'text', text: ALOUD }] : []),
           ],
           messages,
         } as Anthropic.Beta.MessageCreateParamsStreaming);
@@ -195,7 +217,7 @@ Deno.serve(async (req) => {
           if (event.type !== 'content_block_delta' || event.delta.type !== 'text_delta') continue;
           if (answer || declined) {
             answer += event.delta.text;
-            controller.enqueue(encoder.encode(event.delta.text));
+            await send(event.delta.text);
             continue;
           }
           head += event.delta.text;
@@ -208,25 +230,27 @@ Deno.serve(async (req) => {
           // still could be a tag: keep waiting
           if (t.length < 2 || (t.startsWith('[[') && !t.includes(']]') && t.length < 40)) continue;
           answer = head;
-          controller.enqueue(encoder.encode(head));
+          await send(head);
         }
         if (declined) {
           run.abort();
           answer = declineLine(declined);
-          controller.enqueue(encoder.encode(answer));
+          await send(answer);
+          if (aloud) await read([cut.rest()]);
           row = { stop_reason: `declined:${declined}`, model: MODEL };
           throw new Declined();
         }
         if (!answer && head) {
           answer = head;
-          controller.enqueue(encoder.encode(head));
+          await send(head);
         }
         const final = await run.finalMessage();
         if (final.stop_reason === 'refusal') {
           const sorry = "\n\nI can't answer that one here. Find me on LinkedIn and let's talk.";
           answer += sorry;
-          controller.enqueue(encoder.encode(sorry));
+          await send(sorry);
         }
+        if (aloud) await read([cut.rest()]);
         row = {
           model: final.model,
           stop_reason: final.stop_reason,
@@ -241,7 +265,7 @@ Deno.serve(async (req) => {
           let oops = answer ? '\n\n(Something cut me off. Try asking again.)' : 'Something went wrong on my end. Try again in a minute.';
           // on a local preview, show what actually failed
           if (origin?.startsWith('http://localhost')) oops += `\n\n[dev] ${e instanceof Error ? e.message : String(e)}`;
-          controller.enqueue(encoder.encode(oops));
+          await send(oops, true);
           row = { error: e instanceof Error ? e.message : String(e) };
         }
       }
@@ -259,6 +283,6 @@ Deno.serve(async (req) => {
   });
 
   return new Response(stream, {
-    headers: { ...headers, 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' },
+    headers: { ...headers, 'Content-Type': aloud ? 'application/x-ndjson; charset=utf-8' : 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' },
   });
 });

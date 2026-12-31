@@ -129,7 +129,7 @@ function start() {
     { rootMargin: '0px 0px -8% 0px', threshold: 0.05 },
   );
   for (const el of document.querySelectorAll<HTMLElement>(RISE)) {
-    if (el.closest('.qv-hero, [hidden]') || el.getBoundingClientRect().top < innerHeight * 0.92) continue;
+    if (el.closest('.qv-hero, .qv-show, [hidden]') || el.getBoundingClientRect().top < innerHeight * 0.92) continue;
     if (el.matches('.qv-tile') && el.closest('.qv-entry')) continue; // the entry carries its tile
     el.classList.add('qv-rise');
     io.observe(el);
@@ -152,6 +152,12 @@ function stop() {
   document.querySelectorAll('.qv-rise').forEach((el) => el.classList.remove('qv-rise', 'is-in'));
   heroes.forEach(({ img }) => img.style.removeProperty('--qv-py'));
   heroes = [];
+}
+
+/** Glide to a place on the page: through the smooth scroll when it's running, the browser's own when it isn't. */
+export function glideTo(y: number) {
+  if (lenis) lenis.scrollTo(y, { duration: ms('--qv-dur-4') / 1000, easing: bezier(token('--qv-ease')) });
+  else window.scrollTo({ top: y, behavior: calm.matches ? 'auto' : 'smooth' });
 }
 
 start();
